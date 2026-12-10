@@ -494,42 +494,47 @@ const MERCAN = (() => {
   }
 
 
-  // ════════ SADE5: belirgin yol — açık krem kum şerit, turkuaz kenar çizgisi, kenarında beyaz/pembe deniz kabukları ════════
-  let PATHTEX = null;
-  function pathTex() {
-    if (PATHTEX) return PATHTEX;
-    const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d');
-    const g = x.createLinearGradient(0, 0, 64, 0);
-    g.addColorStop(0, 'rgba(120,206,204,0)'); g.addColorStop(0.07, 'rgba(120,206,204,0.7)'); g.addColorStop(0.12, 'rgba(255,248,232,0.95)');
-    g.addColorStop(0.88, 'rgba(255,248,232,0.95)'); g.addColorStop(0.93, 'rgba(120,206,204,0.7)'); g.addColorStop(1, 'rgba(120,206,204,0)');
-    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
-    // ZEMİN: yolda ince çakıl/kabuk kırıntısı dokusu (düşük kontrast; kenar şeridine dokunmaz)
-    let sd = 11; const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 260; i++) { const px = 9 + rn() * 46, py = rn() * 64, r = 0.6 + rn() * 1.4; x.fillStyle = rn() < 0.5 ? 'rgba(190,160,120,0.24)' : 'rgba(255,255,255,0.32)'; x.beginPath(); x.ellipse(px, py, r * 1.3, r, rn() * 3, 0, TAU); x.fill(); }
-    PATHTEX = new THREE.CanvasTexture(c); PATHTEX.colorSpace = THREE.SRGBColorSpace; PATHTEX.wrapT = THREE.RepeatWrapping; PATHTEX.anisotropy = typeof ANISO !== 'undefined' ? ANISO : 4; PATHTEX.userData.keep = true;   // QA: uzakta yol kenarı bulanıp kumla karışmasın
-    return PATHTEX;
-  }
-  function pathStrip(api, B, L, rnd) {
-    const P0 = L.path || []; if (P0.length < 2) return;
-    // yolu yumuşat ve eşit aralıkla örnekle
-    const curve = new THREE.CatmullRomCurve3(P0.map(p => new THREE.Vector3(p.x, 0, p.z)));
-    const N = Math.max(16, Math.round(curve.getLength() / 0.5)), sp = curve.getSpacedPoints(N), w = 1.05;
-    const pos = [], uv = [], idx = [];
-    for (let i = 0; i <= N; i++) {
-      const a = sp[Math.max(0, i - 1)], b = sp[Math.min(N, i + 1)], dx = b.x - a.x, dz = b.z - a.z, l = hyp(dx, dz) || 1, nx = -dz / l, nz = dx / l;
-      pos.push(sp[i].x + nx * w, 0.03, sp[i].z + nz * w, sp[i].x - nx * w, 0.03, sp[i].z - nz * w); uv.push(0, i * 0.25, 1, i * 0.25);
-      if (i < N) { const q = i * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
-      if (i % 4 === 2) for (const sd of [-1, 1]) {   // kenar kabukları (yassı, üstünden geçilir)
-        const x = sp[i].x + nx * sd * (w + 0.12), z = sp[i].z + nz * sd * (w + 0.12);
-        if (!api.isFloor(x, z)) continue;
-        B.add('pearl', G.sphere(6, 4), C(rnd() < 0.5 ? 0xffffff : 0xffd0dc), [x, 0.03, z], [0, rnd() * TAU, 0], [0.14, 0.05, 0.11]);
+  // Yolu ortak kum malzemesi çizer. Kıyısındaki tarak kabukları dekorla aynı grupta birleşir.
+  let TRAIL_SHELL = null;
+  function trailShellGeo() {
+    if (TRAIL_SHELL) return TRAIL_SHELL;
+    const positions = [0, 0, -0.38], indices = [], ribs = 12;
+    for (let row = 1; row <= 2; row++) {
+      for (let i = 0; i <= ribs; i++) {
+        const angle = (i / ribs - 0.5) * 2.42, crest = i % 2;
+        const radius = row === 1 ? 0.57 : 0.93 + crest * 0.07;
+        const height = (row === 1 ? 0.24 : 0.045) + crest * 0.09;
+        positions.push(Math.sin(angle) * radius, height, Math.cos(angle) * radius - 0.38);
       }
     }
+    for (let i = 0; i < ribs; i++) {
+      const a = 1 + i, b = a + ribs + 1;
+      indices.push(0, a, a + 1, a, b, b + 1, a, b + 1, a + 1);
+    }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-    g.computeVertexNormals(); api.dispose(g);
-    const m = new THREE.MeshLambertMaterial({ map: pathTex(), color: new THREE.Color(1.22, 1.16, 1.06), transparent: true, depthWrite: false }); api.dispose(m);   // (aydınlık krem: kumdan net ayrılsın)
-    const mesh = new THREE.Mesh(g, m); mesh.renderOrder = -5; mesh.receiveShadow = true; mesh.name = 'mercan-yol'; api.add(mesh);   // QA: zemin katmanları sabit sırada (yol < gölge < ışık deseni < çukur), hepsi gölge/uyarı halkalarının ALTINDA: yürürken sıra değişip yanıp sönmesin
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setIndex(indices); g.computeVertexNormals();
+    return (TRAIL_SHELL = kp(g));
+  }
+  function pathShells(api, B, L, rnd) {
+    const route = L.path || [];
+    if (route.length < 2) return;
+    const curve = new THREE.CatmullRomCurve3(route.map(p => new THREE.Vector3(p.x, 0, p.z)));
+    const points = curve.getSpacedPoints(Math.max(16, Math.round(curve.getLength() / 0.5)));
+    const shell = trailShellGeo(), mask = L._zemin && L._zemin.M;
+    for (let i = 2; i < points.length; i += 4) {
+      const point = points[i], a = points[i - 1], b = points[Math.min(i + 1, points.length - 1)];
+      const dx = b.x - a.x, dz = b.z - a.z, length = hyp(dx, dz) || 1;
+      for (const side of [-1, 1]) {
+        const x = point.x - dz / length * side * 1.17, z = point.z + dx / length * side * 1.17;
+        if (!api.isFloor(x, z)) continue;
+        const color = rnd() < 0.5 ? 0xffdfbd : 0xedb6a8, angle = rnd() * TAU;
+        // Kesişimde veya giriş meydanında içeri kıvrılan kabuklar yolun ortasına düşmesin.
+        const edge = mask ? mask.path(x, z) : 0.45;
+        if (edge < 0.13 || edge > 0.68) continue;
+        B.add('pearl', shell, C(color), [x, 0.028, z], [0, angle, 0], 0.21);
+      }
+    }
   }
   // ════════ SADE5: girişte el sallayan sevimli yengeç (dokununca/yaklaşınca zıplar, kabarcık üfler) ════════
   function crab(api, L, x, z) {
@@ -1101,7 +1106,8 @@ const MERCAN = (() => {
       const v = 0.885 + 0.07 * h + 0.075 * big - (rr() < 0.06 ? 0.05 : 0) + (rr() < 0.05 ? 0.04 : 0);   // + ince kum taneleri
       ic.data[o] = 255 * v; ic.data[o + 1] = 236 * v; ic.data[o + 2] = 204 * v; ic.data[o + 3] = 255;   // SADE5: sıcak altın-şeftali kum
       const dx = hgt[j * N + ((i + 1) % N)] - hgt[j * N + ((i + N - 1) % N)], dy = hgt[((j + 1) % N) * N + i] - hgt[((j + N - 1) % N) * N + i];
-      let nx = -dx * 0.5, ny = -dy * 0.5, nzz = 1;   // SADE: dalgacıklar yumuşak const l = Math.hypot(nx, ny, nzz); nx /= l; ny /= l; nzz /= l;
+      const sx = -dx * 0.5, sy = -dy * 0.5, length = Math.hypot(sx, sy, 1);
+      const nx = sx / length, ny = sy / length, nzz = 1 / length;
       inn.data[o] = (nx * 0.5 + 0.5) * 255; inn.data[o + 1] = (ny * 0.5 + 0.5) * 255; inn.data[o + 2] = (nzz * 0.5 + 0.5) * 255; inn.data[o + 3] = 255;
     }
     // minik kabuk kırıntıları (pembe / beyaz)
@@ -1501,7 +1507,7 @@ const MERCAN = (() => {
     SHAFTS.length = 0;
     const B = batch(api), rnd = api.rnd, R = rig(api, L);
     ACTIVE = R; R.L = L;
-    pathStrip(api, B, L, rnd);   // SADE5: yürünen yol belirgin
+    pathShells(api, B, L, rnd);
     if (L.start) { let cx = L.start.x + 2.2, cz = L.start.z - 2.0; for (const [ox, oz] of [[2.2, -2], [-2.2, -2], [2.6, 0.4], [-2.6, 0.4], [0, -2.6]]) { const x = L.start.x + ox, z = L.start.z + oz; if (api.isFloor(x, z) && api.circleFree(x, z, 0.6) && !(L.path || []).some(q => hyp(q.x - x, q.z - z) < 1.3)) { cx = x; cz = z; break; } } crab(api, L, cx, cz); api.solid(cx, cz, 0.45, 'yengec'); }
     floorSand(api, true);   // ay zemininin dokuları yerine dalgacıklı kum (dışarısı derin mavi kum; "uzay" görünüşü kapalı)
     const avoid = D.taken.map(q => ({ x: q.x, z: q.z, r: q.r * 0.7 })).concat((L.areas || []).filter(a => a.gate).map(a => ({ x: a.gate.x, z: a.gate.z, r: 3.2 })));
@@ -1560,13 +1566,11 @@ const MERCAN = (() => {
     // ── oda içi süsler: zemine yapışık deniz yıldızları, çakıllar, kum benekleri (yolu kesmeyen, alçak) ──
     L.rooms.forEach((rm, i) => {
       if (rm.kind === 'boss') return;
-      const ar = areaAt(L, rm.x, rm.z);
       for (let q = 0; q < 2; q++) {   // SADE: yürünür alanda az süs
         const a = rnd() * TAU, d = (rm.r || 6) * (0.3 + rnd() * 0.6), x = rm.x + Math.sin(a) * d, z = rm.z + Math.cos(a) * d;
         if (!api.isFloor(x, z) || !api.circleFree(x, z, 0.5) || avoid.some(o => hyp(o.x - x, o.z - z) < o.r)) continue;
         if (q % 3 === 0) starDecor(B, x, z, 0.7, rnd); else pebbles(B, x, z, rnd);
       }
-      api.glow(rm.x, rm.z, (rm.r || 6) * 0.95, ar === 3 ? 0xceffff : 0xcff4ff, 0.1);
     });
     // ── oda içi mercan adacıkları: yolun dışında 2-3 küme (katı; yolu kesmez), oda dolu ve renkli görünsün ──
     L.rooms.forEach((rm, i) => {
@@ -1636,7 +1640,7 @@ const MERCAN = (() => {
           k.push([x, 0, z], [0.0, 0, 0.22]);
           k.add(G.cyl(0.45, 1, 12, true), new THREE.Color(rnd(), 0, 0), [0, h / 2, 0], null, [w, h, w]);
           k.pop();
-          api.glow(x, z, w * 1.15, 0xdff8ff, 0.18);   // huzmenin zemine düştüğü yumuşak ışık havuzu
+          api.glow(x, z, w * 0.82, 0xdff8ff, 0.11);   // huzmenin zemine düştüğü yumuşak ışık havuzu
           SHAFTS.push({ x, z, r: w });
         }
       });

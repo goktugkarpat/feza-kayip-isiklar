@@ -650,7 +650,11 @@ const DEGIRMEN = (() => {
       s = Math.min(s, fd / 1.5);
       if (!dereUzak(x, z, s * 1.3)) return;
       const lo = lowH(x, z - s), ky = Math.min(1, maxH / (0.6 * s), lo / (0.6 * s));   // (kuzey ucu yürünür alana yakınsa: yassı höyük)
-      if (s >= 0.5 && ky > 0.08) hill(x, z, s, undefined, ky);
+      if (s >= 0.5 && ky > 0.08) {
+        // Kameranın yakın alanındaki tarlayı görebilmek için yürünür sınır ile tepenin eteği arasında boşluk bırak.
+        const distantScale = Math.min(s, (fd - 7.8) / 1.7);
+        hill(x, z, distantScale, undefined, ky * 0.68);
+      }
     }, { step: 5.5, d0: 9, d1: 24, margin: 24 });
     yield;
     // oda kenarları: çit (tarla), taş duvar (tepeler), ev (kasaba)

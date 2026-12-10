@@ -5,7 +5,7 @@
    · FENER: 9 yüzlü gövde (şeritli), balkon, 9 cam yüz (oyun kodu sırayla yakar), tepede boş yuva, süpüren yumuşak ışık huzmesi (tam yanınca).
    Gece havası: aşağıdaki ZEMIN + ATMO ayarları ve bölüm `isik` değerleri. Mor yok. */
 // cila (netlik): süzülen ışık tozu küçük ve seyrek (iri krem benekler ekranda bulanık lekeler gibiydi), üstteki lacivert pus ve sis hafif
-if (typeof ATMO !== 'undefined' && ATMO.P && ATMO.P.fener) Object.assign(ATMO.P.fener, { gl: [0, 0xa8c0ff, 0x0c1438, 0.1, 0.07], sh: 0x3a84e0, hi: 0xdceaff, con: 0.26, haze: [0x1c3070, 0.16, 0.5], rays: [0xffe8b0, 0.2], fog: [0.66, 0.82], dust: { n: 80, col: 0xfff2c0, size: 0.06, mode: 'mote', a: 0.62, h: 6 } });
+if (typeof ATMO !== 'undefined' && ATMO.P && ATMO.P.fener) Object.assign(ATMO.P.fener, { gl: [0, 0xa8c0ff, 0x0c1438, 0.1, 0.07], sh: 0x3a84e0, hi: 0xdceaff, con: 0.26, haze: [0x1c3070, 0.16, 0.5], rays: [0xffe8b0, 0], fog: [0.66, 0.82], dust: { n: 80, col: 0xfff2c0, size: 0.06, mode: 'mote', a: 0.62, h: 6 } });
 if (typeof ZEMIN !== 'undefined' && ZEMIN.TEMA && ZEMIN.TEMA.fener) {
   const T = ZEMIN.TEMA.fener;
   // cila: yol (arnavut taşı) ay ışığında kömür grisi bir leke gibiydi → sıcak, açık krem taş: Feza'ya yolu gösteren temiz bir şerit
@@ -86,15 +86,21 @@ const FENER_DEKOR = (() => {
         float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         void main(){
           vec2 uv = (vW.xz - uBox.xy) / uBox.zw; float d = texture2D(tD, uv).r * 40.0;
-          float sea = smoothstep(2.4, 3.3, d); if (sea < 0.01) discard;
+          float aa = clamp(fwidth(d), 0.018, 0.10);
+          if (d < 2.4) discard;
           vec2 p = vW.xz;
           float w1 = n(p * 0.35 + vec2(uT * 0.05, uT * 0.03)), w2 = n(p * 0.9 - vec2(uT * 0.08, -uT * 0.04)), w = w1 * 0.6 + w2 * 0.4;
           vec3 deep = vec3(0.025, 0.07, 0.17), mid = vec3(0.06, 0.2, 0.34), col = mix(deep, mid, w);
-          col += vec3(0.04, 0.09, 0.14) * smoothstep(3.3, 9.0, d) * 0.0 + vec3(0.05, 0.12, 0.16) * (1.0 - smoothstep(3.3, 8.0, d)) * w;
+          col += vec3(0.05, 0.12, 0.16) * (1.0 - smoothstep(3.3, 8.0, d)) * w;
           // ay parıltısı: küçük dalga tepeleri
           float sp = pow(max(0.0, sin(p.x * 2.3 + uT * 0.9 + w1 * 9.0) * sin(p.y * 2.1 - uT * 0.7 + w2 * 9.0)), 14.0); col += vec3(0.75, 0.88, 1.0) * sp * 0.55;
-          // kıyıda köpük: dalga halkası
-          float fo = smoothstep(3.9, 3.1, d) * (0.55 + 0.45 * sin(d * 5.0 - uT * 1.4 + w1 * 6.0)); fo = max(fo, 0.0) * smoothstep(2.4, 3.0, d); col = mix(col, vec3(0.85, 0.93, 1.0), clamp(fo * 0.55, 0.0, 0.7));
+          // Kıyıya vuran dalga kısa köpük yayları bırakır. Köpük aralarından sığ zemin görünür.
+          float shore = d - (2.76 + (w1 - 0.5) * 0.36 + (w2 - 0.5) * 0.17);
+          float sea = smoothstep(-0.20, 0.27, shore);
+          float crest = 0.27 + 0.15 * sin(uT * 0.85 + w1 * 7.0);
+          float foam = 1.0 - smoothstep(0.055, 0.13 + aa, abs(shore - crest));
+          foam *= smoothstep(0.24, 0.67, w2) * (0.64 + 0.36 * w1);
+          col = mix(col, vec3(0.60, 0.83, 0.92), foam * 0.62);
           float fd = length(vW - uCam); col = mix(col, uFog, smoothstep(uFN.x * 1.2, uFN.y, fd));
           gl_FragColor = vec4(col, sea * 0.96);
         }` });

@@ -6,26 +6,28 @@ const ATMO = (() => {
   'use strict';
   // sh/hi: gölge/ışık renk çarpanı · con: kontrast · haze: [renk, miktar, başlangıç(0-1 ekran yüksekliği)] · rays: [renk, miktar] · fog: [yakın, uzak çarpanı]
   // dust: {n, col, size, mode: 'mote'|'rise'|'ember'|'fall', a: görünürlük, h: yükseklik aralığı}
+  // Ayrıntılı kum, orman ve taş zeminleri ışığı kendi dokularında taşır.
+  // Üzerlerine ikinci bir saydam renk alanı serilirse gölgede doku kaybolur.
   const P = {
     mantar:   { sh: 0x889ac9, hi: 0xfff0d0, con: 0.19, haze: [0x3f86b0, 0.12, 0.64], rays: [0x9fe8ff, 0.16], fog: [0.7, 0.9],
                 dust: { n: 110, col: 0xbffff0, size: 0.09, mode: 'mote', a: 0.8, h: 5 }, orb: { n: 9, cols: [0x7ffff0, 0xffd27a, 0x8fd0ff], size: 0.51, h: [1.0, 3.2] } },
-    mercan:   { gl: [1, 0xc8fff0, 0x000000, 0.4, 0.16], sh: 0x4a7cff, hi: 0xb8e8ff, con: 0.24, haze: [0x0e6a96, 0.6, 0.3], rays: [0x9ff4ff, 0.3], fog: [0.4, 0.5],
-                dust: { n: 170, col: 0xd8fbff, size: 0.09, mode: 'rise', a: 0.8, h: 6 }, orb: { n: 16, cols: [0xaaf8ff, 0xffb4a0, 0xfff0a0], size: 0.9, h: [1.0, 4.0] } },
-    orman:    { gl: [0, 0xfff0a8, 0x143a1a, 0.38, 0.12], sh: 0x8fa0ff, hi: 0xffecc0, con: 0.2, haze: [0xe6d8a8, 0.38, 0.4], rays: [0xfff0b8, 0.34], fog: [0.45, 0.6],
-                dust: { n: 120, col: 0xfff2b8, size: 0.1, mode: 'mote', a: 0.85, h: 5 }, orb: { n: 16, cols: [0xfff0a0, 0xb8ff9a, 0xffd0a0], size: 0.9, h: [0.8, 3.0] } },
-    degirmen: { gl: [0, 0xffe0a0, 0x7a4a20, 0.18, 0.10], sh: 0xa88cff, hi: 0xffdca0, con: 0.22, haze: [0xffcf9a, 0.2, 0.5], rays: [0xffd89a, 0.32], fog: [0.5, 0.65],
-                dust: { n: 110, col: 0xffe6b0, size: 0.1, mode: 'mote', a: 0.8, h: 5 }, orb: { n: 14, cols: [0xffe0a0, 0xfff4d0, 0xffc08a], size: 0.8, h: [0.8, 3.0] } },
-    magara:   { gl: [0, 0x6ac8ff, 0x0a1030, 0.30, 0.09], sh: 0x6a78ff, hi: 0xcfe0ff, con: 0.26, haze: [0x16224a, 0.45, 0.4], rays: [0x9fe0ff, 0.2], fog: [0.6, 0.7],
-                dust: { n: 140, col: 0xb8d0ff, size: 0.1, mode: 'mote', a: 0.8, h: 4 }, orb: { n: 16, cols: [0x7fe8ff, 0x9fffd0, 0xffe49a], size: 0.9, h: [0.8, 3.0] } },
-    mabet:    { gl: [0, 0xdce8ff, 0x2a3a78, 0.24, 0.08], sh: 0x6f84ff, hi: 0xdce8ff, con: 0.24, haze: [0x24366a, 0.4, 0.4], rays: [0xcfe0ff, 0.22], fog: [0.5, 0.6],
+    mercan:   { sh: 0x4a7cff, hi: 0xb8e8ff, con: 0.24, haze: [0x0e6a96, 0.36, 0.57], rays: [0x9ff4ff, 0.17], fog: [0.4, 0.5],
+                dust: { n: 170, col: 0xd8fbff, size: 0.09, mode: 'rise', a: 0.8, h: 6 }, orb: { n: 10, cols: [0xaaf8ff, 0xffb4a0, 0xfff0a0], size: 0.48, h: [1.0, 4.0] } },
+    orman:    { sh: 0x8fa0ff, hi: 0xffecc0, con: 0.2, haze: [0xe6d8a8, 0.25, 0.56], rays: [0xfff0b8, 0.22], fog: [0.45, 0.6],
+                dust: { n: 120, col: 0xfff2b8, size: 0.1, mode: 'mote', a: 0.85, h: 5 }, orb: { n: 10, cols: [0xfff0a0, 0xb8ff9a, 0xffd0a0], size: 0.5, h: [0.8, 3.0] } },
+    degirmen: { gl: [0, 0xffe0a0, 0x7a4a20, 0.10, 0.10], sh: 0xa88cff, hi: 0xffdca0, con: 0.22, haze: [0xffcf9a, 0.2, 0.5], rays: [0xffd89a, 0.32], fog: [0.5, 0.65],
+                dust: { n: 110, col: 0xffe6b0, size: 0.1, mode: 'mote', a: 0.8, h: 5 }, orb: { n: 10, cols: [0xffe0a0, 0xfff4d0, 0xffc08a], size: 0.53, h: [0.8, 3.0] } },
+    magara:   { sh: 0x6a78ff, hi: 0xcfe0ff, con: 0.26, haze: [0x16224a, 0.28, 0.58], rays: [0x9fe0ff, 0.1], fog: [0.6, 0.7],
+                dust: { n: 140, col: 0xb8d0ff, size: 0.1, mode: 'mote', a: 0.8, h: 4 }, orb: { n: 10, cols: [0x7fe8ff, 0x9fffd0, 0xffe49a], size: 0.48, h: [0.8, 3.0] } },
+    mabet:    { sh: 0x6f84ff, hi: 0xdce8ff, con: 0.24, haze: [0x24366a, 0.28, 0.55], rays: [0xcfe0ff, 0.12], fog: [0.5, 0.6],
                 dust: { n: 120, col: 0xdfeaff, size: 0.1, mode: 'fall', a: 0.8, h: 6 } },
     yanardag: { gl: [2, 0xff9a40, 0x5a2010, 0.20, 0.09], sh: 0xa07cff, hi: 0xffd0a0, con: 0.22, haze: [0xff9a68, 0.34, 0.45], rays: [0xffb878, 0.16], fog: [0.55, 0.65],
                 dust: { n: 90, col: 0xffa860, size: 0.1, mode: 'ember', a: 0.9, h: 6 } },
     sehir:    { gl: [0, 0xffe0b0, 0x806070, 0.16, 0.08], sh: 0xa890ff, hi: 0xffe0b0, con: 0.22, haze: [0xffc8a0, 0.34, 0.45], rays: [0xffe2b0, 0.22], fog: [0.55, 0.7],
                 dust: { n: 90, col: 0xfff0c8, size: 0.09, mode: 'mote', a: 0.7, h: 5 } },
-    kale:     { gl: [0, 0xfff6e0, 0x6a6a90, 0.16, 0.08], sh: 0x9aa8ff, hi: 0xfff6e4, con: 0.18, haze: [0xe8e2d6, 0.32, 0.45], rays: [0xfff6dc, 0.22], fog: [0.55, 0.7],
+    kale:     { gl: [0, 0xfff6e0, 0x6a6a90, 0.16, 0.08], sh: 0x9aa8ff, hi: 0xfff6e4, con: 0.18, haze: [0xe8e2d6, 0.32, 0.45], rays: [0xfff6dc, 0.12], fog: [0.55, 0.7],
                 dust: { n: 80, col: 0xfff8e8, size: 0.09, mode: 'mote', a: 0.7, h: 5 } },
-    fener:    { gl: [0, 0xffe8b0, 0x1a2870, 0.26, 0.08], sh: 0x5a6cff, hi: 0xffe8b8, con: 0.28, haze: [0x0e1a44, 0.5, 0.35], rays: [0xffe8a8, 0.3], fog: [0.5, 0.6],
+    fener:    { gl: [0, 0xffe8b0, 0x1a2870, 0.26, 0.08], sh: 0x5a6cff, hi: 0xffe8b8, con: 0.28, haze: [0x0e1a44, 0.5, 0.35], rays: [0xffe8a8, 0], fog: [0.5, 0.6],
                 dust: { n: 130, col: 0xfff0c0, size: 0.1, mode: 'mote', a: 0.85, h: 5 } },
   };
   const S = { kalite: Q.has('atmo') ? clamp(parseInt(Q.get('atmo'), 10) || 0, 0, 2) : (QUALITY.tablet ? 1 : 2), id: null };

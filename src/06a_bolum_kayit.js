@@ -107,7 +107,8 @@ const ZEMIN = (() => {
         { k: 'pebble', n: 800, z: 'both', col: [0x9a95ab, 0xb8b0a0, 0x7d8a8a, 0xc4bcc8], s: [0.7, 1.7], edge: true },
         { k: 'mush', n: 420, z: 'both', col: [0xff9ec4, 0xfff0d0, 0x9fd8ff, 0xffc27a, 0xd2b0ff], s: [0.8, 1.9], clump: 0.6, glow: 0.45 },
         { k: 'fern', n: 260, z: 'out', col: [0x1f6a4a, 0x2f8a55, 0x3a9a6a], s: [1.0, 1.8] }] },
-    orman: { base: [0, 0x3a7a2a, 0x78b83c, 0xb6d460], alt: [5, 0x7a4a22, 0xc67a2c, 0xe2a645], path: [4, 0x8c6440, 0xcc9e68, 0xa88460], rim: 0x5e4428, out: 0x1c4a1a, outK: 0.55,
+    orman: { fieldCover: true, pathMap: ['woodlandTrail', 4.4, [1, 1, 1]], edgeShade: 0x96ae85,
+      base: [0, 0x48743a, 0x709b4e, 0x99b962], alt: [5, 0x877043, 0xa38848, 0xbb995b], path: [4, 0x8c6440, 0xcc9e68, 0xa88460], rim: 0x5e4428, out: 0x1c4a1a, outK: 0.55,
       macro: [0xfff0a0, 0xd0ffb0], patch: 0.3, bump: 0.05, dapple: [0xfff4b0, 0.2], rough: 0.92,
       cover: [{ k: 'tuft', n: 6500, z: 'both', col: [0x3f8f2f, 0x62b040, 0x86c84c, 0x2f7a34], s: [0.8, 1.5], hOut: 1.8, clump: 0.5 },
         { k: 'flower', n: 800, z: 'both', col: [0xffffff, 0xffe45a, 0xff7a7a, 0xffa0d0, 0xa8c8ff], s: [0.9, 1.5], clump: 0.6 },
@@ -115,41 +116,47 @@ const ZEMIN = (() => {
         { k: 'mush', n: 300, z: 'both', col: [0xd8483a, 0xc8905a, 0xfff0d8], s: [0.9, 2.0], clump: 0.6 },
         { k: 'fern', n: 240, z: 'both', col: [0x2f7a34, 0x4a9a3c, 0x62b040], s: [1.0, 1.9] },
         { k: 'leaf', n: 650, z: 'both', col: [0xe08a2a, 0xd8b030, 0xb84a24, 0x7aa83a], s: [0.8, 1.5], clump: 0.55 }] },
-    mercan: { base: [3, 0xd6bd86, 0xf0dca8, 0xfff4d8], alt: [1, 0x9eb4ac, 0xd4e0cc, 0xf0c4be], path: [7, 0xc8a58c, 0xf6d9c4, 0xffd2dc], rim: 0x9a7c68, out: 0x2a7078, outK: 0.55,
-      macro: [0xfff0c8, 0xc8f4ff], patch: 0.3, bump: 0.04, dapple: [0xdcf8ff, 0.22], caustic: 0.25, rough: 0.85,
+    mercan: { rippledSand: true, pathMap: ['shellSand', 3.8, [1.03, 1.00, .97]], edgeShade: 0x83b2ae,
+      base: [3, 0xbcb199, 0xd5c5a5, 0xe5d6b4], alt: [1, 0xa9b3a2, 0xcbd0b7, 0xd8c0a9], path: [1, 0xa68876, 0xe2c1a2, 0xf2d7c1], rim: 0xa59179, out: 0x2a7078, outK: 0.55,
+      macro: [0xfff0c8, 0xc8f4ff], patch: 0.16, bump: 0.04, dapple: [0xdcf8ff, 0.22], caustic: 0.25, rough: 0.85,
       cover: [{ k: 'tuft', n: 6000, z: 'both', col: [0x2fa088, 0x48c0a0, 0x78d8a8, 0x3a8a9a], s: [0.8, 1.6], hOut: 1.9, clump: 0.5 },
         { k: 'shell', n: 700, z: 'both', col: [0xffd0d8, 0xfff0d0, 0xffc8a0, 0xf0e0ff, 0xffffff], s: [0.8, 1.7], clump: 0.6 },
         { k: 'star', n: 220, z: 'both', col: [0xff9a7a, 0xffc060, 0xff8ab0], s: [0.9, 1.5], clump: 0.7 },
         { k: 'pebble', n: 700, z: 'both', col: [0xd8d0c4, 0xb8c8c4, 0xe8d0c0, 0xa8b8b8], s: [0.6, 1.5], edge: true },
         { k: 'mush', n: 300, z: 'both', col: [0xff8aa8, 0xffb070, 0xc890ff, 0x70d8d0], s: [1.0, 2.3], clump: 0.6, glow: 0.3 },
         { k: 'fern', n: 200, z: 'out', col: [0x2f9a88, 0x48c0a0], s: [1.0, 1.9] }] },
-    degirmen: { base: [8, 0xb4963a, 0xe4c658, 0xf4e08c], alt: [0, 0x68983a, 0x9ec250, 0xc2da7c], path: [4, 0xa27c52, 0xd8b88a, 0xc09a72], rim: 0x7a5c38, out: 0x8c7c32, outK: 0.6,
+    degirmen: { fieldCover: true, pathMap: ['millTrack', 4.8, [1, 1, 1]],
+      base: [8, 0xaa924b, 0xdac16c, 0xeacf89], alt: [0, 0x899c4f, 0xb7bd71, 0xc6cd85], path: [4, 0xa27c52, 0xd8b88a, 0xc09a72], rim: 0x7a5c38, out: 0x8c7c32, outK: 0.6,
       macro: [0xfff0a0, 0xffd890], patch: 0.3, bump: 0.05, dapple: [0xfff6c0, 0.16], rough: 0.92,
       cover: [{ k: 'wheat', n: 7000, z: 'both', col: [0xe8c458, 0xd8b040, 0xf2d878, 0xc8a038], s: [0.9, 1.5], hOut: 1.9, clump: 0.45 },
         { k: 'tuft', n: 3500, z: 'both', col: [0x7aa83a, 0x9cc250, 0xb8c85c], s: [0.8, 1.4], clump: 0.5 },
         { k: 'flower', n: 900, z: 'both', col: [0xff5a4a, 0x6a9aff, 0xffffff, 0xffe05a], s: [0.9, 1.5], clump: 0.6 },
         { k: 'pebble', n: 450, z: 'both', col: [0xb8a888, 0xa89878, 0xc8b898], s: [0.7, 1.5], edge: true }] },
-    magara: { base: [6, 0x3a3e54, 0x6a708a, 0x80a0a4], alt: [0, 0x1c5a58, 0x3a9a88, 0x72d2b4], path: [7, 0x8a7e72, 0xc8b8a0, 0xe0d2b8], rim: 0x4a4238, out: 0x080a14, outK: 0.5,
+    magara: { baseMap: ['caveFloor', 3.8, [.86, .94, 1.07]], edgeShade: 0x8195a5,
+      base: [6, 0x3a3e54, 0x6a708a, 0x80a0a4], alt: [0, 0x1c5a58, 0x3a9a88, 0x72d2b4], path: [7, 0x8a7e72, 0xc8b8a0, 0xe0d2b8], rim: 0x4a4238, out: 0x080a14, outK: 0.5,
       macro: [0x9cc0ff, 0xb0ffe0], patch: 0.34, bump: 0.06, dapple: [0xa0d0ff, 0.12], rough: 0.8,
       cover: [{ k: 'tuft', n: 5000, z: 'both', col: [0x2a8a78, 0x3aa890, 0x58c8a8, 0x2a7a6a], s: [0.8, 1.4], hOut: 1.6, clump: 0.5 },
         { k: 'pebble', n: 900, z: 'both', col: [0x6a708a, 0x8a90a8, 0x586070, 0xa0a8b8], s: [0.7, 1.9], edge: true },
         { k: 'mush', n: 380, z: 'both', col: [0x70e0ff, 0xff90e0, 0xa0ffd0, 0xffe090], s: [0.8, 1.9], clump: 0.6, glow: 0.7 },
         { k: 'shard', n: 150, z: 'both', col: [0x70d8ff, 0xff9ae0, 0xa0ffd8], s: [0.7, 1.6], clump: 0.7, glow: 0.8 },
         { k: 'fern', n: 140, z: 'out', col: [0x2a8a78, 0x3aa890], s: [1.0, 1.8] }] },
-    mabet: { base: [2, 0xa09c8e, 0xd8d2bc, 0xe6e0cc], alt: [6, 0x726e62, 0xaaa492, 0xc4bea8], path: [7, 0x9e957e, 0xe4dcc4, 0xf4eed8], rim: 0x6a6a52, pmoss: 0.35, out: 0x4a483e, outK: 0.55,
+    mabet: { edgeShade: 0xa2a4ba,
+      base: [2, 0xa09c8e, 0xd8d2bc, 0xe6e0cc], alt: [6, 0x726e62, 0xaaa492, 0xc4bea8], path: [7, 0x9e957e, 0xe4dcc4, 0xf4eed8], rim: 0x6a6a52, pmoss: 0.35, out: 0x4a483e, outK: 0.55,
       macro: [0xfff6e0, 0xe0ecff], patch: 0.28, bump: 0.05, dapple: [0xe8f0ff, 0.16], rough: 0.85,
       cover: [{ k: 'tuft', n: 3500, z: 'both', col: [0x5a8a4a, 0x7aa85a, 0x4a7a50, 0x8ab868], s: [0.7, 1.3], hOut: 1.7, clump: 0.42 },
         { k: 'flower', n: 450, z: 'both', col: [0xa8c8ff, 0xffffff, 0xd8c8ff], s: [0.8, 1.3], clump: 0.6 },
         { k: 'pebble', n: 1100, z: 'both', col: [0xa8a496, 0xc8c2b0, 0x8a8678, 0xd8d2c0], s: [0.7, 1.9], edge: true },
         { k: 'leaf', n: 300, z: 'both', col: [0xb8a060, 0xc8b070, 0x8a9a58], s: [0.8, 1.3], clump: 0.5 },
         { k: 'fern', n: 160, z: 'out', col: [0x4a7a50, 0x5a8a4a], s: [1.0, 1.7] }] },
-    kale: { base: [2, 0x9c9888, 0xd2ccb8, 0xe2dcc8], alt: [0, 0x58784a, 0x88a860, 0xa8c47c], path: [7, 0xb09c7c, 0xe6d6b0, 0xf4e6c4], rim: 0x7a6a50, out: 0x40483a, outK: 0.55,
+    kale: { edgeShade: 0xc4bc9e,
+      base: [2, 0x9c9888, 0xd2ccb8, 0xe2dcc8], alt: [0, 0x58784a, 0x88a860, 0xa8c47c], path: [7, 0xb09c7c, 0xe6d6b0, 0xf4e6c4], rim: 0x7a6a50, out: 0x40483a, outK: 0.55,
       macro: [0xfff2dc, 0xe8f0e0], patch: 0.2, bump: 0.05, dapple: [0xfff0d8, 0.14], rough: 0.85,
       cover: [{ k: 'tuft', n: 4000, z: 'both', col: [0x5a8a48, 0x7aa858, 0x92b868], s: [0.7, 1.3], hOut: 1.7, clump: 0.42 },
         { k: 'flower', n: 600, z: 'both', col: [0xffe45a, 0xffffff, 0xff9ab0, 0xa8c8ff], s: [0.8, 1.4], clump: 0.6 },
         { k: 'pebble', n: 1000, z: 'both', col: [0xa8a496, 0xc8c2b0, 0x908c7e], s: [0.7, 1.8], edge: true },
         { k: 'leaf', n: 250, z: 'both', col: [0xc89a40, 0xb8c05a], s: [0.8, 1.3], clump: 0.5 }] },
-    yanardag: { ust: true, outT: 6, base: [6, 0x5a4034, 0x8e6a52, 0xb89472], alt: [4, 0x4a3830, 0x76594a, 0xa08468], path: [7, 0x8a7458, 0xdcc49c, 0xf0dcb8], rim: 0x5a4a3a, out: 0x2e2220, outK: 0.6,
+    yanardag: { baseMap: ['basalt', 4.3, [1.12, .96, .83]],
+      ust: true, outT: 6, base: [6, 0x5a4034, 0x8e6a52, 0xb89472], alt: [4, 0x4a3830, 0x76594a, 0xa08468], path: [7, 0x8a7458, 0xdcc49c, 0xf0dcb8], rim: 0x5a4a3a, out: 0x2e2220, outK: 0.6,
       macro: [0xffe0c0, 0xffd0b0], patch: 0.3, bump: 0.06, dapple: [0xffe0b0, 0.1], rough: 0.88, pmoss: 0.15,
       cover: [{ k: 'tuft', n: 4500, z: 'both', col: [0x8a8a3a, 0xa89a48, 0x6a8a3a, 0xb8a050], s: [0.7, 1.3], hOut: 1.4, clump: 0.45 },
         { k: 'pebble', n: 1800, z: 'both', col: [0x6a5448, 0x8a7060, 0x4e403a, 0xa08a78], s: [0.7, 2.0], edge: true },
@@ -163,7 +170,8 @@ const ZEMIN = (() => {
         { k: 'pebble', n: 800, z: 'both', col: [0xa8a092, 0xc8c0aa, 0x8a8478], s: [0.6, 1.5], edge: true },
         { k: 'leaf', n: 700, z: 'both', col: [0xe08a2a, 0xd8b030, 0xb84a24, 0x8aa83a], s: [0.8, 1.4], clump: 0.55 },
         { k: 'puddle', n: 60, z: 'walk', col: [0x9fc4d8, 0xb0d0e0], s: [0.7, 1.8], clump: 0.7 }] },
-    fener: { base: [2, 0x948f84, 0xc8c2ae, 0xdad4c0], alt: [3, 0xc8b88a, 0xe6d8aa, 0xf4eac8], path: [7, 0xb4a07e, 0xe8d8b4, 0xf6ead0], rim: 0x7e6e52, out: 0x3e4448, outK: 0.55,
+    fener: { edgeShade: 0x8799b2,
+      base: [2, 0x948f84, 0xc8c2ae, 0xdad4c0], alt: [3, 0xc8b88a, 0xe6d8aa, 0xf4eac8], path: [7, 0xb4a07e, 0xe8d8b4, 0xf6ead0], rim: 0x7e6e52, out: 0x3e4448, outK: 0.55,
       macro: [0xfff0d8, 0xd8ecff], patch: 0.32, bump: 0.05, dapple: [0xfff0d0, 0.14], rough: 0.85,
       cover: [{ k: 'tuft', n: 3500, z: 'both', col: [0x6a9a58, 0x8abc68, 0x4a8a6a], s: [0.7, 1.3], hOut: 1.7, clump: 0.42 },
         { k: 'shell', n: 350, z: 'both', col: [0xffd0d8, 0xfff0d0, 0xffffff], s: [0.8, 1.5], clump: 0.6 },
@@ -285,6 +293,26 @@ const ZEMIN = (() => {
       U.tValleyMoss = { value: moss.map };
       U.uMossRepeat = { value: 1 / TEX.M[z.mossMap] };
     }
+    const layer = z.baseMap || z.pathMap;
+    // Generate zone-only pixels under the level loading screen, before its first draw.
+    const surface = layer && typeof TEX !== 'undefined' && TEX.ensure(layer[0])[layer[0]];
+    if (surface) {
+      mat.defines[z.baseMap ? 'BAKED_TERRAIN' : 'BAKED_TRAIL'] = 1;
+      U.tGroundColour = { value: surface.map };
+      if (z.baseMap) U.tGroundRelief = { value: surface.normalMap };
+      else mat.addEventListener('dispose', () => TEX.release(layer[0]));
+      U.uGroundRepeat = { value: 1 / layer[1] };
+      U.uGroundTint = { value: new THREE.Vector3(...layer[2]) };
+    }
+    if (z.rippledSand) mat.defines.REEF_SAND = 1;
+    if (z.fieldCover && typeof TEX !== 'undefined' && TEX.grass) {
+      mat.defines.FIELD_COVER = 1;
+      U.tFieldCover = { value: TEX.grass.map };
+    }
+    if (z.edgeShade) {
+      mat.defines.SHELF_SHADE = 1;
+      U.uShelf = { value: C(z.edgeShade) };
+    }
     mat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = 'varying vec3 vZW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvZW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -294,6 +322,19 @@ const ZEMIN = (() => {
           uniform sampler2D tValleyMoss;
           uniform float uMossRepeat;
         #endif
+        #if defined(BAKED_TERRAIN) || defined(BAKED_TRAIL)
+          uniform sampler2D tGroundColour;
+          uniform float uGroundRepeat; uniform vec3 uGroundTint;
+        #endif
+        #ifdef BAKED_TERRAIN
+          uniform sampler2D tGroundRelief;
+        #endif
+        #ifdef FIELD_COVER
+          uniform sampler2D tFieldCover;
+        #endif
+        #ifdef SHELF_SHADE
+          uniform vec3 uShelf;
+        #endif
         float zH = .5; vec3 zE = vec3(0.);
         ${GL}
         ` + sh.fragmentShader
@@ -302,6 +343,13 @@ const ZEMIN = (() => {
           zPx = vec2(length(vec2(dFdx(p.x), dFdy(p.x))), length(vec2(dFdx(p.y), dFdy(p.y))));
           if (uCut > .5 && texture2D(tGlowM, p * uGInv).a < .9) discard;
           float w1 = zF(p * .31) * 2. - 1., w2 = zN(p * 2.7), m1 = zF(p * .045 + 5.), m2 = zF(p * .16 + 11.);
+          #if defined(BAKED_TERRAIN) || defined(BAKED_TRAIL)
+            vec2 groundUV = p * uGroundRepeat + vec2(m1 - .5, m2 - .5) * .34;
+          #endif
+          #ifdef BAKED_TRAIL
+            // Sample only on the trail; derivatives stay valid at its irregular edge.
+            vec2 groundDx = dFdx(groundUV), groundDy = dFdy(groundUV);
+          #endif
           vec3 cB, cA, cP; float hB, hA, hP;
           #ifdef VALLEY_FLOOR
             // Sabit dünya koordinatlarıyla çayırın yaprakları kamera hareketinde kaymaz.
@@ -309,12 +357,48 @@ const ZEMIN = (() => {
             vec4 moss = texture2D(tValleyMoss, mossUV);
             cB = moss.rgb;
             hB = moss.a;
+          #elif defined(BAKED_TERRAIN)
+            cB = texture2D(tGroundColour, groundUV).rgb * uGroundTint;
+            hB = texture2D(tGroundRelief, groundUV).a;
+          #elif defined(FIELD_COVER)
+            // The existing grass tile contains thousands of individually bent blades. Read
+            // its filtered fibre pattern in both fields; the mill uses dry straw colours.
+            float stems = step(7.5, uT.x);
+            vec2 fieldUV = mat2(.94, .34, -.34, .94) * p * mix(.20, .17, stems)
+                         + vec2(m1 - .5, m2 - .5) * .29;
+            // Keep long blades, but integrate tips narrower than two screen pixels.
+            // Albedo already describes these fine blades; only the larger tufts affect the normal.
+            float footprint = mix(2.1, 1.75, stems);
+            vec3 ink = textureGrad(tFieldCover, fieldUV, dFdx(fieldUV) * footprint, dFdy(fieldUV) * footprint).rgb;
+            float fibre = clamp((dot(ink, vec3(.21, .72, .07)) - .018) * 2.04, 0., 1.);
+            float tone = .21 + mix(.56, .49, stems) * fibre + .16 * m2;
+            cB = mix(uB[0], uB[1], tone);
+            cB = mix(cB, uB[2], smoothstep(.56, .98, fibre) * (.15 + .06*w2));
+            hB = .27 + fibre * mix(.085, .09, stems) + .055 * w2;
+          #elif defined(REEF_SAND)
+            // Akıntının üst üste bıraktığı kum sırtları: kıvrımları geniş, akıntı yönü okunur.
+            float drift = sin(dot(p, vec2(3.7, 8.5)) + 4.6 * w1 + 3.8 * m2 + 1.7 * sin(p.x * .97 + p.y * .45));
+            float ridge = smoothstep(.22, .95, drift);
+            float bank = smoothstep(.29, .66, m2 + w1 * .25);
+            float grit = (zN(p * 18.) - .5) * zAA(vec2(18.));
+            hB = .38 + .19 * bank * (ridge - .25) + .07 * grit;
+            cB = mix(uB[0], uB[1], .30 + .43 * m2 + .21 * bank * drift);
+            cB = mix(cB, uB[2], ridge * (.035 + .27 * bank));
+            cB *= .98 + .15 * grit;
           #else
             zMat(int(uT.x + .5), p, uB[0], uB[1], uB[2], cB, hB);
           #endif
           float zpatch = smoothstep(.5, .72, m2 + (hB - .5) * .3 + w1 * .1) * uPatch * 2.;
           vec3 col = cB; float h = hB;
-          if (zpatch > .01) { zMat(int(uT.y + .5), p, uA[0], uA[1], uA[2], cA, hA); float pw = clamp(zpatch, 0., 1.); col = mix(cB, cA, pw); h = mix(hB, hA, pw); }
+          if (zpatch > .01) {
+            #ifdef FIELD_COVER
+              cA = mix(cB, mix(uA[0], uA[1], fibre), .22 + .40 * fibre);
+              hA = hB;
+            #else
+              zMat(int(uT.y + .5), p, uA[0], uA[1], uA[2], cA, hA);
+            #endif
+            float pw = clamp(zpatch, 0., 1.); col = mix(cB, cA, pw); h = mix(hB, hA, pw);
+          }
           col *= mix(vec3(1.), mix(uMacA, uMacB, smoothstep(.35, .65, m2)), smoothstep(.3, .7, m1) * .55);
           col *= .82 + .36 * smoothstep(.2, .8, m1 * .6 + m2 * .4);
           float walk = smoothstep(.28, .72, M.g + w1 * .13 + (w2 - .5) * .1);
@@ -336,6 +420,10 @@ const ZEMIN = (() => {
               vec3 surface = mix(uP[1], uP[2], stone.z);
               cP = mix(uP[0] * (.82 + .22 * w2), surface * (.70 + .33 * crown + .16 * w2 + .35 * grit), face);
               hP = face * (.25 + .46 * crown) + .08 * grit;
+            #elif defined(BAKED_TRAIL)
+              vec4 trail = textureGrad(tGroundColour, groundUV, groundDx, groundDy);
+              cP = trail.rgb * uGroundTint;
+              hP = trail.a;
             #else
               zMat(int(uT.z + .5), p, uP[0], uP[1], uP[2], cP, hP);
             #endif
@@ -352,6 +440,12 @@ const ZEMIN = (() => {
           #ifdef VALLEY_FLOOR
             // Yol dışı gölgede de aynı yosun tabakası ve üzerindeki yapraklar seçilsin.
             col *= mix(vec3(.46, .57, .55), vec3(1.), walk);
+          #elif defined(SHELF_SHADE)
+            // Keep local material visible immediately outside the walking area.
+            // The distance field then carries it into the deep water, cave or forest shade.
+            vec3 distant = col * uOut * 2.4 * uOutK + uOut * .15;
+            float depth = smoothstep(.07, .52, M.a + w1 * .035);
+            col = mix(mix(col * uShelf, distant, depth), col, walk);
           #else
             col = mix(col * uOut * 2.4 * uOutK + uOut * .15, col, walk);
           #endif

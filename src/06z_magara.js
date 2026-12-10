@@ -207,19 +207,44 @@ const MAGARA = (() => {
         for (let i = 0; i <= N; i++) {
           const a = sp[Math.max(0, i - 1)], b = sp[Math.min(N, i + 1)], dx = b.x - a.x, dz = b.z - a.z, l = hyp(dx, dz) || 1, nx2 = -dz / l, nz2 = dx / l;
           if (i > 0) len += sp[i].distanceTo(sp[i - 1]);
-          pos.push(sp[i].x + nx2 * 0.9, 0.03, sp[i].z + nz2 * 0.9, sp[i].x - nx2 * 0.9, 0.03, sp[i].z - nz2 * 0.9); uv.push(len, 0, len, 1);
+          // Dere iki uçta kayaların arasına incelir; kıyılar düz bir şerit oluşturmaz.
+          const tip = Math.sin(Math.min(1, i / 2.5, (N - i) / 3.5) * PI / 2);
+          const left = tip * (0.82 + 0.12 * Math.sin(len * 0.92) + 0.09 * Math.sin(len * 2.3));
+          const right = tip * (0.8 + 0.17 * Math.sin(len * 0.66 + 1.1));
+          pos.push(sp[i].x + nx2 * left, 0.03, sp[i].z + nz2 * left, sp[i].x - nx2 * right, 0.03, sp[i].z - nz2 * right);
+          uv.push(len, 0, len, 1);
+          // Akıntının bıraktığı küçük arduvaz kümeleri yalnız sığ kıyıda ve kaynak ağzında durur.
+          const mouth = i === 0 || i === N;
+          if (mouth || (i + Math.floor(i / 11)) % 7 === 3) {
+            const side = Math.cos(i * 1.93) < 0 ? -1 : 1, shelf = side * (side > 0 ? left : right);
+            const x = sp[i].x + nx2 * shelf, z = sp[i].z + nz2 * shelf;
+            const scale = mouth ? 0.49 : 0.2 + 0.08 * Math.sin(i * 0.63);
+            put(dode, x, scale * 0.13, z, scale * 1.22, scale * 0.49, scale * 0.81, 0x687e89, i * 0.9);
+            put(dode, x + dx / l * scale * 1.24 - nx2 * side * 0.09, 0.025, z + dz / l * scale * 1.24 - nz2 * side * 0.09, scale * 0.66, scale * 0.28, scale * 0.54, 0x91a5a4, i * 1.32);
+          }
           if (i < N) { const q = i * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
         }
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
         const m = new THREE.ShaderMaterial({ uniforms: { uTime: TIME.u }, transparent: true, depthWrite: false,
           vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-          // CİLA: düz parlak şerit yerine gerçek dere gibi: kenarları yumuşak, ortası derin turkuaz, akan ince dalgalar, içinde altın kıvılcımlar
-          fragmentShader: `uniform float uTime; varying vec2 vUv; void main(){ float e = smoothstep(0.0,0.42,vUv.y)*smoothstep(1.0,0.58,vUv.y);
-            float w = sin(vUv.x*2.6 - uTime*1.7 + sin(vUv.y*7.0 + vUv.x*0.7)*0.9); float rp = smoothstep(0.72,1.0,w)*smoothstep(0.1,0.5,e);
-            float sp = pow(max(0.0, sin(vUv.x*6.0-uTime*2.4+vUv.y*12.0)*sin(vUv.x*3.1+uTime-vUv.y*8.0)), 14.0);
-            vec3 c = mix(vec3(0.3,0.76,0.78), vec3(0.09,0.44,0.54), e) + vec3(0.55,0.95,0.92)*rp*0.45 + vec3(1.0,0.84,0.42)*sp*1.1; gl_FragColor = vec4(c, e*0.84); }` });
+          fragmentShader: `uniform float uTime; varying vec2 vUv;
+            void main() {
+              float along = vUv.x, crossway = vUv.y;
+              float bank = min(crossway, 1.0 - crossway);
+              float depth = smoothstep(0.016, 0.31, bank);
+              float current = along * 3.1 - uTime * 1.45 + sin(crossway * 8.0 + along * 0.43);
+              float stripe = abs(sin(current));
+              float aa = clamp(fwidth(stripe), 0.008, 0.13);
+              float ripple = 1.0 - smoothstep(0.10, 0.10 + aa, stripe);
+              ripple *= smoothstep(0.15, 0.83, sin(along * 1.45 - crossway * 17.0 + uTime * 0.38));
+              float gravel = sin(along * 8.2 + crossway * 12.0) * sin(along * 3.6 - crossway * 17.2);
+              vec3 shallows = mix(vec3(0.27,0.41,0.45), vec3(0.45,0.59,0.55), gravel * 0.5 + 0.5);
+              vec3 water = mix(shallows, vec3(0.085,0.42,0.51), depth);
+              water += vec3(0.26,0.31,0.27) * ripple * depth;
+              gl_FragColor = vec4(water, smoothstep(0.0, 0.056, bank) * mix(0.35, 0.69, depth));
+            }` });
         const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 1; mesh.name = 'magara-dere'; api.add(mesh); api.dispose(m); api.dispose(g);
-        for (let i = 3; i < sp.length; i += 6) api.glow(sp[i].x, sp[i].z, 2.4, 0x48e0d8, 0.12);
+        for (let i = 5; i < sp.length - 3; i += 12) api.glow(sp[i].x, sp[i].z, 1.35, 0x48ccc2, 0.065);
       } }
     yield;
     // ── 2. alan: maden rayı + sandık/kazma; arena: maden arabası köşesi, fener direği ──
@@ -374,7 +399,10 @@ const MAGARA = (() => {
       const E = R.echo = { gl: [0, 0, 0, 0], inn: [false, false, false, false], items: [] };
       D.echo.pts.forEach((p, i) => {
         const kk = new Kit(); crystalKit(kk, NOTE[i].c, 1.7); kk.add(G.cyl(1, 1.15, 14), 0xa39a88, [0, 0.09, 0], null, [0.9, 0.18, 0.9]);
-        const m = kitMesh(api, kk, { name: 'magara-yanki-' + i, rough: 0.25, emissive: NOTE[i].c, ei: 0.16, cast: false });   // CİLA: ışık veren kristal gölge düşürmez (Yankı Salonu bütçe içinde kalsın) m.position.set(p.x, 0, p.z); api.add(m); E.items.push(m);
+        const m = kitMesh(api, kk, { name: 'magara-yanki-' + i, rough: 0.25, emissive: NOTE[i].c, ei: 0.16, cast: false });
+        m.position.set(p.x, 0, p.z);
+        api.add(m);
+        E.items.push(m);
         api.solid(p.x, p.z, 0.8, 'yanki'); api.glow(p.x, p.z, 3, NOTE[i].c, 0.1);
       });
     }

@@ -7,7 +7,8 @@ const TEX = (function () {
   'use strict';
   // Metres covered by one texture tile.
   const M = { grass: 4, dirt: 3, cobble: 3, caveFloor: 4, caveSand: 3, castleFloor: 4, carpet: 2, brick: 2, rock: 3, wood: 1,
-    bark: 1, roof: 2, plaster: 1, leaves: 2, fabric: 0.5, metal: 0.5, moss: 2, valleyMoss: 4.8, basalt: 4, ash: 3, lava: 6,
+    bark: 1, roof: 2, plaster: 1, leaves: 2, fabric: 0.5, metal: 0.5, moss: 2, valleyMoss: 4.8,
+    shellSand: 3.8, woodlandTrail: 4.4, millTrack: 4.8, basalt: 4, ash: 3, lava: 6,
     yogurt: 4, biscuit: 3, cheese: 4, milk: 6, swiss: 1.5, townStone: 3, townPath: 4, plaza: 4, rampart: 3.6, bathTile: 4, moonDust: 5 };
   // Suggested material settings (TEX.mat): roughness, normalScale, metalness.
   const HINT = { grass: [0.9, 1], dirt: [0.95, 1], cobble: [0.8, 1], caveFloor: [0.75, 1], caveSand: [0.95, 1], castleFloor: [0.32, 0.8],
@@ -181,6 +182,12 @@ const TEX = (function () {
     return t;
   }
   const surf = (A, H, S, k) => ({ map: dtex(A, S, true), normalMap: dtex(normals(H, S, k), S, false) });
+  function trailSurface(A, H, S) {
+    const surface = surf(A, H, S, 2.4);
+    const relief = surface.normalMap.image.data;
+    for (let alpha = 3; alpha < A.length; alpha += 4) A[alpha] = relief[alpha];
+    return surface;
+  }
   function paint(A, i, L, t, s) { const o = i * 4, j = li(t) * 3; A[o] = L[j] * s; A[o + 1] = L[j + 1] * s; A[o + 2] = L[j + 2] * s; A[o + 3] = 255; }
   function blend(A, i, r, g, b, a) { const o = i * 4; A[o] += (r - A[o]) * a; A[o + 1] += (g - A[o + 1]) * a; A[o + 2] += (b - A[o + 2]) * a; }
 
@@ -275,6 +282,49 @@ const TEX = (function () {
     return surf(A, H, S, 3.5);
   }
 
+  // Woodland loam keeps last season's leaves. The mill track is pressed clay
+  // with short stems caught in its surface. Draw them once at a readable scale.
+  function genEarthTrail(woodland) {
+    const S = 256, mask = S - 1, n = S * S;
+    const A = new Uint8ClampedArray(n * 4), H = new Float32Array(n);
+    const seed = woodland ? 691 : 701;
+    const soil = fbm(S, 7, 3, seed), grain = fbm(S, 48, 3, seed + 1);
+    const tones = woodland ? [[0, 0x66523e], [.52, 0x8c7050], [1, 0xaa8d62]]
+      : [[0, 0x958258], [.52, 0xb5a174], [1, 0xd0ba8c]];
+    const pal = ramp(tones), rng = mulberry32(seed + 2);
+    for (let i = 0; i < n; i++) {
+      paint(A, i, pal, .04 + soil[i] * .73 + grain[i] * .21, 1);
+      H[i] = .12 + soil[i] * .09 + grain[i] * .07;
+    }
+    const stones = woodland ? [0x89745c, 0x9b8567, 0x82745d] : [0xad9771, 0xbca783, 0xa99870];
+    pebbles(A, H, S, seed + 3, 59, 1.1, 4.2, stones, .25);
+    const ink = (woodland ? [0xa27f4d, 0x956e43, 0x927b48, 0xa58d56] : [0xd0b97d, 0xc7af76, 0xc2a86f]).map(hex3);
+    const count = woodland ? 39 : 104;
+    for (let stroke = 0; stroke < count; stroke++) {
+      const x = rng() * S, y = rng() * S, angle = rng() * TAU, dx = Math.cos(angle), dy = Math.sin(angle);
+      const length = woodland ? 6 + rng() * 8 : 4 + rng() * 10, width = woodland ? 1.8 + rng() * 1.4 : .62 + rng() * .31;
+      const col = ink[Math.floor(rng() * ink.length)];
+      const bend = (rng() - .5) * (woodland ? 2.2 : 1.2);
+      const tipX = x + dx * length, tipY = y + dy * length, pad = width + Math.abs(bend) + 1;
+      for (let py = Math.floor(Math.min(y, tipY) - pad); py <= Math.max(y, tipY) + pad; py++) {
+        for (let px = Math.floor(Math.min(x, tipX) - pad); px <= Math.max(x, tipX) + pad; px++) {
+          const rx = px + .5 - x, ry = py + .5 - y, t = (rx * dx + ry * dy) / length;
+          if (t <= 0 || t >= 1) continue;
+          const offset = ry * dx - rx * dy - bend * t * (1 - t) * 4;
+          const radius = woodland ? width * Math.sin(t * Math.PI) : width * (.55 + .45 * Math.sin(t * Math.PI));
+          const cov = clamp(radius - Math.abs(offset) + .48, 0, 1);
+          if (!cov) continue;
+          const i = (py & mask) * S + (px & mask);
+          const rib = woodland ? Math.max(0, 1 - Math.abs(offset) * 1.7) : t;
+          const light = .90 + rib * .13 + t * .04;
+          blend(A, i, col[0] * light, col[1] * light, col[2] * light, cov);
+          H[i] += (.25 + rib * .05 - H[i]) * cov;
+        }
+      }
+    }
+    return trailSurface(A, H, S);
+  }
+
   function genCobble() {
     const S = 512, n = S * S, A = new Uint8ClampedArray(n * 4), H = new Float32Array(n);
     const V = voronoi(S, 10, 41, 0.6, 4.5), wob = fbm(S, 16, 3, 42), mot = fbm(S, 32, 3, 43), big = fbm(S, 4, 4, 44), fine = fbm(S, 128, 1, 7), grit = fbm(S, 64, 2, 8);
@@ -333,6 +383,44 @@ const TEX = (function () {
     pebbles(A, H, S, 65, 26, 1.4, 2.4, [0x7fd6d0, 0xb49be6, 0x9fdcff], 0.3, 1);
     cavity(A, H, S, 3, 1.4, 0.58, 1.08);
     return surf(A, H, S, 3.2);
+  }
+
+  // Packed coral sand: worn apricot grains, limestone chips and a few ribbed shell
+  // fragments. Features wrap at the tile boundary and get normal texture mip filtering.
+  function genShellSand() {
+    const S = 256, mask = S - 1, n = S * S;
+    const A = new Uint8ClampedArray(n * 4), H = new Float32Array(n);
+    const banks = fbm(S, 6, 3, 651), grit = fbm(S, 48, 2, 652);
+    const sand = ramp([[0, 0xab8c78], [.5, 0xc5a384], [1, 0xe0bf98]]);
+    for (let i = 0; i < n; i++) {
+      paint(A, i, sand, .05 + banks[i] * .70 + grit[i] * .23, 1);
+      H[i] = .10 + banks[i] * .08 + grit[i] * .06;
+    }
+    pebbles(A, H, S, 653, 145, 1.2, 5.4, [0xe2c5aa, 0xb89980, 0xefcebb, 0xb5a18c, 0xc5b6a2], .34);
+    const rng = mulberry32(654);
+    const colours = [0xe3c8b9, 0xdab6a3, 0xf0d9b7, 0xdcc7b9].map(hex3);
+    for (let shell = 0; shell < 19; shell++) {
+      const cx = rng() * S, cy = rng() * S, angle = rng() * TAU, size = 4.5 + rng() * 6.5;
+      const dx = Math.cos(angle), dy = Math.sin(angle), half = .62 + rng() * .29;
+      const colour = colours[Math.floor(rng() * colours.length)];
+      for (let py = Math.floor(cy - size - 1); py <= cy + size + 1; py++) {
+        for (let px = Math.floor(cx - size - 1); px <= cx + size + 1; px++) {
+          const x = px + .5 - cx, y = py + .5 - cy, along = x * dx + y * dy;
+          if (along < 0) continue;
+          const across = y * dx - x * dy, theta = Math.atan2(across, along);
+          const r = hyp(along, across), rib = .5 + .5 * Math.cos(theta * 24);
+          const lip = size * (.92 + .08 * rib);
+          const ink = clamp(Math.min(lip - r, (half - Math.abs(theta)) * r) + .5, 0, 1);
+          if (!ink) continue;
+          const i = (py & mask) * S + (px & mask);
+          const light = .88 + rib * .13 + (.5 - r / size) * .06;
+          blend(A, i, colour[0] * light, colour[1] * light, colour[2] * light, ink);
+          H[i] += (.31 + rib * .06 - H[i]) * ink;
+        }
+      }
+    }
+    cavity(A, H, S, 2, .8, .76);
+    return trailSurface(A, H, S);
   }
 
   function genCastleFloor() {
@@ -1640,7 +1728,8 @@ const TEX = (function () {
 
   const GEN = { bathTile: () => genDreamSurface(false), moonDust: () => genDreamSurface(true), grass: genGrass, dirt: genDirt, cobble: genCobble, caveFloor: genCaveFloor, caveSand: genCaveSand, castleFloor: genCastleFloor,
     carpet: genCarpet, brick: genBrick, rock: genRock, wood: genWood, bark: genBark, roof: genRoof, plaster: genPlaster, leaves: genLeaves,
-    fabric: genFabric, metal: genMetal, moss: genMoss, valleyMoss: genValleyMoss, shirt: genShirt, basalt: genBasalt, ash: genAsh, lava: genLava,
+    fabric: genFabric, metal: genMetal, moss: genMoss, valleyMoss: genValleyMoss, shellSand: genShellSand,
+    woodlandTrail: () => genEarthTrail(true), millTrack: () => genEarthTrail(false), shirt: genShirt, basalt: genBasalt, ash: genAsh, lava: genLava,
     yogurt: genYogurt, biscuit: genBiscuit, cheese: () => genCheese(512, true), milk: genMilk, swiss: () => genCheese(256, false),
     townStone: genTownStone, townPath: genTownPath, plaza: genPlaza, rampart: genRampart };
   // Surfaces only the kefir/cave/volcano/town/castle zones need: TEX.init() gives them placeholder textures (real, shareable Texture objects)
@@ -1648,7 +1737,7 @@ const TEX = (function () {
   // swiss = jointless cheese (256 px) for props and creatures (cheese wheels / wedges, the peynir wedge).
   const THEME = { bathroom: ['bathTile'], moon: ['moonDust'], forest: [], dairy: ['yogurt', 'biscuit', 'cheese', 'milk', 'swiss'], cave: ['caveFloor', 'caveSand'], volcano: ['basalt', 'ash', 'lava'],
     town: ['townStone', 'townPath', 'plaza', 'rampart'], castle: ['castleFloor', 'carpet', 'brick'] };
-  const SIZE = { swiss: 256, valleyMoss: 256 };   // lazy surfaces that are not 512 px (a size here also makes a surface lazy when it has no theme)
+  const SIZE = { swiss: 256, valleyMoss: 256, shellSand: 256, woodlandTrail: 256, millTrack: 256 };   // lazy surfaces that are not 512 px (a size here also makes a surface lazy when it has no theme)
   // Zone index → theme: ZONES (06_level.js) when it is there, else the Round 5 order.
   function themeOf(i) {
     try { if (typeof ZONES !== 'undefined' && ZONES && ZONES[i] && ZONES[i].theme) return ZONES[i].theme; } catch (e) { /* not loaded yet */ }
