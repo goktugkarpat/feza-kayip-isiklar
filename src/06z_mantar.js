@@ -321,6 +321,49 @@ const MANTAR = (() => {
     api.light = (x, y, z, c, i = 3, d = 7, f = 0) => l0(x, y, z, c, i * lk, d, f * 0.3);
     return api;
   };
+
+  // Patika kenarında, yürüyüş yüzeyine alçak kalan bitki adaları. Dünya konumları
+  // sabittir; bölümün mevcut süs parçalarında birleşir, çarpışma eklemezler.
+  function cayirKenarlariniKur(L, api, K, keepClear) {
+    const mask = L._zemin && L._zemin.M;
+    if (!mask || !K || typeof PROPKIT === 'undefined') return;
+    const rand = mulberry32(L.seed ^ 0x617a), spots = [];
+    const cp = L.checkpoints || [], gates = (L.areas || []).map(a => a.gate).filter(Boolean);
+    const groups = [L.start, ...gates, ...cp];
+    const greens = [0x77ad79, 0x83b085, 0x599a80, 0x93b77b];
+    const frond = PROPKIT.frond(1), leaf = PROPKIT.broadLeaf(0), tuft = PROPKIT.tuft(2);
+    const rocks = [PROPKIT.rock(0, 'mantar', 1), PROPKIT.rock(2, 'mantar', 1)];
+
+    for (const center of groups) {
+      const [dx, dz] = K.gateDir(L, center);
+      let placed = 0;
+      const limit = center === L.start ? 10 : 6;
+      for (let attempt = 0; attempt < 40 && placed < limit; attempt++) {
+        const side = (attempt % 2 ? 1 : -1) * (2.5 + rand() * 4.7);
+        const along = (rand() - 0.5) * 11;
+        const x = center.x + dx * along - dz * side, z = center.z + dz * along + dx * side;
+        if (mask.path(x, z) > 0.08 || keepClear(x, z) || mask.out(x, z) > 5 ||
+            cp.some(c => hyp(c.x - x, c.z - z) < 2.5) ||
+            gates.some(g => hyp(g.x - x, g.z - z) < 2.8) ||
+            L.solids.some(s => hyp(s.x - x, s.z - z) < s.r + 0.85) ||
+            spots.some(p => hyp(p.x - x, p.z - z) < 1.7)) continue;
+        spots.push({ x, z }); placed++;
+        const yaw = rand() * TAU, sc = 0.55 + rand() * 0.28;
+        const kind = (rand() * 3) | 0, color = greens[(rand() * greens.length) | 0];
+        // Eğrelti daha dik, geniş yapraklar taşın dibinden yana doğru açılır.
+        for (let i = 0; i < 3; i++) {
+          const s = sc * (0.64 + rand() * 0.42);
+          api.put(kind === 0 ? frond : leaf, x, 0.025, z, s, s * 0.77, s, color,
+            yaw + i * TAU / 3 + rand() * 0.28, 0, 0, 'decor');
+        }
+        const xx = x + Math.sin(yaw) * 0.42, zz = z + Math.cos(yaw) * 0.42;
+        api.put(tuft, xx, 0, zz, sc * 0.82, sc * 0.46, sc, greens[(rand() * greens.length) | 0], yaw, 0, 0, 'decor');
+        if (kind === 2) {
+          api.put(rocks[placed % 2], xx, 0.02, zz, sc * 0.67, sc * 0.4, sc * 0.55, 0xffffff, yaw, 0, 0, 'shinyNS');
+        }
+      }
+    }
+  }
   function* kur(L, api) {
     api = sadeApi(api);
     const THREE = api.THREE, rnd = api.rnd, K = OK() ? ODAKIT : null;
@@ -430,8 +473,7 @@ const MANTAR = (() => {
     }
     void nLeaf;
     yield;
-    // ── yürünür alan: zemin örtüsü (ot, çiçek, ışıklı mantarcık; yolun ortası temiz) ──
-    void keepClear;   // (zemin örtüsünü G1'in zemin kiti — 06a_bolum_kayit.js — yapar)
+    cayirKenarlariniKur(L, api, K, keepClear);
     yield;
     // oda kenarları: yürünür alanın hemen dışında sık, parlak kuşak (kameraya göre alçak)
     if (K) for (const ri of ids) {
@@ -469,7 +511,7 @@ const MANTAR = (() => {
     }
     yield;
     // oda ortalarında yumuşak ışık havuzları
-    for (const rm of L.rooms) api.glow(rm.x, rm.z, rm.r * 0.9, rm.kind === 'boss' ? 0xffb8f0 : 0xb8ffe8, 0.07);
+    for (const rm of L.rooms) api.glow(rm.x, rm.z, Math.min(3.8, rm.r * 0.5), rm.kind === 'boss' ? 0xffb8f0 : 0xb8ffe8, 0.045);
     yield;
 
     // ── 3. alan: ışıklı dere, yosunlu taşlar, basamak taşları, mantar köprüsü ──

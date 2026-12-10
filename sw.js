@@ -3,7 +3,7 @@
    (aynı sitedeki başka oyunların kopyasına dokunmaz). */
 'use strict';
 const PREFIX = 'feza-kayip-isiklar-';
-const CACHE = PREFIX + 'v5ee0b72a19';
+const CACHE = PREFIX + 'vd88b8a86dd';
 const CORE = [
   './',
   'index.html',

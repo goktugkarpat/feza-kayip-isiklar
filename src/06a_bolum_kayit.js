@@ -100,8 +100,8 @@ const ZEMIN = (() => {
   const OTO = ['orman', 'magara', 'mabet', 'kale', 'fener', 'mercan', 'yanardag', 'sehir'];   // motorun kendi zemini yerine kit kullanılan bölümler
   // tip: 0 çimen/yosun · 1 çakıl · 2 taş levha · 3 kum · 4 toprak · 5 yaprak · 6 kaya · 7 arnavut taşı · 8 sap/anız
   const TEMA = {
-    mantar: { base: [0, 0x1b5a57, 0x3c8f6a, 0x8cb25c], alt: [4, 0x3a2b36, 0x5e4a48, 0x8c7c70], path: [1, 0x6e5a3a, 0xc9b27c, 0xe0d0a0], rim: 0x2f6a45, pmoss: 0.6, out: 0x0f3338, outK: 0.5,
-      macro: [0xd6c4ff, 0xc2ffd8], patch: 0.28, bump: 0.05, dapple: [0xfff0b0, 0.14], rough: 0.92,
+    mantar: { mossMap: 'valleyMoss', base: [0, 0x1b5a57, 0x3c8f6a, 0x8cb25c], alt: [4, 0x403d32, 0x73694d, 0x96886b], path: [1, 0xa08a6c, 0xb09674, 0xdac6a1], rim: 0x486844, pmoss: 0.42, out: 0x0f3338, outK: 0.5,
+      macro: [0xffedd1, 0xd0ecdf], patch: 0.16, bump: 0.032, dapple: [0xfff0b0, 0.08], rough: 0.95,
       cover: [{ k: 'tuft', n: 20000, z: 'both', col: [0x2f8a63, 0x4fae6e, 0x7cc46a, 0x2a7a78, 0x3a9a5a], s: [0.85, 1.55], hOut: 1.8 },
         { k: 'flower', n: 900, z: 'both', col: [0xfff2a0, 0xffb0d0, 0xffffff, 0xcdb8ff, 0xffc890], s: [0.9, 1.5], clump: 0.62 },
         { k: 'pebble', n: 800, z: 'both', col: [0x9a95ab, 0xb8b0a0, 0x7d8a8a, 0xc4bcc8], s: [0.7, 1.7], edge: true },
@@ -279,11 +279,21 @@ const ZEMIN = (() => {
       uPatch: { value: z.patch }, uBump: { value: z.bump }, uDap: { value: C(z.dapple[0]) }, uDapK: { value: z.dapple[1] }, uCaus: { value: z.caustic || 0 }, uPMoss: { value: z.pmoss || 0 }, uOT: { value: z.outT == null ? -1 : z.outT }, uCut: { value: z.ust ? 1 : 0 },
       tGlowM: eng && eng.tGlow ? eng.tGlow : { value: null }, uGInv: { value: new THREE.Vector2(1 / L.W, 1 / L.H) },
     };
+    const moss = z.mossMap && typeof TEX !== 'undefined' && TEX[z.mossMap];
+    if (moss) {
+      mat.defines = { ...mat.defines, VALLEY_FLOOR: 1 };
+      U.tValleyMoss = { value: moss.map };
+      U.uMossRepeat = { value: 1 / TEX.M[z.mossMap] };
+    }
     mat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = 'varying vec3 vZW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvZW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = `varying vec3 vZW; uniform sampler2D tLay, tGlowM; uniform vec4 uLay; uniform vec2 uGInv; uniform float uTime, uOutK, uPatch, uBump, uDapK, uCaus, uPMoss, uOT, uCut;
         uniform vec3 uT, uRim, uOut, uMacA, uMacB, uDap; uniform vec3 uB[3], uA[3], uP[3];
+        #ifdef VALLEY_FLOOR
+          uniform sampler2D tValleyMoss;
+          uniform float uMossRepeat;
+        #endif
         float zH = .5; vec3 zE = vec3(0.);
         ${GL}
         ` + sh.fragmentShader
@@ -293,7 +303,15 @@ const ZEMIN = (() => {
           if (uCut > .5 && texture2D(tGlowM, p * uGInv).a < .9) discard;
           float w1 = zF(p * .31) * 2. - 1., w2 = zN(p * 2.7), m1 = zF(p * .045 + 5.), m2 = zF(p * .16 + 11.);
           vec3 cB, cA, cP; float hB, hA, hP;
-          zMat(int(uT.x + .5), p, uB[0], uB[1], uB[2], cB, hB);
+          #ifdef VALLEY_FLOOR
+            // Sabit dünya koordinatlarıyla çayırın yaprakları kamera hareketinde kaymaz.
+            vec2 mossUV = p * uMossRepeat + vec2(m1 - .5, m2 - .5) * .42;
+            vec4 moss = texture2D(tValleyMoss, mossUV);
+            cB = moss.rgb;
+            hB = moss.a;
+          #else
+            zMat(int(uT.x + .5), p, uB[0], uB[1], uB[2], cB, hB);
+          #endif
           float zpatch = smoothstep(.5, .72, m2 + (hB - .5) * .3 + w1 * .1) * uPatch * 2.;
           vec3 col = cB; float h = hB;
           if (zpatch > .01) { zMat(int(uT.y + .5), p, uA[0], uA[1], uA[2], cA, hA); float pw = clamp(zpatch, 0., 1.); col = mix(cB, cA, pw); h = mix(hB, hA, pw); }
@@ -306,7 +324,21 @@ const ZEMIN = (() => {
           float pr = smoothstep(.22, .5, pe), fP = fwidth(pe) * .7 + .02;
           float pw2 = smoothstep(.5 - fP, .5 + fP, pe);
           if (pr > .01) {
-            zMat(int(uT.z + .5), p, uP[0], uP[1], uP[2], cP, hP);
+            #ifdef VALLEY_FLOOR
+              // Yassı dere taşlarının arasında sıkışmış toprak, üst yüzeylerde açık bir aşınma izi.
+              vec2 stoneUV = p * vec2(2.70, 3.35) + vec2(w1 + w2 * .33, m2 - w2 * .25) * .48;
+              vec3 stone = zV(stoneUV);
+              float seam = stone.y - stone.x;
+              float aa = clamp(max(zPx.x, zPx.y) * 2.8, .012, .20);
+              float face = smoothstep(.018 - aa, .15 + aa, seam);
+              float crown = 1. - smoothstep(.13, .82, stone.x);
+              float grit = (zN(p * 11. + stone.z * 3.) - .5) * zAA(vec2(11.));
+              vec3 surface = mix(uP[1], uP[2], stone.z);
+              cP = mix(uP[0] * (.82 + .22 * w2), surface * (.70 + .33 * crown + .16 * w2 + .35 * grit), face);
+              hP = face * (.25 + .46 * crown) + .08 * grit;
+            #else
+              zMat(int(uT.z + .5), p, uP[0], uP[1], uP[2], cP, hP);
+            #endif
             cP *= .93 + .12 * zF(p * 1.9 + 4.);
             cP = mix(cP, uRim * vec3(.8, 1.25, .85), uPMoss * .7 * smoothstep(.55, .85, zF(p * 2.3 + 9.)) * (1. - hP) * (1. - smoothstep(.6, .9, M.r) * .6));
             float rimO = pr * (1. - pw2);
@@ -317,7 +349,12 @@ const ZEMIN = (() => {
             col = mix(col, cP * (1. - .1 * lip), max(scat * .9, pw2)); h = mix(h, hP, max(scat, pw2));
           }
           if (uOT > -.5 && walk < .98) { vec3 cO; float hO; zMat(int(uOT + .5), p, uA[0], uA[1], uA[2], cO, hO); float kw = smoothstep(.3, .9, walk); col = mix(cO * mix(vec3(1.), uMacB, .3), col, kw); h = mix(hO, h, kw); }
-          col = mix(col * uOut * 2.4 * uOutK + uOut * .15, col, walk);
+          #ifdef VALLEY_FLOOR
+            // Yol dışı gölgede de aynı yosun tabakası ve üzerindeki yapraklar seçilsin.
+            col *= mix(vec3(.46, .57, .55), vec3(1.), walk);
+          #else
+            col = mix(col * uOut * 2.4 * uOutK + uOut * .15, col, walk);
+          #endif
           col *= mix(1., uOutK + .35, smoothstep(.0, .9, M.a) * (1. - walk));
           float dap = smoothstep(.58, .78, zF(p * .2 + vec2(uTime * .01, 0.)) + zN(p * .9) * .12);
           col = mix(col, col * (1. + uDap * 1.4), dap * uDapK * walk);
