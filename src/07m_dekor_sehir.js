@@ -162,7 +162,14 @@ const SEHIR_DEKOR = (() => {
       awake.push({ geo: Y.bez(1.0, 1.3, Y.STRIPE[(rnd() * 5) | 0], 0, { tail: true }), x: h.x, y: h.h * 1.0 + 0.9, z: h.z, sx: 1, sy: 1, sz: 1, yaw: rnd() * TAU, pole: 2.4 });
     }
     // ── 6) çeşme (başlangıç meydanı) ──
-    if (Z.fountain) { const f = Z.fountain, c = Y.cesme(); pr(c.m, f.x, 0, f.z, 0.9, 0); api.glow(f.x, f.z, 4.2, 0xbfe8ff, 0.1); api.solid(f.x, f.z, 1.75, 'cesme'); claim(f.x, f.z, 2.2); }
+    if (Z.fountain) {
+      const f = Z.fountain, c = Y.cesme(), s = 0.9;
+      pr(c.m, f.x, 0, f.z, s, 0);
+      PROPKIT.water(api, c.water.map(([r, y]) => ({ x: f.x, z: f.z, r: r * s, y: y * s, round: true })), {
+        c1: 0x4388b2, c2: 0xc9f0ff, a: 0.87, spark: 0.72,
+      });
+      api.glow(f.x, f.z, 4.2, 0xbfe8ff, 0.1); api.solid(f.x, f.z, 1.75, 'cesme'); claim(f.x, f.z, 2.2);
+    }
     // ── 7) uyanan renk: tente + sancak + flama tek çizimde, doygunluk Z.vis.k ile ──
     if (lampG.length) { const lg = PROPKIT.bake(lampG), lm = Z.lampM || api.dispose(new TH.MeshBasicMaterial({ color: 0xcfc6a8 })); const lmesh = new TH.Mesh(lg, lm); lmesh.frustumCulled = false; api.add(lmesh); api.dispose(lg); }
     const mesh = bakeAwake(api, awake, Y);

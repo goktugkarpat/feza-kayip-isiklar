@@ -1288,13 +1288,27 @@ const MERCAN = (() => {
     PITM = kp(new THREE.ShaderMaterial({
       uniforms: { uT: TIME.u },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform float uT; uniform vec2 uS; varying vec2 vUv;' +
-        'void main(){ vec2 q = (vUv - 0.5) * uS; vec2 e = uS * 0.5 - abs(q); float d = min(e.x, e.y);' +
-        ' float rim = 1.0 - smoothstep(0.0, 0.2, d); float deep = smoothstep(0.0, 1.2, d);' +
-        ' vec3 c = mix(vec3(0.16, 0.58, 0.80), vec3(0.02, 0.13, 0.34), deep);' +
-        ' float r = sin(q.x * 1.4 + q.y * 2.1 + uT * 1.1) * 0.5 + 0.5; c += vec3(0.03, 0.09, 0.14) * r * (1.0 - rim);' +
-        ' c = mix(c, vec3(0.55, 0.95, 1.0), rim * 0.85);' +
-        ' gl_FragColor = vec4(c, smoothstep(-0.02, 0.14, d)); }',
+      fragmentShader: `uniform float uT; uniform vec2 uS; varying vec2 vUv;
+        void main() {
+          vec2 q = (vUv - 0.5) * uS;
+          vec2 edge = uS * 0.5 - abs(q);
+          float d = min(edge.x, edge.y);
+          float edgeAA = max(fwidth(d), 0.006);
+          float deep = smoothstep(0.04, 0.83, d);
+          vec3 water = mix(vec3(0.09, 0.44, 0.59), vec3(0.014, 0.092, 0.22), deep);
+
+          float flow = q.x - uT * 0.47;
+          float bend = sin(flow * 2.1 + q.y * 4.1);
+          float phase = q.y * 2.54 + 0.15 * bend;
+          float aa = max(fwidth(phase) * 0.72, 0.011);
+          float crest = 1.0 - smoothstep(0.028, 0.062 + aa, abs(fract(phase) - 0.5));
+          float breaks = smoothstep(0.04, 0.87, sin(flow * 3.55 + floor(phase) * 2.4));
+          water += vec3(0.10, 0.22, 0.27) * crest * breaks * (1.0 - smoothstep(0.17, 0.4, aa)) * (1.0 - deep * 0.67);
+
+          float lip = 1.0 - smoothstep(0.02, 0.067 + edgeAA, abs(d - 0.085));
+          water = mix(water, vec3(0.37, 0.72, 0.80), lip * (0.36 + 0.43 * (0.5 + 0.5 * bend)));
+          gl_FragColor = vec4(water, smoothstep(0.0, max(0.065, edgeAA), d));
+        }`,
       transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
     }));
     return PITM;

@@ -322,21 +322,50 @@
   });
 
   // ═════════ SU / HAVUZ (tek çizim) ═════════
-  // list: [{x,z,r,k}]; opt: { c1, c2, a (opaklık), y, spark, sw (dalga) } → tek ağ (api.add), saydam ışıltılı su
+  // list: [{x,z,r,k,y,round}]; opt: { c1, c2, a (opaklık), y, spark } → tek ağ (api.add), saydam su
   K.water = (api, list, o = {}) => {
     if (!list.length) return null;
-    const pos = [], uv = [], idx = [], y = o.y ?? 0.045, N = 18;
+    const pos = [], edge = [], idx = [], N = 18;
     list.forEach((q, qi) => {
-      const b = pos.length / 3, r = rng((q.k ?? qi) * 31 + 7), ph = r() * 9;
-      pos.push(q.x, y, q.z); uv.push(0, 0);
-      for (let i = 0; i < N; i++) { const a = i / N * TWO, rr = q.r * (1 + 0.13 * sin(a * 3 + ph) + 0.07 * sin(a * 5 + ph * 2)); pos.push(q.x + sin(a) * rr * (q.sx || 1), y, q.z + cos(a) * rr); uv.push(sin(a) * rr, cos(a) * rr); }
+      const b = pos.length / 3, y = q.y ?? o.y ?? 0.045;
+      const ph = rng((q.k ?? qi) * 31 + 7)() * 9;
+      pos.push(q.x, y, q.z); edge.push(0);
+      for (let i = 0; i < N; i++) {
+        const a = i / N * TWO;
+        const rr = q.round ? q.r : q.r * (1 + 0.13 * sin(a * 3 + ph) + 0.07 * sin(a * 5 + ph * 2));
+        pos.push(q.x + sin(a) * rr * (q.sx || 1), y, q.z + cos(a) * rr); edge.push(1);
+      }
       for (let i = 0; i < N; i++) idx.push(b, b + 1 + i, b + 1 + (i + 1) % N);
     });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-    const u = { uTime: { value: 0 }, c1: { value: new THREE.Color(o.c1 ?? 0x2a9aa8) }, c2: { value: new THREE.Color(o.c2 ?? 0xc8fff0) }, a: { value: o.a ?? 0.8 } };
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aEdge', new THREE.Float32BufferAttribute(edge, 1)); g.setIndex(idx);
+    const u = { uTime: { value: 0 }, c1: { value: new THREE.Color(o.c1 ?? 0x2a9aa8) }, c2: { value: new THREE.Color(o.c2 ?? 0xc8fff0) }, a: { value: o.a ?? 0.8 }, uSpark: { value: o.spark ?? 0.55 } };
     const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false,
-      vertexShader: 'varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: 'uniform float uTime; uniform vec3 c1; uniform vec3 c2; uniform float a; varying vec2 vUv; varying vec3 vW; void main(){ vec2 p = vW.xz; float w = sin(p.x*3.1+uTime*1.1+sin(p.y*2.3+uTime*0.7)*1.6)*sin(p.y*2.7-uTime*0.9+sin(p.x*1.9)*1.4); float s = pow(max(0.0, w), 6.0); float f = 0.5 + 0.5*sin(p.x*0.9+p.y*1.3+uTime*0.5); vec3 c = mix(c1, c2, 0.18 + 0.2*f) + c2*s*' + (o.spark ?? 0.55).toFixed(2) + '; gl_FragColor = vec4(c, a); }' });
+      vertexShader: `
+        attribute float aEdge; varying float vEdge; varying vec2 vWater;
+        void main() {
+          vec4 w = modelMatrix * vec4(position, 1.0);
+          vEdge = aEdge; vWater = w.xz;
+          gl_Position = projectionMatrix * viewMatrix * w;
+        }`,
+      fragmentShader: `
+        uniform float uTime, a, uSpark; uniform vec3 c1, c2;
+        varying float vEdge; varying vec2 vWater;
+        void main() {
+          vec2 p = vWater;
+          float crossWave = sin(dot(p, vec2(1.58, -1.91)) + uTime * 0.78);
+          float wave = sin(dot(p, vec2(3.8, 2.7)) - uTime * 1.36 + crossWave * 1.05);
+          float aa = fwidth(wave);
+          float crest = smoothstep(0.83 - aa, 0.94 + aa, wave) * smoothstep(-0.28, 0.77, crossWave);
+          crest *= 1.0 - smoothstep(0.15, 0.62, aa);
+          float shallow = smoothstep(0.55, 0.98, vEdge);
+          float edgeAA = fwidth(vEdge);
+          float rim = 1.0 - smoothstep(0.012, 0.037 + edgeAA, abs(vEdge - 0.92));
+          rim *= (0.28 + 0.72 * smoothstep(-0.5, 0.75, crossWave)) * (1.0 - smoothstep(0.05, 0.16, edgeAA));
+          vec3 water = mix(c1 * (0.63 + wave * 0.10), c2, 0.13 + 0.20 * shallow);
+          water = mix(water, c2, max(crest * uSpark * 0.58, rim * 0.36));
+          float shape = 1.0 - smoothstep(1.0 - max(0.018, edgeAA), 1.0, vEdge);
+          gl_FragColor = vec4(water, a * shape);
+        }` });
     const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 1; mesh.name = 'e567-su'; api.add(mesh); api.dispose(m); api.dispose(g);
     let t = 0; api.anim(dt => { t += Math.min(dt, 0.05); u.uTime.value = t; });
     return mesh;

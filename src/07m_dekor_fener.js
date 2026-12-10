@@ -85,22 +85,34 @@ const FENER_DEKOR = (() => {
         float h(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
         float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         void main(){
-          vec2 uv = (vW.xz - uBox.xy) / uBox.zw; float d = texture2D(tD, uv).r * 40.0;
-          float aa = clamp(fwidth(d), 0.018, 0.10);
-          if (d < 2.4) discard;
+          vec2 uv = (vW.xz - uBox.xy) / uBox.zw;
+          float d = texture2D(tD, uv).r * 40.0;
+          float shoreAA = clamp(fwidth(d), 0.016, 0.105);
+          if (d < 2.25) discard;
           vec2 p = vW.xz;
-          float w1 = n(p * 0.35 + vec2(uT * 0.05, uT * 0.03)), w2 = n(p * 0.9 - vec2(uT * 0.08, -uT * 0.04)), w = w1 * 0.6 + w2 * 0.4;
-          vec3 deep = vec3(0.025, 0.07, 0.17), mid = vec3(0.06, 0.2, 0.34), col = mix(deep, mid, w);
-          col += vec3(0.05, 0.12, 0.16) * (1.0 - smoothstep(3.3, 8.0, d)) * w;
-          // ay parıltısı: küçük dalga tepeleri
-          float sp = pow(max(0.0, sin(p.x * 2.3 + uT * 0.9 + w1 * 9.0) * sin(p.y * 2.1 - uT * 0.7 + w2 * 9.0)), 14.0); col += vec3(0.75, 0.88, 1.0) * sp * 0.55;
-          // Kıyıya vuran dalga kısa köpük yayları bırakır. Köpük aralarından sığ zemin görünür.
-          float shore = d - (2.76 + (w1 - 0.5) * 0.36 + (w2 - 0.5) * 0.17);
-          float sea = smoothstep(-0.20, 0.27, shore);
-          float crest = 0.27 + 0.15 * sin(uT * 0.85 + w1 * 7.0);
-          float foam = 1.0 - smoothstep(0.055, 0.13 + aa, abs(shore - crest));
-          foam *= smoothstep(0.24, 0.67, w2) * (0.64 + 0.36 * w1);
-          col = mix(col, vec3(0.60, 0.83, 0.92), foam * 0.62);
+          float bend = n(p * 0.34), breakUp = n(p * 0.74 + vec2(uT * 0.025, 0.0));
+          float shore = d - (2.72 + (bend - 0.5) * 0.38 + (breakUp - 0.5) * 0.13);
+          float sea = smoothstep(-0.10 - shoreAA, 0.20 + shoreAA, shore);
+
+          // Moonlit crests are narrow broken strokes instead of bright blobs.
+          float crossWave = sin(dot(p, vec2(-1.22, 1.8)) - uT * 0.84);
+          float wave = sin(dot(p, vec2(2.8, 2.25)) + uT * 1.42 + crossWave * 0.99 + bend * 2.2);
+          float waveAA = fwidth(wave);
+          float ripple = smoothstep(0.72 - waveAA, 0.95 + waveAA, wave) * smoothstep(-0.08, 0.84, crossWave);
+          ripple *= 1.0 - smoothstep(0.13, 0.55, waveAA);
+          vec3 deep = vec3(0.030, 0.086, 0.175), shallow = vec3(0.11, 0.28, 0.39);
+          vec3 col = mix(deep, shallow, 1.0 - smoothstep(0.05, 4.8, shore));
+          col *= 0.90 + 0.16 * bend + 0.08 * wave;
+          col = mix(col, vec3(0.48, 0.71, 0.86), ripple * (0.32 + 0.16 * bend));
+
+          // Successive crests travel toward the bank and fade as they arrive.
+          float cycle = fract(uT * 0.43 + bend * 0.72);
+          float crestPos = mix(0.96, 0.16, cycle);
+          float foam = 1.0 - smoothstep(0.037, 0.09 + shoreAA, abs(shore - crestPos));
+          foam *= smoothstep(0.19, 0.65, breakUp) * smoothstep(0.0, 0.16, cycle) * (1.0 - smoothstep(0.74, 1.0, cycle));
+          float lip = 1.0 - smoothstep(0.025, 0.085 + shoreAA, abs(shore - 0.12));
+          lip *= smoothstep(0.48, 0.79, breakUp) * 0.45;
+          col = mix(col, vec3(0.60, 0.83, 0.92), max(foam * 0.66, lip));
           float fd = length(vW - uCam); col = mix(col, uFog, smoothstep(uFN.x * 1.2, uFN.y, fd));
           gl_FragColor = vec4(col, sea * 0.96);
         }` });

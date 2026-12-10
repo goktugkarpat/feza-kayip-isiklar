@@ -453,8 +453,18 @@ const ZEMIN = (() => {
           float dap = smoothstep(.58, .78, zF(p * .2 + vec2(uTime * .01, 0.)) + zN(p * .9) * .12);
           col = mix(col, col * (1. + uDap * 1.4), dap * uDapK * walk);
           col *= 1. - M.b * .62;
-          if (uCaus > 0.) { vec2 q = p * .55; float c1 = abs(sin(q.x * 3. + zN(q + uTime * .12) * 5. + uTime * .6)), c2 = abs(sin(q.y * 3.3 + zN(q * 1.3 - uTime * .1) * 5. - uTime * .5));
-            float cc = pow(1. - min(c1, c2), 6.); zE += uDap * cc * uCaus * .35 * walk; }
+          #ifdef REEF_SAND
+            // Sualtındaki ışık çizgileri kumu örtmez; uzakta piksel boyuna inince sönerek titreşmez.
+            vec2 q = p * .55;
+            vec2 phase = vec2(q.x * 3. + q.y * .48 + zN(q + uTime * .12) * 4.4 + uTime * .6,
+                              q.y * 3.3 - q.x * .58 + zN(q * 1.3 - uTime * .10) * 4.1 - uTime * .5);
+            vec2 px = fwidth(phase);
+            vec2 aa = clamp(px * .55, .014, .22);
+            vec2 lines = 1. - smoothstep(vec2(.14) - aa, vec2(.14) + aa, abs(sin(phase)));
+            lines *= 1. - smoothstep(vec2(.28), vec2(.72), px);
+            float light = max(lines.x, .72 * lines.y);
+            zE += uDap * light * uCaus * .35 * walk;
+          #endif
           zH = h;
           diffuseColor.rgb *= col;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>

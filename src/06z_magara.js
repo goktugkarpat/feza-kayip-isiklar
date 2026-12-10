@@ -226,25 +226,28 @@ const MAGARA = (() => {
         }
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
         const m = new THREE.ShaderMaterial({ uniforms: { uTime: TIME.u }, transparent: true, depthWrite: false,
+          polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
           vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
           fragmentShader: `uniform float uTime; varying vec2 vUv;
             void main() {
-              float along = vUv.x, crossway = vUv.y;
-              float bank = min(crossway, 1.0 - crossway);
-              float depth = smoothstep(0.016, 0.31, bank);
-              float current = along * 3.1 - uTime * 1.45 + sin(crossway * 8.0 + along * 0.43);
-              float stripe = abs(sin(current));
-              float aa = clamp(fwidth(stripe), 0.008, 0.13);
-              float ripple = 1.0 - smoothstep(0.10, 0.10 + aa, stripe);
-              ripple *= smoothstep(0.15, 0.83, sin(along * 1.45 - crossway * 17.0 + uTime * 0.38));
-              float gravel = sin(along * 8.2 + crossway * 12.0) * sin(along * 3.6 - crossway * 17.2);
-              vec3 shallows = mix(vec3(0.27,0.41,0.45), vec3(0.45,0.59,0.55), gravel * 0.5 + 0.5);
-              vec3 water = mix(shallows, vec3(0.085,0.42,0.51), depth);
-              water += vec3(0.26,0.31,0.27) * ripple * depth;
-              gl_FragColor = vec4(water, smoothstep(0.0, 0.056, bank) * mix(0.35, 0.69, depth));
+              float along = vUv.x, across = vUv.y;
+              float bank = min(across, 1.0 - across);
+              float bankAA = max(fwidth(across), 0.005);
+              float depth = smoothstep(0.031, 0.34, bank);
+              float flow = along - uTime * 0.59;
+              float phase = flow * 0.81 + across * 1.4 + 0.20 * sin(across * 10.0 - along * 0.49);
+              float aa = max(fwidth(phase), 0.008);
+              float ripple = 1.0 - smoothstep(0.037, 0.037 + aa, abs(fract(phase) - 0.5));
+              ripple *= (1.0 - smoothstep(0.14, 0.40, aa)) * smoothstep(-0.15, 0.68, sin(flow * 2.6 - across * 14.0));
+              float glint = 1.0 - smoothstep(0.007, 0.007 + bankAA, abs(bank - 0.031));
+              glint *= smoothstep(0.05, 0.75, sin(flow * 2.1 + across * 13.0));
+              float gravel = sin(along * 8.2 + across * 12.0) * sin(along * 3.6 - across * 17.2);
+              vec3 shallows = mix(vec3(0.11, 0.37, 0.39), vec3(0.19, 0.49, 0.47), gravel * 0.5 + 0.5);
+              vec3 water = mix(shallows, vec3(0.035, 0.23, 0.32), depth);
+              water = mix(water, vec3(0.48, 0.80, 0.75), max(ripple * mix(0.22, 0.54, depth), glint * 0.42));
+              gl_FragColor = vec4(water, smoothstep(0.0, bankAA, bank) * mix(0.71, 0.95, depth));
             }` });
         const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 1; mesh.name = 'magara-dere'; api.add(mesh); api.dispose(m); api.dispose(g);
-        for (let i = 5; i < sp.length - 3; i += 12) api.glow(sp[i].x, sp[i].z, 1.35, 0x48ccc2, 0.065);
       } }
     yield;
     // ── 2. alan: maden rayı + sandık/kazma; arena: maden arabası köşesi, fener direği ──

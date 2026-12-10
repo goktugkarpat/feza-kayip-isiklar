@@ -282,7 +282,17 @@ const SEHIR = (() => {
       }
     });
     // çeşme (başlangıç meydanı)
-    if (Z.fountain && !yeni) { const f = Z.fountain; P(cyl, f.x, 0.25, f.z, 1.7, 0.5, 1.7, 0xe0d6c0); P(cyl, f.x, 0.4, f.z, 1.45, 0.2, 1.45, 0x9fd0e8); P(cyl, f.x, 1.0, f.z, 0.22, 1.2, 0.22, 0xe0d6c0); P(cyl, f.x, 1.65, f.z, 0.7, 0.14, 0.7, 0xe0d6c0); api.solid(f.x, f.z, 1.7, 'cesme'); }
+    if (Z.fountain && !yeni) {
+      const f = Z.fountain;
+      P(cyl, f.x, 0.25, f.z, 1.7, 0.5, 1.7, 0xe0d6c0);
+      P(cyl, f.x, 0.4, f.z, 1.45, 0.2, 1.45, 0x6ca5b7);
+      if (typeof PROPKIT !== 'undefined' && PROPKIT.water) {
+        PROPKIT.water(api, [{ x: f.x, z: f.z, r: 1.44, y: 0.54, round: true }], { c1: 0x4388b2, c2: 0xc9f0ff, a: 0.87 });
+      }
+      P(cyl, f.x, 1.0, f.z, 0.22, 1.2, 0.22, 0xe0d6c0);
+      P(cyl, f.x, 1.65, f.z, 0.7, 0.14, 0.7, 0xe0d6c0);
+      api.solid(f.x, f.z, 1.7, 'cesme');
+    }
     // tabela direkleri. Direkler yürünen zeminde durur: güney-gizleme süzgecinden geçmesin (QA: direk gizlenince tabela/bayrak havada
     // asılı kalıyor, görünmez katı direk Feza'yı durduruyordu). İnce oldukları için kamerayı kapatmazlar.
     const PO = (g, x, y, z, sx, sy, sz, c) => origPut.call(api, g, x, y, z, sx, sy, sz, c, 0, 0, 0, 'shiny');

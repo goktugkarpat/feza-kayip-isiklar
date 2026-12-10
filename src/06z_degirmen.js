@@ -137,25 +137,33 @@ const DEGIRMEN = (() => {
     const m = new THREE.ShaderMaterial({
       uniforms: { uTime: TIME.u },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      // berrak dere: ortası serin mavi (derin), kıyıya doğru açık turkuaz; akışla kayan yumuşak dalgacıklar ve küçük ışıltılar;
-      // suyun kenarında ince açık köpük çizgisi, dışında ıslak kum şeridi (eskisi kum + su yarı yarıya karışıp soluk, bulanık duruyordu)
+      // İnce akıntı çizgileri metre cinsinden ilerler; kıyı suyu ve ıslak kum ayrı renklerde kalır.
       fragmentShader: `uniform float uTime; varying vec2 vUv;
+        float crest(float phase, float width) {
+          float aa = max(fwidth(phase), 0.008);
+          float d = abs(fract(phase) - 0.5);
+          return (1.0 - smoothstep(width, width + aa, d)) * (1.0 - smoothstep(0.15, 0.42, aa));
+        }
         void main() {
-          float c = abs(vUv.y - 0.5) * 2.6;                     // 0 orta · 1 su kenarı · 1,3 kum şeridinin dışı
-          float x = vUv.x - uTime * 0.85;                         // akış yönünde kayma
-          float w1 = sin(x * 1.9 + sin(vUv.y * 7.0 + vUv.x * 0.45) * 1.3) * 0.5 + 0.5;
-          float w2 = sin(x * 4.1 - vUv.y * 5.0 + uTime * 0.7) * 0.5 + 0.5;
-          float deep = 1.0 - smoothstep(0.0, 0.9, c);
-          vec3 water = mix(vec3(0.50, 0.86, 0.90), vec3(0.15, 0.56, 0.80), deep * 0.85);
-          water += vec3(0.09, 0.11, 0.09) * (w1 * 0.6 + w2 * 0.4) * (0.35 + 0.65 * deep);
-          float sp = pow(max(0.0, sin(x * 6.3 + vUv.y * 13.0) * sin(x * 2.9 - vUv.y * 9.0 + uTime * 1.2)), 20.0);
-          water += vec3(1.0, 1.0, 0.9) * sp * 0.42 * (0.3 + 0.7 * deep);   // (seyrek: kar tanesi gibi beyaz nokta yağmuru olmasın)
-          float foam = smoothstep(0.7, 0.9, c) * (1.0 - smoothstep(0.93, 1.02, c));
-          water = mix(water, vec3(0.94, 0.97, 0.92), foam * (0.4 + 0.25 * w2));
-          float wm = smoothstep(1.03, 0.95, c);
-          vec3 col = mix(vec3(0.74, 0.64, 0.44), water, wm);   // ıslak kum
-          float a = max(wm * (0.84 + 0.1 * deep), smoothstep(1.3, 1.06, c) * 0.6);
-          gl_FragColor = vec4(col, a);
+          float along = vUv.x, across = vUv.y;
+          float c = abs(across - 0.5) * 2.6 + 0.017 * sin(along * 2.8 + across * 9.0);
+          float bankAA = max(fwidth(c), 0.008);
+          float wet = 1.0 - smoothstep(1.0 - bankAA, 1.0 + bankAA, c);
+          float depth = 1.0 - smoothstep(0.16, 0.99, c);
+          float flow = along - uTime * 0.92;
+          float wave = crest(flow * 0.72 + across * 1.7 + 0.22 * sin(across * 13.0 + along * 0.51), 0.047);
+          wave *= smoothstep(-0.20, 0.61, sin(flow * 1.86 - across * 17.0));
+          float shear = crest(across * 7.0 + 0.23 * sin(flow * 2.4 + across * 13.0), 0.062);
+          shear *= smoothstep(0.10, 0.77, sin(flow * 1.44 + across * 23.0));
+          vec3 water = mix(vec3(0.22, 0.68, 0.66), vec3(0.042, 0.34, 0.57), depth);
+          water += vec3(0.09, 0.14, 0.13) * (0.5 + 0.5 * sin(across * 13.0 + along * 0.45));
+          water = mix(water, vec3(0.70, 0.94, 0.91), max(wave * 0.48, shear * 0.35));
+          float foam = 1.0 - smoothstep(0.011, 0.011 + bankAA, abs(c - 0.971));
+          foam *= smoothstep(-0.41, 0.60, sin(flow * 3.2 + across * 21.0));
+          water = mix(water, vec3(0.83, 0.94, 0.85), foam * 0.55);
+          vec3 wetSand = vec3(0.54, 0.44, 0.26);
+          float sandAlpha = (1.0 - smoothstep(1.04, 1.25, c)) * 0.62;
+          gl_FragColor = vec4(mix(wetSand, water, wet), max(wet * mix(0.86, 0.98, depth), sandAlpha));
         }`,
       transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,   // (iPad: zeminle titreşmesin)
     });
@@ -754,12 +762,20 @@ const DEGIRMEN = (() => {
     // ── 4. alan: kasaba (çeşme, çark direkleri, fırın, tezgâh) ──
     const ovn = D.oven;
     const fnt = D.fountain;
-    if (fnt) {   // meydan çeşmesi: taş havuz + kenar halkası, mavi su yüzü (eskiden su diski kenar taşının ALTINDA kalıp hiç görünmüyordu), iki katlı taş çanak
+    if (fnt) {   // taş havuz ve üst çanağın suyu aynı ağda çizilir
       const rimG = api.tmp(new THREE.TorusGeometry(1.27, 0.12, 6, 28)); rimG.rotateX(PI / 2);
       put(cyl, fnt.x, 0.3, fnt.z, 1.35, 0.6, 1.35, 0xc4bcab, 0); put(rimG, fnt.x, 0.62, fnt.z, 1, 1, 1, 0xe6dcc8, 0);
-      put(cyl, fnt.x, 0.61, fnt.z, 1.2, 0.04, 1.2, 0x5cc2e6, 0);                                                    // su yüzü
-      put(cyl, fnt.x, 1.05, fnt.z, 0.18, 0.9, 0.18, 0xcfc8b6, 0); put(cyl, fnt.x, 1.48, fnt.z, 0.56, 0.14, 0.56, 0xd8d0be, 0);   // sütun + üst çanak
-      put(cyl, fnt.x, 1.56, fnt.z, 0.48, 0.03, 0.48, 0x7ad4f0, 0); put(sph, fnt.x, 1.72, fnt.z, 0.16, 0.2, 0.16, 0xe4dcc8, 0);
+      put(cyl, fnt.x, 1.05, fnt.z, 0.18, 0.9, 0.18, 0xcfc8b6, 0); put(cyl, fnt.x, 1.48, fnt.z, 0.56, 0.14, 0.56, 0xd8d0be, 0);
+      put(sph, fnt.x, 1.72, fnt.z, 0.16, 0.2, 0.16, 0xe4dcc8, 0);
+      if (typeof PROPKIT !== 'undefined' && PROPKIT.water) {
+        PROPKIT.water(api, [
+          { x: fnt.x, z: fnt.z, r: 1.19, y: 0.629, round: true },
+          { x: fnt.x, z: fnt.z, r: 0.48, y: 1.574, round: true },
+        ], { c1: 0x329cbe, c2: 0xb9efe6, a: 0.97, spark: 0.72 });
+      } else {
+        put(cyl, fnt.x, 0.61, fnt.z, 1.2, 0.04, 1.2, 0x5cc2e6, 0);
+        put(cyl, fnt.x, 1.56, fnt.z, 0.48, 0.03, 0.48, 0x7ad4f0, 0);
+      }
       api.solid(fnt.x, fnt.z, 1.3, 'cesme');
     }
     if (K && L.areas && L.areas[3]) for (const ri of L.areas[3].rooms) {   // çark direkleri (durmuş): kenarda 3 tane

@@ -124,18 +124,37 @@ const MANTAR = (() => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     const m = new THREE.ShaderMaterial({
-      uniforms: { uTime: TIME.u },
+      uniforms: { uTime: TIME.u, uLength: { value: len } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform float uTime; varying vec2 vUv;
+      fragmentShader: `uniform float uTime, uLength; varying vec2 vUv;
         void main() {
-          float e = smoothstep(0.0, 0.2, vUv.y) * smoothstep(1.0, 0.8, vUv.y);
-          float f = sin(vUv.x * 1.1 - uTime * 1.8 + sin(vUv.y * 6.0 + vUv.x * 0.6) * 1.4) * 0.5 + 0.5;
-          float g = sin(vUv.x * 2.7 - uTime * 2.6 + vUv.y * 3.0) * 0.5 + 0.5;
-          float sp = pow(max(0.0, sin(vUv.x * 6.3 - uTime * 3.1 + vUv.y * 13.0) * sin(vUv.x * 2.9 + uTime * 1.4 - vUv.y * 9.0)), 10.0);
-          vec3 c = mix(vec3(0.04, 0.22, 0.42), vec3(0.2, 0.85, 1.0), f * 0.55 + g * 0.2) + vec3(1.0, 1.0, 0.9) * sp * 0.25;
-          float rim = (1.0 - smoothstep(0.05, 0.3, vUv.y)) + (smoothstep(0.7, 0.95, vUv.y));
-          c += vec3(0.5, 1.0, 0.9) * rim * e * 0.35;
-          gl_FragColor = vec4(c * 0.8, e * 0.85);   // SADE: dere sakin, göz almasın
+          float s = vUv.x, y = vUv.y;
+          // Define the shoreline in the ribbon's own coordinates, with a pixel-wide transition.
+          float bankWave = sin(s * 1.63 + y * 4.0) * 0.014 + sin(s * 4.2 - y * 5.0) * 0.008;
+          float bank = min(y, 1.0 - y) - (0.033 + bankWave);
+          float edgeAA = max(fwidth(bank) * 0.72, 0.002);
+          float cover = smoothstep(-edgeAA, edgeAA, bank);
+          float ends = smoothstep(0.0, 0.55, min(s, uLength - s));
+          float depth = smoothstep(0.0, 0.31, bank);
+          vec3 water = mix(vec3(0.085, 0.45, 0.40), vec3(0.018, 0.19, 0.31), depth);
+
+          // The long ripples travel downstream along arc length, even around the bends.
+          float flow = s - uTime * 0.82;
+          float bend = sin(flow * 2.5 + y * 7.0);
+          float current = 0.5 + 0.5 * sin(y * 29.0 + bend * 1.0 + sin(flow * 0.91) * 0.85);
+          water += vec3(0.035, 0.12, 0.14) * current * (0.58 + 0.42 * depth);
+
+          float phase = y * 4.4 + 0.12 * bend + 0.08 * sin(flow * 4.2 - y * 8.0);
+          float stripe = abs(fract(phase) - 0.5);
+          float aa = max(fwidth(phase) * 0.72, 0.012);
+          float crest = (1.0 - smoothstep(0.025, 0.065 + aa, stripe)) * (1.0 - smoothstep(0.15, 0.36, aa));
+          float breaks = smoothstep(0.12, 0.84, sin(flow * 2.9 + floor(phase) * 2.37));
+          water += vec3(0.24, 0.37, 0.34) * crest * breaks * smoothstep(0.0, 0.10, bank);
+
+          float foam = (1.0 - smoothstep(0.009, 0.025 + edgeAA, abs(bank - 0.035)))
+                     * smoothstep(-0.32, 0.83, sin(flow * 3.8 + y * 11.0));
+          water = mix(water, vec3(0.42, 0.76, 0.66), foam * 0.64);
+          gl_FragColor = vec4(water, cover * ends * mix(0.87, 0.98, depth));
         }`,
       transparent: true, depthWrite: false,
     });
