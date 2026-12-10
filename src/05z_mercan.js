@@ -488,9 +488,9 @@
   // ════════════════ Koca Kirpi Balık'ın hamleleri (BOSSDAV.register) ════════════════
   // Her saldırı ≥ 1 s önceden büyük renkli yer işaretiyle belli, yavaş, hasar düşük (5 yaş).
   //  1. aşama (can > %66): kabarcık halkası (1 şerit) · şişip zıplama
-  //  2. aşama (%66–33):   halkalar 3 şerit · zıplama · şişip yuvarlanma
-  //  3. aşama (< %33):    halkalar 5 şerit · iki zıplama art arda · yuvarlanma
-  //  Her 3 hamlede bir "puf": balon gibi söner, fışşş diye arenada uçuşur (zararsız), sonra sersem yatar (vuruş × 1,5).
+  //  2. aşama (%66–33):   halkalar 2 şerit · zıplama · şişip yuvarlanma
+  //  3. aşama (< %33):    halkalar 2 şerit · iki zıplama art arda · yuvarlanma
+  //  İlk iki aşamada 2, son aşamada 3 hamleden sonra balon gibi söner ve sersem yatar (vuruş × 1,5).
   if (typeof BOSSDAV === 'undefined' || !BOSSDAV.register) return;
   const A = () => BOSSDAV.api;
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -574,16 +574,16 @@
     try { if (A.hasLine && !A.hasLine(k)) return; A.say(k, 3, { interrupt: true }); } catch (e) { /* ses yok */ }
   }
   BOSSDAV.register('kocaKirpiBalik', {
-    hpK: 2.2, keep: 6.0, roarD: 2.2,
+    hpK: 2.2, keep: 6.0, roarD: 2.2, asamalar: [],
     hints: { halka: 'b02_halka', sisir: 'b02_sisir', yuvarlan: 'b02_yuvarlan', sersem: 'b02_sersem' },
     choose(b, S, d) {
       const a = A();
       S.stage = S.stage || 1;
       if (S.hints) { S.hints.halka = S.hints.sisir = S.hints.yuvarlan = true; }   // (SADE8: bu ipuçlarını cue() söyler)
-      if (S.pending && S.pending > S.stage) { S.stage = S.pending; a.bossPhase(b, 'hickir', 2.0); return; }
-      // SADE4: aşama cümlesi sıradaki hamleyi söylüyor ("mor yoldan çekil" / "turuncu halkadan uzak dur") → o hamle hemen gelsin
+      // Aşama cümlesi sıradaki hamleyi söylüyor. İlk hamle tamamlanmadan bir sonraki aşama başlamasın.
       if (S.forceNext) { const f = S.forceNext; S.forceNext = null; a.bossPhase(b, f, { sisir: 2.3, yuvarlan: 2.4 }[f]); return; }
-      if ((S.n || 0) >= 2) { S.n = 0; a.bossPhase(b, 'puf', 2.4); return; }
+      if (S.pending > S.stage) { S.stage = S.pending; S.pending = 0; a.bossPhase(b, 'hickir', 2.0); return; }
+      if ((S.n || 0) >= (S.stage === 3 ? 3 : 2)) { S.n = 0; a.bossPhase(b, 'puf', 2.4); return; }
       const opts = S.stage === 1 ? [['halka', 0.55], ['sisir', 0.45]]
         : S.stage === 2 ? [['halka', 0.35], ['sisir', 0.3], ['yuvarlan', 0.35]]
           : [['halka', 0.35], ['sisir', 0.35], ['yuvarlan', 0.3]];
@@ -596,7 +596,12 @@
         const a = A(), t = b.stT;
         faceTo(b, a.P.pos.x, a.P.pos.z, 4, dt);
         if (b.did === 0) {
-          b.did = 1; cue(a, S, 'halka', 'b02_halka'); const a0 = Math.atan2(ux, uz), lanes = S.stage === 1 ? [0] : S.stage >= 2 ? [-0.45, 0.45] : [0];   // TELEG: en çok 2 yol
+          b.did = 1; cue(a, S, 'halka', 'b02_halka');
+          const a0 = Math.atan2(ux, uz), lanes = [0];
+          if (S.stage >= 2) {
+            S.halkaSide = -(S.halkaSide || 1);
+            lanes.push(S.halkaSide * 0.55);
+          }
           const rm = a.bossRoom(); S.lanes = [];
           for (const da of lanes) {
             const an = a0 + da, dx = Math.sin(an), dz = Math.cos(an), x0 = b.x + dx * (b.r + 0.3), z0 = b.z + dz * (b.r + 0.3);
@@ -709,9 +714,13 @@
       if (b.ph === 'sersem') amount = Math.round(amount * 1.5);
       if (b.ph === 'hickir') amount = Math.round(amount * 0.5);
       S.stage = S.stage || 1;
-      const left = (b.hp - amount) / b.maxHp;
-      for (let i = 0; i < 2; i++) if (S.stage === i + 1 && !(S.pending > S.stage) && left <= STAGE_AT[i]) { S.pending = i + 2; return Math.max(0, b.hp - Math.round(b.maxHp * STAGE_AT[i])); }
-      return amount;
+      if (S.pending > S.stage) return 0;   // aynı saldırı dizisi hıçkırığı atlamasın
+      const stageAt = STAGE_AT[S.stage - 1];
+      if (stageAt == null) return amount;
+      const threshold = Math.round(b.maxHp * stageAt);
+      if (b.hp - amount > threshold) return amount;
+      S.pending = S.stage + 1;
+      return Math.max(0, b.hp - threshold);
     },
     update(dt) {
       zoneTick(dt);

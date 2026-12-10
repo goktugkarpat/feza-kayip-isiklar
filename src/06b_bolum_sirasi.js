@@ -83,13 +83,15 @@
     return bitti;
   }
   function oyunBitti() { bitti = true; try { localStorage.setItem(KEY_BITTI, '1'); } catch (e) { /* gizli mod */ } }
-  // biten bölümler: oyun içinde P.bossNese; başlıkta (oyun yüklenmeden) kayıttan okunur (kayıt anahtarı: MOTOR2 'fener_kayit.v1' yapınca ikisini de dener)
+  // biten bölümler: oyun içinde P.bossNese; başlıkta (oyun yüklenmeden) kendi kaydından okunur ('piril_kayit.v1' feza-bilbo'nundur, okunmaz)
   function biten(P) {
     P = P || P_(); const own = P && P.bossNese;
     if (own && Object.keys(own).length) return own;
     try {
       if (typeof GAME !== 'undefined' && GAME.state === 'title') {
-        for (const k of ['fener_kayit.v1', 'piril_kayit.v1']) { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && v.bossNese) return v.bossNese; }
+        const save = JSON.parse(localStorage.getItem('fener_kayit.v1') || 'null');
+        const progress = save?.koleksiyon?.bossNese ?? save?.bossNese;
+        if (progress && typeof progress === 'object' && !Array.isArray(progress)) return progress;
       }
     } catch (e) { /* kayıt yok */ }
     return own || {};

@@ -3644,10 +3644,10 @@ const EDGE = V2ON ? 'outgoingLight *= 1.0 - 0.2 * smoothstep(0.68, 1.0, 1.0 - sa
     }[type];
     return gift ? make(gift[0], gift[1], 3, ilvl) : null;
   }
-  function roll(ilvl = 1, bias = 0, rnd = Math.random, heroClass = 'warrior') {
+  function roll(ilvl = 1, bias = 0, rnd = Math.random, heroClass = 'warrior', minRarity = 0, maxRarity = 3) {
     ilvl = Math.max(1, ilvl | 0);
     const s = rnd(), slot = s < 0.4 ? 'weapon' : s < 0.7 ? 'hat' : 'cape', b = clamp(bias || 0, 0, 2);
-    const w = [60, 28, 10, 2].map((v, i) => v * Math.pow(1 + b, i));
+    const w = [60, 28, 10, 2].map((v, i) => i >= minRarity && i <= maxRarity ? v * Math.pow(1 + b, i) : 0);
     let x = rnd() * (w[0] + w[1] + w[2] + w[3]), r = 0;
     while (r < 3 && x >= w[r]) { x -= w[r]; r++; }
     const list = BASES[slot].filter(q => !q.boss && allowed({ slot, base: q.id }, heroClass)), leg = list.filter(q => q.legendary), pool = list.filter(q => !q.legendary && q.minLvl <= ilvl);

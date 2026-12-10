@@ -178,15 +178,12 @@ const GAME = (() => {
     potions: 5,         // potions at the start of a new game (max 5; family request)
     regenFight: 0.012, regenCalm: 0.05,   // hp fraction per second, T.regenDelay s after the last hit (was 0.02 / 0.05)
   };
-  // ── Treasure (parent: "too many items, the bag fills up with the same or similar things") ──
-  // The bag keeps ONE piece per look (slot + base): a stronger copy takes the old one's place. Drops are rarer and look
-  // for something Feza doesn't have yet; a roll that would only repeat what he has becomes a few coins instead.
+  // ── Treasure: one optional equipment upgrade per chapter visit, alongside the named boss gift. ──
   const DROP = {
-    normal: 0.02,       // item chance from a normal enemy (was 0.05)
-    elite: 0.5,         // from an elite (was: always)
-    chest: 0.6,         // from a small chest (was: always); a big chest gives one (was two), the dragon one (was two)
-    tries: 6,           // rolls looking for a new look (or a clearly stronger copy of one he has)
-    upgrade: 1.3,       // a copy of a look he has, same rarity, must be this much stronger (and beat what he wears) to drop at all
+    normal: 0.008,
+    elite: 0.12,
+    chest: 0.15,
+    tries: 9,
   };
   // v3: only manual saves (Kaydet) from now on — the automatic v2 saves are ignored, so every device starts fresh once.
   // Older keys (.v1, .v2) stay untouched on the device as leftovers. Keep in sync with 09_ui.js.
@@ -716,7 +713,7 @@ const GAME = (() => {
   const heroDamageNow = magic => Math.max(1, Math.round((magic ? P.magicDmg : P.meleeDmg) * frand(0.9, 1.12)));
   const entryLevel = () => Math.max(P.zoneLevel || 1, clamp(Math.floor(P.lvl), 1, 99));
   const itemTier = () => Math.min(50, 1 + Math.floor((entryLevel() - 1) / 2));
-  const ilvlNow = () => itemTier() + (Math.random() < 0.35 ? 1 : 0);
+  const lootTier = () => Math.max(itemTier(), 1 + Math.floor((zones() || []).filter(z => P.bossNese?.[z.id]).length / 2));
   const rewardRate = () => 1 + 0.1 * (entryLevel() - 1);
   const goldRate = () => 1 + 0.12 * (entryLevel() - 1);
   function cleanZoneLevel(value, level = P.lvl) {
@@ -1040,7 +1037,7 @@ const GAME = (() => {
     }
     P.zone = i;
     if (!title) P.zoneLevel = cleanZoneLevel(o.level) || clamp(Math.floor(P.lvl), 1, 99);
-    if (!title) setReplayFlag(); else P.replay = false;
+    if (!title) setReplayFlag(); else { P.replay = false; chapterCombatStats = null; }
     if (!merchantWard()) P.shopWard = null;
     const st = (L && L.start) || { x: 0, z: 0 };
     P.checkpoint = { x: st.x, z: st.z };
@@ -1286,7 +1283,8 @@ const GAME = (() => {
   // Tekrar oynama / serbest seçim: doğrudan Feza'nın o anki P.level, saldırı gücü, zırhı ve fener ışığı sayısına göre dinamik ölçeklenir.
   const SC = {
     hpPerLight: 0.03, dmgPerLight: 0.035, master: 9,        // ışık başına Feza canı/hasarı; usta Feza = 9 ışık
-    mobHp: [0.85, 1.35], mobDmg: [0.85, 1.55], bossHp: [0.85, 1.25], bossDmg: [0.85, 1.65],   // net: 1. bölümden 10. bölüme; yetenek ve iksir kullanmayı anlamlı kılar
+    mobHp: [0.89, 1.44], mobDmg: [0.87, 1.61], mobCd: [1, 0.94],
+    bossHp: [0.94, 1.4], bossDmg: [0.90, 1.76],   // bosslar daha dayanıklı; saldırı uyarılarının süresi korunur
     replayT: 0.68, replay: { hp: 1.3, dmg: 1.3, bossHp: 1.15, bossDmg: 1.25, cd: 0.85 },
     adapt: { min: 0.8, max: 1.35, win: 120, low: 0.35, high: 1.6 },   // sessiz uyum (görünmez)
     bossMult: {
@@ -1297,8 +1295,10 @@ const GAME = (() => {
   };
   const lightPower = () => P.replay ? Math.max(clamp(isikSayisi(), 0, 9), clamp(entryLevel() - 1, 0, 9)) : clamp(isikSayisi(), 0, 9);
   const powHp = () => 1 + SC.hpPerLight * lightPower(), powDmg = () => 1 + SC.dmgPerLight * lightPower();
+  const combatLevel = () => P.zoneLevel || entryLevel();
+  let chapterCombatStats = null;
   const chapterT = () => {
-    const zt = clamp((P.zone | 0) / 9, 0, 1), lt = clamp((entryLevel() - 1) / 9, 0, 1);
+    const zt = clamp((P.zone | 0) / 9, 0, 1), lt = clamp((combatLevel() - 1) / 9, 0, 1);
     return P.replay ? Math.max(SC.replayT, zt, lt) : Math.max(zt, lt * 0.85);
   };
   const scLerp = a => a[0] + (a[1] - a[0]) * chapterT();
@@ -1313,6 +1313,9 @@ const GAME = (() => {
     P.replay = !!(P.ng > 0 || (P.bossNese && P.bossNese[id]) || entryLevel() > (P.zone | 0) + 2);
     P._scaledLvl = P.lvl;
     recalcStats();
+    chapterCombatStats = {
+      melee: P.meleeDmg / powDmg(), magic: P.magicDmg / powDmg(), maxHp: P.maxHp / powHp(), armor: P.armor,
+    };
   }
   function syncPlayerScale() {   // P.level / P.lvl serbest seçimde veya dışarıdan değiştiğinde canlı düşmanları da ölçekle
     P.zoneLevel = clamp(Math.floor(P.lvl), 1, 99);
@@ -1349,16 +1352,18 @@ const GAME = (() => {
     ADAPT.k += clamp(tk - ADAPT.k, -dt * 0.02, dt * 0.02);
   }
   function levelDamage(magic = false) {
-    const lvlBase = 14 + 3 * (entryLevel() - 1);
-    const eqDmg = ((magic ? P.magicDmg : P.meleeDmg) || P.dmg || 14) / Math.max(1, powDmg());
+    const lvlBase = 14 + 3 * (combatLevel() - 1);
+    // New equipment stays useful against enemies encountered later in this visit.
+    const eqDmg = chapterCombatStats ? (magic ? chapterCombatStats.magic : chapterCombatStats.melee)
+      : ((magic ? P.magicDmg : P.meleeDmg) || P.dmg || 14) / powDmg();
     return Math.max(lvlBase, eqDmg * 0.75 + lvlBase * 0.25);
   }
   function levelHealth() {
-    const lvlBase = T.baseHp + 12 * (entryLevel() - 1);
-    const eqHp = (P.maxHp || T.baseHp) / Math.max(1, powHp());
+    const lvlBase = T.baseHp + 12 * (combatLevel() - 1);
+    const eqHp = chapterCombatStats ? chapterCombatStats.maxHp : (P.maxHp || T.baseHp) / powHp();
     return Math.max(lvlBase, eqHp * 0.75 + lvlBase * 0.25);
   }
-  const learningAid = () => clamp((8 - entryLevel()) / 7, 0, 1) * 0.5;   // MOTOR2: öğrenme yardımı yarıya (tek mod)
+  const learningAid = () => clamp((8 - combatLevel()) / 7, 0, 1) * 0.5;   // MOTOR2: öğrenme yardımı yarıya (tek mod)
   // Dev Ev denge (SPEC › "Denge doğrulaması (Dev Ev)", 5 yaş çocuk botu): bütün can/hasar ayarları burada.
   // ENEMY_HP_MUL: every foe (ordinary, elite, boss, summoned helper) has 25 % more health (family request).
   // SMALL_MOB_HP_MUL: ordinary (not elite, not boss) foes get more on top (family request; kid-bot check).
@@ -1396,7 +1401,8 @@ const GAME = (() => {
     const role = levelRole(type, def), cfg = isBoss ? bossCfg(type) : role;
     const fraction = isBoss ? 0.105 : role.damage;
     const variety = clamp((isBoss ? cfg.dmg : def.dmg || role.dmg) / (isBoss ? 20 : role.dmg), 0.85, 1.15);
-    const eliteDmg = 1.25, armorComp = 1 / Math.max(0.72, 1 - (P.armor || 0) * 0.006);
+    const eliteDmg = 1.25, armor = chapterCombatStats?.armor ?? P.armor;
+    const armorComp = 1 / Math.max(0.72, 1 - (armor || 0) * 0.006);
     // Final Normal damage is a readable share of level health. Apply the existing Hard factors separately.
     return levelHealth() * fraction * variety * armorComp * (isBoss ? scBossDmg() * BOSS_HIT_K : scMobDmg() * MOB_HIT_K) / DIFF.damageTaken.normal
       * (elite ? eliteDmg : 1) * (hard ? (isBoss ? HC.bossDmg : HC.dmg) : 1);
@@ -1464,7 +1470,9 @@ const GAME = (() => {
       xp: (isBoss ? 140 * clamp(bossCfg(type).per / 100, 0.8, 1.5) : (def.xp || 10) * DIFF.xp * clamp(Number.isFinite(sp.xpScale) ? sp.xpScale : 1, 1, 1.5)) * rewardRate() * (elite ? 3 : 1),
       gold: (isBoss ? 40 * clamp(bossCfg(type).per / 100, 0.8, 1.5) : (def.gold || 3)) * goldRate() * (elite ? 3 : 1),
       kind: isBoss ? 'boss' : HEAVY[type] ? 'slam' : (def.kind || 'melee'), fly: !!def.fly, hover: def.hover !== undefined ? def.hover : 0.8,
-      atkRange: def.atkRange || 1, atkCd: (def.atkCd || 1.7) * DIFF.atkCd * pace * roundCooldown() * (hard ? HC.cd : 1), windup: difficultyWind[hard ? 1 : 0], aggroR: def.aggro || 9,
+      atkRange: def.atkRange || 1,
+      atkCd: (def.atkCd || 1.7) * DIFF.atkCd * pace * roundCooldown() * (isBoss ? 1 : scLerp(SC.mobCd)) * (hard ? HC.cd : 1),
+      windup: difficultyWind[hard ? 1 : 0], aggroR: def.aggro || 9,
       homeX: sp.x, homeZ: sp.z, pack: sp.pack, room: sp.room, sp,
       state: 'idle', stT: 0, wind: 0.6, cd: frand(0.4, 1.2), stun: 0, frozen: 0, flash: 0, hurt: 0, kvx: 0, kvz: 0,
       aggro: false, token: false, dist: 99, losOk: false, losT: frand(0, 0.3), lookT: frand(0, 0.25), wT: frand(0.5, 3), walking: false, wx: sp.x, wz: sp.z,
@@ -4721,6 +4729,7 @@ const GAME = (() => {
   }
   function makeHappy(e, o = {}) {
     e.dead = true; e.hp = 0;
+    const newBossGift = e.boss && !P.bossNese?.[zdef().id];
     if (e.boss) clearEncounter(e, true);
     // before its xp: no level-up line may queue in front of the ending (dragon) or the boss's happy line (mid-zone boss)
     // (a new skill's line waits for the boss's happy line, its goodbye and the UI's look at the portal (≈7.5 s), see skillLine)
@@ -4742,7 +4751,7 @@ const GAME = (() => {
       const beat = giftBeat();
       e.gift = { t: 0, stage: 0, yol: giftYol(), beat, byeAt: Math.max(GT.bye, beat - GIFT.byeDur - 0.3), glass: null, looted: false, held: false };
       e.giftGold = Math.round(e.gold * frand(0.8, 1.25));
-      e.giftItem = bossItem(e);
+      e.giftItem = bossItem(e, newBossGift);
       // An exhausted wardrobe gives coins instead of an item. Roll that reward now too, so a save during the drink
       // contains exactly the same gold as waiting for the reward to appear.
       e.giftExtraGold = e.giftItem ? 0 : Math.round(5 * (zdef().gold || 1) * frand(0.8, 1.25));
@@ -4766,7 +4775,7 @@ const GAME = (() => {
     if (e.elite || e.boss) later(0.25, () => ftext(e.x, e.y + e.height + 0.4, e.z, '+' + xp + ' ⭐', 'xp'));
     if (e.boss) bossDown(e);   // its happy line first: level-up / new skill lines queue behind it
     gainXp(xp);
-    if (!e.gift) dropLoot(e);
+    if (!e.gift) dropLoot(e, newBossGift);
     if (C.targetE === e) C.targetE = null;
     // beat (mid-zone bosses): s until the portal wakes up — the UI's story camera stays on the boss until then
     emit('happy', { type: e.type, x: e.x, z: e.z, elite: e.elite, boss: e.boss, final: !!(e.boss && e.final),
@@ -5489,9 +5498,9 @@ const GAME = (() => {
     sfx('chest', { x: c.x, z: c.z });
     C.cheerT = Math.max(C.cheerT, 0.6);
     later(0.45, () => {
-      const Z = zdef(), big = !!c.big;
+      const big = !!c.big;
       spawnCoins(c.x, c.z, Math.round((big ? 34 : 16) * goldRate() * frand(0.85, 1.2)), big ? 14 : 8);
-      if (big || Math.random() < DROP.chest) dropItem(big ? 1.4 : 0.6, c.x, c.z);
+      if (!ZF.gearFound && (big || Math.random() < DROP.chest)) dropItem(big ? 1.25 : 0.55, c.x, c.z);
       if (big || Math.random() < 0.5) spawnLoot('potion', c.x, c.z);
       if (Math.random() < 0.4 * DIFF.heartDrop) spawnLoot('heart', c.x, c.z);
       burst('sparkle', c.x, 0.9, c.z, { count: 20, color: '#ffe27a' });
@@ -5661,57 +5670,70 @@ const GAME = (() => {
   }
 
   // ── Loot & pickups ──
-  // One piece per look in the bag (see DROP): the key of a look, the bag's piece of that look, one lying on the ground.
+  // One piece per look in the bag. Cape rarity also changes movement speed, so compare both cape stats.
   const lookKey = it => it.slot + ':' + (it.base && typeof it.base === 'object' ? it.base.id : it.base);
-  function ownedLook(item) { const k = lookKey(item); for (const it of P.bag) if (it && lookKey(it) === k) return it; return null; }
-  function groundLook(item) { const k = lookKey(item); for (const o of loot) if (o.kind === 'item' && o.item && lookKey(o.item) === k) return o.item; return null; }
-  // May `item` replace `have` (same look)? Stronger, never less shiny (the kid's ✦ piece must not turn into a plain one).
-  const replaces = (item, have) => item.power > have.power && (item.rarity | 0) >= (have.rarity | 0);
-  // Is it worth dropping although Feza has that look? Only if it replaces it (shinier, or clearly stronger) AND he would
-  // wear it (stronger than what he wears in that slot) — otherwise it just looks like the same thing dropping again.
-  const upgradeOf = (item, have) => replaces(item, have) && ((item.rarity | 0) > (have.rarity | 0) || item.power >= have.power * DROP.upgrade) &&
-    item.power > ((P.equip[equipSlot(item)] && P.equip[equipSlot(item)].power) || 0);
-  function rollItem(bias, tries = DROP.tries) {
-    if (typeof ITEMS === 'undefined' || !ITEMS.roll) return null;
-    let up = null;
-    for (let i = 0; i < tries; i++) {
-      let it = null;
-      try { it = ITEMS.roll(ilvlNow(), clamp(bias, 0, 2), Math.random, P.heroClass); } catch (err) { warnOnce('ITEMS.roll', err); return null; }
-      if (!it || groundLook(it)) continue;        // never two of the same look at once
-      const have = ownedLook(it);
-      if (!have) return it;                       // a look Feza doesn't have yet
-      if (!up && upgradeOf(it, have)) up = it;    // …otherwise maybe a better copy of one he has, which he will wear
-    }
-    return up;
+  function gearImproves(item, worn) {
+    if (!worn) return item.power > 0;
+    if (item.slot !== 'cape') return item.power > worn.power;
+    const armor = Math.min(50, item.power), oldArmor = Math.min(50, worn.power);
+    const rarity = item.rarity | 0, oldRarity = worn.rarity | 0;
+    return armor >= oldArmor && rarity >= oldRarity && (armor > oldArmor || rarity > oldRarity);
   }
-  // An item drop; when nothing new or better came up, a little gold instead.
-  function dropItem(bias, x, z, tries) {
-    const it = rollItem(bias, tries);
-    if (it) return spawnItem(it, x, z);
-    spawnCoins(x, z, Math.round(5 * goldRate() * frand(0.8, 1.25)), 3);
+  const replacesLook = (item, have) => item.power >= have.power && (item.rarity | 0) >= (have.rarity | 0) &&
+    (item.power > have.power || (item.rarity | 0) > (have.rarity | 0));
+  function rollItem(bias, bossGift = false) {
+    if (typeof ITEMS === 'undefined' || !ITEMS.roll) return null;
+    const tier = lootTier(), min = P.zone >= 2 || bossGift ? 1 : 0, max = bossGift ? 3 : P.zone === 0 ? 1 : 2;
+    for (let i = 0; i < DROP.tries; i++) {
+      let it;
+      try { it = ITEMS.roll(tier, clamp(bias, 0, 2), Math.random, P.heroClass, min, max); } catch (err) { warnOnce('ITEMS.roll', err); return null; }
+      if (!it || !gearImproves(it, P.equip[equipSlot(it)])) continue;
+      const key = lookKey(it), have = P.bag.find(piece => lookKey(piece) === key);
+      if (!have || replacesLook(it, have)) return it;
+    }
     return null;
   }
-  // Boss treasures have a fixed identity; ordinary monsters and chests still roll random loot.
-  function bossItem(e) {   // (an ITEMS without this boss's treasure yet: a shiny random one, as before the class treasures)
-    let it = null;
-    if (typeof ITEMS !== 'undefined' && ITEMS.bossReward) { try { it = ITEMS.bossReward(e.type, P.heroClass, itemTier()); } catch (err) { warnOnce('ITEMS.bossReward', err); } }
-    return it || rollItem(2, DROP.tries * 3);
+  function dropItem(bias, x, z) {
+    if (ZF.gearFound) return;
+    const item = rollItem(bias);
+    if (!item) return;
+    ZF.gearFound = true;
+    spawnItem(item, x, z);
   }
-  function dropLoot(e) {
+  // Boss treasures have a fixed identity; ordinary monsters and chests still roll random loot.
+  function bossItem(e, firstClear) {
+    let it = null;
+    if (typeof ITEMS !== 'undefined' && ITEMS.bossReward) { try { it = ITEMS.bossReward(e.type, P.heroClass, lootTier()); } catch (err) { warnOnce('ITEMS.bossReward', err); } }
+    if (!it) return rollItem(2, true);
+    it.power += Math.floor(P.zone / 2);
+    // Smooth out a tie with an existing item on a first clear. The fixed bonus is capped so replays cannot farm power.
+    const current = P.equip[equipSlot(it)];
+    if (firstClear && current && !gearImproves(it, current) && current.power >= it.power && current.power < it.power + 2 &&
+        (it.slot !== 'cape' || current.power < 50)) it.power = current.power + 1;
+    return it;
+  }
+  function dropLoot(e, newBossGift) {
     if (e.arenaChild) return;   // optional arena playmates never become an endless treasure farm
     const gold = Math.round(e.gold * frand(0.8, 1.25));
     if (!e.boss && (finale || isikAni)) { P.gold += gold; return; }   // (Pırıl: ışık anında / finalde boss'la neşelenenler sessizce altın verir — yerde eşya, para yağmuru yok)
     if (e.boss) {   // Pırıl (ışık anı sade): para yağmuru ve kalpler yok — altın sessizce sayaca, can sessizce dolar; boss hediyesi kalır
       P.gold += gold; P.hp = P.maxHp;
-      const item = bossItem(e);
-      if (item && e.final) {   // final: hediye doğrudan çantaya (yere düşmez, kaybolmaz) + hemen kayda; "Tebrikler Feza!" ekranında kartla gösterilir
-        if (P.bag.indexOf(item) < 0) P.bag.push(item);
+      const item = bossItem(e, newBossGift);
+      if (item && e.final) {   // Final gift goes quietly into the bag and keeps its dedicated card.
+        const added = stashGear(P.bag, P.equip, item);
+        if (added && added.equipped) { P.equip[added.slot] = item; recalcStats(); }
         GAME.finalOdul = item;
         try { writeSave(snapshot()); } catch (err) { warnOnce('finalOdulKayit', err); }
       }
-      else if (item) {   // hediye ışık anı + uyku molası bitince düşer (ışık sütunu/ödül kartı molanın ortasında açılmasın)
-        const L0 = L, x = e.x, z = e.z, t0 = gt;
-        const dene = () => { if (L !== L0) return; if ((isikAni || gt - t0 < 2) && gt - t0 < 45) { later(0.5, dene); return; } spawnItem(item, x, z); };
+      else if (item) {   // Let the light scene finish before its treasure appears.
+        e.pendingItem = item;
+        const L0 = L, t0 = gt;
+        const dene = () => {
+          if (L !== L0 || !e.pendingItem) return;
+          if ((isikAni || gt - t0 < 2) && gt - t0 < 45) { later(0.5, dene); return; }
+          spawnItem(e.pendingItem, e.x, e.z);
+          e.pendingItem = null;
+        };
         later(1.0, dene);
       }
       return;
@@ -5721,7 +5743,7 @@ const GAME = (() => {
     if (Math.random() < (0.16 + (lowHp ? 0.16 : 0)) * DIFF.heartDrop + (e.elite ? 0.5 : 0)) spawnLoot('heart', e.x, e.z);
     let potOnGround = 0; for (const o of loot) if (o.kind === 'potion') potOnGround++;
     if (P.potions + potOnGround < P.maxPotions && Math.random() < (e.elite ? 0.35 : 0.045)) spawnLoot('potion', e.x, e.z);
-    if (Math.random() < (e.elite ? DROP.elite : DROP.normal)) dropItem(e.elite ? 1 : 0, e.x, e.z);
+    if (!ZF.gearFound && Math.random() < (e.elite ? DROP.elite : DROP.normal)) dropItem(e.elite ? 0.9 : 0.28, e.x, e.z);
   }
   function spawnCoins(x, z, gold, n, spread = 1) {
     gold = Math.max(1, Math.round(gold));
@@ -5902,20 +5924,28 @@ const GAME = (() => {
       if (dist2(o.x, o.z, x, z) >= r * r || (o.kind === 'potion' && P.potions >= P.maxPotions)) continue;
       loot.splice(i, 1); pickLoot(o);
     }
+    if (boss && boss.pendingItem) {
+      addItem(boss.pendingItem);
+      boss.pendingItem = null;
+    }
   }
-  function addItem(item, force) {
+  function stashGear(bag, worn, item) {
+    const key = lookKey(item), index = bag.findIndex(piece => lookKey(piece) === key);
+    const old = bag[index], slot = equipSlot(item), current = worn[slot];
+    if (old && old !== item && !replacesLook(item, old)) return null;
+    if (index < 0) bag.push(item);
+    else bag[index] = item;
+    return { slot, equipped: gearImproves(item, current) || !!(old && current === old && item !== old) };
+  }
+  function addItem(item) {
     if (!item || (ITEMS.allowed && !ITEMS.allowed(item, P.heroClass))) return;
-    const old = ownedLook(item);
-    if (old && old !== item) {   // one piece per look: the stronger copy takes the old one's place (worn → stays worn)
-      if (!force && !replaces(item, old)) {   // not stronger, or less shiny (the rolls avoid this): a few coins instead
-        const g = Math.max(3, Math.round(item.power / 2));
-        P.gold += g; ftext(P.pos.x, 2.1, P.pos.z, '+' + g, 'gold'); sfx('coin', { vol: 0.7 }); emit('gold', { amount: g });
-        return;
-      }
-      P.bag[P.bag.indexOf(old)] = item;
-    } else if (P.bag.indexOf(item) < 0) P.bag.push(item);
-    const cur = P.equip[equipSlot(item)];
-    const better = force || !cur || item.power > cur.power;
+    const added = stashGear(P.bag, P.equip, item);
+    if (!added) {
+      const g = Math.max(3, Math.round(item.power / 2));
+      P.gold += g; ftext(P.pos.x, 2.1, P.pos.z, '+' + g, 'gold'); sfx('coin', { vol: 0.7 }); emit('gold', { amount: g });
+      return;
+    }
+    const better = added.equipped;
     if (better) equip(item, true);
     emit('item', { item, equipped: better });
     if (better && (item.rarity || 0) < 3) {   // once per slot per zone (shiny ones always), never over the dragon fight
@@ -6545,22 +6575,27 @@ const GAME = (() => {
     // Devam Et starts in the next zone (as if through its portal); the dragon → the castle again with its crystal waiting.
     const won = !!(boss && boss.dead) || !!crystal, ZL = zones();
     let zone = P.zone, bossDone = -1, gold = P.gold;
-    const bag = P.bag.map(plainItem);
+    const bag = P.bag.slice(), worn = { ...P.equip };
+    const keepGear = item => {
+      const added = stashGear(bag, worn, item);
+      if (added && added.equipped) worn[added.slot] = item;
+    };
     if (won && ZL) {
       if (!finalZone() && P.zone < ZL.length - 1) zone = P.zone + 1;
       else if (finalZone()) bossDone = P.zone;
       // (saved a moment after the cheer: its coins and treasure still flying to him go into the save, as through the portal)
       const bx = boss ? boss.x : P.pos.x, bz = boss ? boss.z : P.pos.z, R2 = 26 * 26;
       for (const c of coins) if (dist2(c.x, c.z, bx, bz) < R2) gold += c.value;
-      for (const o of loot) if (o.kind === 'item' && o.item && dist2(o.x, o.z, bx, bz) < R2) bag.push(plainItem(o.item));
+      for (const o of loot) if (o.kind === 'item' && o.item && dist2(o.x, o.z, bx, bz) < R2) keepGear(o.item);
+      if (boss && boss.pendingItem) keepGear(boss.pendingItem);
       // (the kefir giant's reward before it popped out: Kaydet during the glass of kefir keeps it too)
-      if (boss && boss.gift && !boss.gift.looted) { gold += (boss.giftGold || 0) + (boss.giftExtraGold || 0); if (boss.giftItem) bag.push(plainItem(boss.giftItem)); }
+      if (boss && boss.gift && !boss.gift.looted) { gold += (boss.giftGold || 0) + (boss.giftExtraGold || 0); if (boss.giftItem) keepGear(boss.giftItem); }
     }
     return {
       v: 1, sv: SAVE_V, t: Date.now(), difficulty: hard ? 'hard' : 'normal', heroClass: P.heroClass, zone, zid: zdef(zone).id, lvl: P.lvl, xp: P.xp, gold, potions: P.potions, ng: P.ng,
       zoneLevel: zone === P.zone ? cleanZoneLevel(P.zoneLevel) : null,
-      bag, roundPower: cleanRoundPower(P.roundPower), shopStock: cleanShop(P), shopWard: P.shopWard && P.shopWard.zone === zdef(zone).id ? Object.assign({}, P.shopWard) : null,
-      equip: { weapon: P.bag.indexOf(P.equip.weapon), offhand: P.bag.indexOf(P.equip.offhand), hat: P.bag.indexOf(P.equip.hat), cape: P.bag.indexOf(P.equip.cape) },
+      bag: bag.map(plainItem), roundPower: cleanRoundPower(P.roundPower), shopStock: cleanShop(P), shopWard: P.shopWard && P.shopWard.zone === zdef(zone).id ? Object.assign({}, P.shopWard) : null,
+      equip: { weapon: bag.indexOf(worn.weapon), offhand: bag.indexOf(worn.offhand), hat: bag.indexOf(worn.hat), cape: bag.indexOf(worn.cape) },
       skills: GAME.skills.map(s => !!s.unlocked),
       koleksiyon: koleksiyonKaydi(),
       flags: Object.assign({ intro0: !!F.intro0, baykus: !!F.baykus, sandik: !!F.sandik, nese: !!F.nese, canta: !!F.canta, zl0: !!(F.zl && F.zl[0]), bossDone,
@@ -6624,9 +6659,15 @@ const GAME = (() => {
       const j = eqIn[slot], k = Number.isInteger(j) && at.has(j) ? at.get(j) : -1;
       equip[slot] = k >= 0 && equipSlot(bag[k], heroClass) === slot ? k : -1;
     }
-    // One piece per look (older builds kept every copy): the shiniest copy stays, then the strongest (same look, so a
-    // copy that loses is plainer or weaker); a worn copy that goes hands its slot to the one that stays.
-    const keepFirst = (a, b) => ((bag[a].rarity - bag[b].rarity) || (bag[a].power - bag[b].power)) > 0;
+    // Preserve an older save's worn copy unless the alternative improves its stats without losing rarity.
+    const keepFirst = (a, b) => {
+      const aa = bag[a], bb = bag[b], worn = equip[equipSlot(aa, heroClass)];
+      if (worn >= 0 && lookKey(aa) === lookKey(bag[worn])) {
+        const safeA = a === worn || replacesLook(aa, bag[worn]), safeB = b === worn || replacesLook(bb, bag[worn]);
+        if (safeA !== safeB) return safeA;
+      }
+      return ((aa.rarity - bb.rarity) || (aa.power - bb.power)) > 0;
+    };
     const best = new Map();
     bag.forEach((c, k) => { const key = lookKey(c), j = best.get(key); if (j === undefined || keepFirst(k, j)) best.set(key, k); });
     const slim = [], re = bag.map(() => -1);

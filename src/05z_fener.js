@@ -204,7 +204,10 @@ const HZ_FENER = (() => {
       if (b.did === 0) { b.did = 1; const sp = A.approachSpot(b, 5.0); S.mk = mark('ring', sp.x, sp.z, 2.6, '#ff9a3a', 2.8); W.rings.push({ x: sp.x, z: sp.z, r: 2.6, at: 2.3, t: 0, mk: S.mk, col: '#ffb870' }); warn(S, 'b10_turuncu'); }
       if (t >= b.phD) { S.n++; A.bossEnd(b, 1.8, 1.4); }
     },
-    sessiz(b, S, dt) { const A = BOSSDAV.api; b.st.move = 0; faceTo(b, A.P.pos.x, A.P.pos.z, 1.2, dt); if (b.stT >= b.phD) A.bossEnd(b, 0.8, 0.8); },   // anı sahnesi sırasında bekler
+    sessiz(b, S, dt) {
+      const A = BOSSDAV.api; b.st.move = 0; faceTo(b, A.P.pos.x, A.P.pos.z, 1.2, dt);
+      if (!W.busy && b.stT >= b.phD) A.bossEnd(b, 0.8, 0.8);
+    },
   };
   const alive = () => W.toys.filter(e => !e.dead).length;
   if (typeof BOSSDAV !== 'undefined' && BOSSDAV && BOSSDAV.register) {
@@ -215,9 +218,9 @@ const HZ_FENER = (() => {
         const A = BOSSDAV.api;
         S.stage = S.stage || 1; S.n = S.n || 0;
         // anı çerçeveleri: 3 oyuncak → 1. anı; 6 → 2. anı; ayı → ad
-        if (!W.busy && W.frame < 1 && W.cheered >= 3) { W.frame = 1; ani(b, 1); A.bossPhase(b, 'sessiz', 14); return; }
-        if (!W.busy && W.frame < 2 && W.cheered >= 6) { W.frame = 2; ani(b, 2); A.bossPhase(b, 'sessiz', 20); return; }
-        if (!W.busy && W.frame < 3 && W.cheered >= 7) { W.frame = 3; ani(b, 3); A.bossPhase(b, 'sessiz', 14); return; }
+        if (!W.busy && W.frame < 1 && W.cheered >= 3) { W.frame = 1; ani(b, 1); A.bossPhase(b, 'sessiz', 0.8); return; }
+        if (!W.busy && W.frame < 2 && W.cheered >= 6) { W.frame = 2; ani(b, 2); A.bossPhase(b, 'sessiz', 0.8); return; }
+        if (!W.busy && W.frame < 3 && W.cheered >= 7) { W.frame = 3; ani(b, 3); A.bossPhase(b, 'sessiz', 0.8); return; }
         if (W.busy || W.frame >= 3) { A.bossPhase(b, 'sessiz', 4); return; }
         if (W.strips.length || W.rings.length || W.toys.some(e => !e.dead && toyBusy(e))) { A.bossPhase(b, 'sessiz', 0.8); return; }   // BOSSC: tek büyük efekt (oyuncağın kendi işareti varken Kral beklesin)
         // oyuncak sağla: aynı anda en çok 2 oyuncak

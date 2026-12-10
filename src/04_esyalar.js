@@ -809,4 +809,9 @@
     kocaAyicik: BG(['hat', 'ayiciktac']),
     kocaFirtinaBulutu: BG(['weapon', 'pirilkilic'], ['weapon', 'pirildegnek']),
   });
+  // Named chapter gifts wait for their chapter clear, even when their look is part of a set.
+  for (const gift of Object.values(ITEMS.BOSS_GIFT)) for (const [slot, id] of Object.values(gift)) {
+    const item = ITEMS.BASES[slot].find(base => base.id === id);
+    if (item) item.boss = true;
+  }
 })();

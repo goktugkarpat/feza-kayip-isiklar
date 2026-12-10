@@ -153,9 +153,9 @@ const HZ_MAGARA = (() => {
     const ang = Math.atan2(A.P.pos.x - b.x, A.P.pos.z - b.z) + spread, dx = Math.sin(ang), dz = Math.cos(ang);
     return { ang, dx, dz };
   }
-  function lane(b, A, spread, delay, len = 11) {
+  function lane(b, A, spread, len = 11) {
     const a = laneAim(b, A, spread), x0 = b.x + a.dx * b.r * 0.8, z0 = b.z + a.dz * b.r * 0.8;
-    const rec = { x0, z0, dx: a.dx, dz: a.dz, len, w: 1.7, t: -delay, at: AT, fired: false, b };
+    const rec = { x0, z0, dx: a.dx, dz: a.dz, len, w: 1.7, t: 0, at: AT, fired: false, b };
     W.lanes.push(rec);
     // işaret gecikmeli çıkar: sıra ile (1-2-3)
     BOSSDAV.teleLine(x0, z0, x0 + a.dx * len, z0 + a.dz * len, rec.w, AT, '#ffd23a');
@@ -165,11 +165,16 @@ const HZ_MAGARA = (() => {
     return function (b, S, dt) {
       const A = BOSSDAV.api, t = b.stT;
       if (b.did === 0) {
-        b.did = 1; S.lk = 0; S.lt = 0; faceTo(b, A.P.pos.x, A.P.pos.z, 30, 1);
-        S.lanes = [];
+        b.did = 1; S.lk = 0; S.waveSide = -(S.waveSide || 1);
       }
-      // şeritler sırayla belirir: her biri öncekinden 1,0 sn sonra, kendi AT süresiyle yanar
-      while (S.lk < n && t >= S.lk * 1.05) { faceTo(b, A.P.pos.x, A.P.pos.z, 30, 1); const sp = n === 1 ? 0 : (S.lk - (n - 1) / 2) * 0.55; lane(b, A, sp + (n > 1 ? rnd(-0.1, 0.1) : 0), 0); S.lk++; A.sfx('rumble', { x: b.x, z: b.z, vol: 0.4, pitch: 1.2 }); }
+      // İlk şerit Feza'ya nişan alır. Yan şeritler 1,05 sn arayla görünür ve kaçacak boşluk bırakır.
+      while (S.lk < n && t >= S.lk * 1.05) {
+        faceTo(b, A.P.pos.x, A.P.pos.z, 30, 1);
+        const spread = S.lk === 0 ? 0 : S.waveSide * (S.lk === 1 ? 0.48 : -0.48);
+        lane(b, A, spread);
+        S.lk++;
+        A.sfx('rumble', { x: b.x, z: b.z, vol: 0.4, pitch: 1.2 });
+      }
       if (t >= (n - 1) * 1.05 + AT + 0.7) A.bossEnd(b, 1.4, 1.2);
     };
   }

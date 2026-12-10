@@ -769,7 +769,7 @@ const HZ_MANTAR = (() => {
   };
   if (typeof BOSSDAV !== 'undefined' && BOSSDAV && BOSSDAV.register) {
     BOSSDAV.register('kocaPofudukMantar', {
-      hpK: 2.4, keep: 5.2, roarD: 2.0,
+      hpK: 2.4, keep: 5.2, roarD: 2.0, asamalar: [], kikirdama: 0,
       isaretKendi: true,   // bütün hamleler kendi yer işaretini çiziyor (hapşırık, zıplama, üçlü zıplama, spor halkası) → motor halkası gizli
       choose(b, S, d) {
         const A = BOSSDAV.api;
@@ -779,7 +779,7 @@ const HZ_MANTAR = (() => {
         if (S.stage > 1 && (b.mzSasir || 1) < S.stage) { b.mzSasir = S.stage; A.bossPhase(b, 'sasir', 2.4); return; }
         // SADE4: aşama cümlesi bir sonraki hamleyi anlatıyor ("spor halkası" / "üç kere zıplayacak, pembe halkalar") → o hamle hemen gelsin
         if (S.forceNext) { const f = S.forceNext; S.forceNext = null; A.bossPhase(b, f, { halka: 5.2, uclu: 4.4 }[f]); return; }
-        if (S.n >= (S.stage === 3 ? 3 : 4)) { A.bossPhase(b, 'uyku', S.stage === 1 ? 4.4 : 3.8); return; }
+        if (S.n >= (S.stage === 3 ? 3 : 4)) { A.bossPhase(b, 'uyku', S.stage === 1 ? 4.4 : S.stage === 2 ? 3.8 : 3.6); return; }
         let opts;
         if (S.stage === 1) opts = [['hapsu', 0.5], ['zipla', 0.5]];
         else if (S.stage === 2) opts = [['hapsu', 0.3], ['zipla', 0.3], ['halka', 0.4]];
@@ -790,14 +790,16 @@ const HZ_MANTAR = (() => {
       moves: MOVES,
       hints: {},   // QA3: ipucu cümleleri hamlenin içinde, işaretle aynı anda (warn); 05c'nin sıraya koyduğu geç ipucu yok
       hit(b, amount, o, S) {
-        if (b.ph === 'sasir') return 0;
+        if (b.ph === 'sasir' || S.forceNext) return 0;
         if (b.ph === 'uyku') amount = Math.round(amount * 1.5);
         S.stage = S.stage || 1;
-        const left = (b.hp - amount) / b.maxHp;
-        for (let i = 0; i < 2; i++) {
-          if (S.stage === i + 1 && left <= STAGE_AT[i]) return Math.max(0, b.hp - Math.round(b.maxHp * STAGE_AT[i]));   // eşikte dur; 05c boşta olunca aşamayı geçirir
-        }
-        return amount;
+        if (S.nextStage) return 0;   // hamle bitince bir sonraki aşama başlar
+        const stageAt = STAGE_AT[S.stage - 1];
+        if (stageAt == null) return amount;
+        const threshold = Math.round(b.maxHp * stageAt);
+        if (b.hp - amount > threshold) return amount;
+        S.nextStage = S.stage + 1;
+        return Math.max(0, b.hp - threshold);
       },
       update(dt) { stepClouds(dt); tagSpores(); zoneTick(dt); },
     });

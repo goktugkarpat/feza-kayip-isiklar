@@ -387,7 +387,19 @@ const HARITA = (() => {
       v += box(lamp.x, lamp.y, 260, 150, `<defs>${A.defs()}</defs><g><animateMotion dur="14s" repeatCount="indefinite" path="M${lamp.x - 90} ${lamp.y}a90 40 0 1 1 180 0a90 40 0 1 1 -180 0z"/>${guide}</g>`);
     }
 
-    return { svg: L0 + LW + L1 + L2 + v, vb: [W, H], pos };
+    // Bölüm numaraları adaların ön kıyısında, bulut ve ışıklardan üstte kalır.
+    const badges = pos.map((p, i) => {
+      const id = ids[i], final = i === 9;
+      const x = final ? cx - 59 * fsc : p.x - 46 * sc;
+      const y = final ? B + 5 * fsc : p.y + (portrait ? -4 : 4) * sc;
+      const state = done[id] ? 'done' : o.next === id ? 'next' : (o.open && o.open[i]) ? 'open' : 'locked';
+      return `<g class="hm-number ${state}" transform="translate(${f1(x)} ${f1(y)})">` +
+        `<circle class="hm-number-shadow" cy="2" r="19"/>` +
+        `<circle class="hm-number-disc" r="18"/>` +
+        `<text x="0" y="0" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`;
+    }).join('');
+    const LN = `<svg viewBox="0 0 ${W} ${H}" class="hm-L0" aria-hidden="true">${badges}</svg>`;
+    return { svg: L0 + LW + L1 + L2 + v + LN, vb: [W, H], pos };
   }
   return { render };
 })();

@@ -838,7 +838,7 @@ const UI = (() => {
     D.hmSvg = el('div', 'hm-svg', D.hmStage); D.hmSvg.style.cssText = 'position:absolute;inset:0';
     D.dreamPlaces = DREAM_PLACES.map(([id, name], i) => {
       const b = el('button', 'hm-isle', D.hmStage, `<span class="hm-name">${esc(name)}</span><span class="hm-star" aria-hidden="true">⭐</span>`);
-      b.dataset.zone = id; b.setAttribute('aria-label', FEZA_LANG.t(name));
+      b.dataset.zone = id; b.setAttribute('aria-label', `${NUMARA(i)}. ${FEZA_LANG.t(name)}`);
       accessiblePress(b, () => {
         const g = M.GAME;
         if (g && g.zoneOpen && !g.zoneOpen(i)) { nope(b, true); aud('say', 'pp_once_su', { prio: 3, interrupt: true }); return; }   // nazik "Önce şunu bulalım" (yazı yok)

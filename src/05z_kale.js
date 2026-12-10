@@ -336,7 +336,13 @@ const HZ_KALE = (() => {
         A.bossPhase(b, ph, { pati: 3.8, pembe: 3.8, mavi: 5.8, kuyruk: 5.4 }[ph]);
       },
       moves: MOVES, hints: {},
-      hit(b, amount) { if (W.fin) return amount; if (W.rec) return 0; if (b.hp - amount < b.maxHp * 0.11) amount = Math.max(0, Math.floor(b.hp - b.maxHp * 0.11)); if (b.ph === 'charmed') return Math.round(amount * 1.5); return amount; },
+      hit(b, amount) {
+        if (W.fin) return amount;
+        if (W.rec) return 0;
+        if (b.ph === 'charmed') amount = Math.round(amount * 1.5);
+        const floor = Math.max(1, Math.floor(b.maxHp * 0.11));
+        return Math.min(amount, Math.max(0, b.hp - floor));   // tanıma sahnesi bitene dek son vuruş gelmesin
+      },
       update(dt) { stepObjects(dt); },
     });
   }

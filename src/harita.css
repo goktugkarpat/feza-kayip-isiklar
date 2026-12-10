@@ -22,6 +22,13 @@
 .hm-name.locked { color: #cdd6ec; opacity: .88; }
 .hm-name.next { color: #ffffff; font-size: calc(var(--hmf, 18px) * 1.12); }
 .hm-star { position: absolute; pointer-events: none; font-size: var(--hmf2, 26px); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .75)) drop-shadow(0 0 8px rgba(255, 214, 70, .75)); transform: translate(-50%, -50%); }
+.hm-number { --disc: #163460; --rim: #b6d7fa; --digit: #fff; }
+.hm-number.locked { --disc: #263958; --rim: #afc4dd; }
+.hm-number.done { --disc: #644513; --rim: #ffe196; --digit: #fff4c8; }
+.hm-number.next { --disc: #ffda6b; --rim: #fff6cd; --digit: #36240c; }
+.hm-number-shadow { fill: #080f26; opacity: .8; }
+.hm-number-disc { fill: var(--disc); stroke: var(--rim); stroke-width: 2.5px; }
+.hm-number text { fill: var(--digit); font: 900 22px/1 var(--f); font-variant-numeric: tabular-nums; }
 .hm-top { position: absolute; z-index: 3; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); pointer-events: none; }
 .hm-top > * { pointer-events: auto; }
 .hm-title { margin: 4px 0 0 68px; padding: 5px 18px 7px; font: 900 clamp(19px, 3vw, 31px)/1.1 var(--f); color: #fff4c8; text-shadow: 0 2px 0 #091132, 0 0 12px rgba(255, 210, 90, .45); background: linear-gradient(180deg, rgba(16, 30, 76, .82), rgba(7, 14, 42, .9)); border: 2px solid rgba(242, 204, 108, .78); border-radius: 999px; box-shadow: 0 4px 14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .28); }
