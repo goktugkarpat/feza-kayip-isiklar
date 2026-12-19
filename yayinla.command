@@ -1,43 +1,42 @@
-#!/bin/zsh
-# Ebeveyn bu dosyayı çalıştırdığında yalnızca bu oyunu doğrudan main'e gönderir.
-set -eu
-cd "$(dirname "$0")"
-python3 tools/liste.py
-game_root="$PWD"
-repo_root=$(git rev-parse --show-toplevel 2>/dev/null || true)
-if [[ "$repo_root" != "$game_root" ]]; then
-  git init -b main
+#!/bin/bash
+# Çift tıkla: bu klasördeki oyunu olduğu gibi GitHub'a gönderir (Dropbox'taki hâli = GitHub'daki hâli).
+# Bütün oyunlarda aynı dosyadır; yalnız aşağıdaki üç satır oyuna göre değişir. Gönderilmeyecek dosyalar .gitignore'da yazar.
+DEPO='goktugkarpat/feza-kayip-isiklar'
+AD='Feza ve Pırıl: Kayıp Işıklar'
+ON_ADIM='python3 tools/liste.py'
+
+cd "$(dirname "$0")" || exit 1
+URL="https://github.com/$DEPO.git"
+dur() { echo "$1"; sleep 5; exit 1; }
+command -v git >/dev/null 2>&1 || dur "git kurulu değil."
+command -v gh >/dev/null 2>&1 || dur "GitHub programı (gh) kurulu değil. Kurup 'gh auth login' ile giriş yapın."
+if [ -n "$ON_ADIM" ]; then
+  eval "$ON_ADIM" || dur "Hazırlık adımı başarısız oldu ($ON_ADIM). Gönderim durdu."
 fi
-git config user.name 'goktugkarpat'
-git config user.email 'goktugkarpat@users.noreply.github.com'
-if [[ "$(git branch --show-current)" != 'main' ]]; then
-  print 'Yayımlamak için önce main dalına geçmelisin.'
-  exit 1
+[ -d .git ] || git init -q -b main
+git config user.name "goktugkarpat"
+git config user.email "goktugkarpat@users.noreply.github.com"
+if git remote get-url origin >/dev/null 2>&1; then
+  [ "$(git remote get-url origin)" = "$URL" ] || dur "Gönderim durduruldu: bu klasör başka bir depoya bağlı."
+elif gh repo view "$DEPO" >/dev/null 2>&1; then
+  git remote add origin "$URL" && git fetch -q origin && git reset -q origin/main
 fi
-command -v gh >/dev/null 2>&1 || { print 'GitHub CLI (gh) gerekli. Önce gh aracını kurmalısın.'; exit 1; }
-gh auth status >/dev/null 2>&1 || gh auth login --hostname github.com --git-protocol https --web
-if [[ "$(gh api user --jq .login)" != 'goktugkarpat' ]]; then
-  print 'Gönderim için aktif GitHub hesabı goktugkarpat olmalı.'
-  exit 1
-fi
+[ "$(git branch --show-current)" = main ] || dur "Bu klasör main dalında değil."
 git add -A
-git update-index --chmod=+x yayinla.command
-if ! git diff --cached --quiet; then
-  git commit -m "Feza ve Pırıl: Kayıp Işıklar – güncelleme $(date '+%Y-%m-%d %H:%M')" -m 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>' -m 'Co-authored-by: Codex <codex@openai.com>'
-fi
-if ! git remote get-url origin >/dev/null 2>&1; then
-  if gh repo view goktugkarpat/feza-kayip-isiklar >/dev/null 2>&1; then
-    git remote add origin https://github.com/goktugkarpat/feza-kayip-isiklar.git
-    git push -u origin main
-  else
-    gh repo create goktugkarpat/feza-kayip-isiklar --public --source . --remote origin --push \
-      --description 'Feza ve Pırıl: sönen Büyük Fener için on diyarda ışık arayan Türkçe seslendirmeli 3B rüya macerası (5 yaş).'
-  fi
+git update-index --chmod=+x yayinla.command 2>/dev/null
+if git diff --cached --quiet; then
+  echo "Yeni değişiklik yok."
 else
-  git push -u origin main
+  git commit -q -m "$AD: güncelleme $(date '+%Y-%m-%d %H:%M')" \
+    -m "$(printf 'Co-authored-by: Codex <codex@openai.com>\nCo-Authored-By: Claude <noreply@anthropic.com>')" \
+    && echo "Değişiklikler kaydedildi."
 fi
-if ! gh api repos/goktugkarpat/feza-kayip-isiklar/pages >/dev/null 2>&1; then
-  gh api -X POST repos/goktugkarpat/feza-kayip-isiklar/pages -f 'source[branch]=main' -f 'source[path]=/' >/dev/null
+if git remote get-url origin >/dev/null 2>&1; then
+  git push -q -u origin main || dur "Gönderilemedi. İnternet bağlantısını ve 'gh auth login' girişini kontrol edin."
+else
+  gh repo create "$DEPO" --public --source . --remote origin --push || dur "Depo oluşturulamadı. 'gh auth login' girişini kontrol edin."
 fi
-print 'Oyun gönderildi: https://goktugkarpat.github.io/feza-kayip-isiklar/'
-print 'İlk yayın birkaç dakika sürebilir.'
+gh api "repos/$DEPO/pages" >/dev/null 2>&1 || gh api -X POST "repos/$DEPO/pages" -f 'source[branch]=main' -f 'source[path]=/' >/dev/null 2>&1
+echo "Tamam! GitHub güncellendi: https://goktugkarpat.github.io/${DEPO#*/}/"
+echo "(Sitenin yenilenmesi birkaç dakika sürebilir.)"
+sleep 4
