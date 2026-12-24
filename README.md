@@ -22,6 +22,7 @@ her şey Feza'nın, anlatıcının sesiyle ve simgelerle anlatılır. Dünya Har
 | | |
 |---|---|
 | ![Işıklı Mantar Vadisi](ekran/mantar_vadisi.jpg) | ![Mercan Krallığı](ekran/mercan_kralligi.jpg) |
+| ![Huysuz Orman](ekran/huysuz_orman.jpg) | ![Köstebek ve Salyangoz Mağarası](ekran/magara.jpg) |
 
 6. **Ay Tapınağı** — Ay ışığı altında taş bir tapınak. Alçak yerçekimiyle zıpla, yıldız basamaklarına çık, takımyıldızlarını uyandır.
 7. **Lav Yanardağı** — Sıcak ama güvenli nehir çarkları. Pırıl uyur, Feza onu taşır. Koca Lav Kaplumbağası'nı neşelendir.
@@ -31,9 +32,10 @@ her şey Feza'nın, anlatıcının sesiyle ve simgelerle anlatılır. Dünya Har
 
 | | |
 |---|---|
-| ![Köstebek ve Salyangoz Mağarası](ekran/magara.jpg) | ![Lav Yanardağı](ekran/lav_yanardagi.jpg) |
+| ![Ay Tapınağı](ekran/ay_tapinagi.jpg) | ![Lav Yanardağı](ekran/lav_yanardagi.jpg) |
+| ![Surlu Şehir](ekran/surlu_sehir.jpg) | ![Ejderhanın Kalesi](ekran/ejderha_kalesi.jpg) |
 
-![Ejderhanın Kalesi](ekran/ejderha_kalesi.jpg)
+![Büyük Fener](ekran/buyuk_fener.jpg)
 
 Her diyarın sonunda boss neşelenir, ışık topu Pırıl'a gider, fenerin bir yüzü yanar ve bir sonraki diyar için ipucu verilir.
 Diyarlar arasında kısa bir yolculuk sahnesi vardır (atlanabilir).
@@ -46,12 +48,13 @@ Diyarlar arasında kısa bir yolculuk sahnesi vardır (atlanabilir).
 - **İnternette:** https://goktugkarpat.github.io/feza-kayip-isiklar/
 - **iPad'de uygulama gibi (önerilen):**
   1. iPad'de **Safari**'yi aç ve yukarıdaki adrese git.
-  2. Üstteki **Paylaş** düğmesine dokun (kutudan çıkan ok).
+  2. **Paylaş** düğmesine dokun (kutudan yukarı çıkan ok).
   3. Listeden **Ana Ekrana Ekle**'yi seç, sonra **Ekle**'ye dokun.
   4. Ana ekrandaki simgeye dokununca oyun tam ekran, uygulama gibi açılır.
-  5. İlk açılışta internet gerekir; sonrasında **internetsiz de çalışır**.
+  5. İlk açılışta internet gerekir; dosyalar indikten sonra **internetsiz de çalışır**.
 - **Bilgisayarda:** klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez.
-- **GitHub'a göndermek:** `yayinla.command` dosyasına çift tıkla.
+- **Sessiz açma:** adresin sonuna `?sessiz` ekle.
+- **Yeni sürüm gelince:** internet varken oyunu kapatıp yeniden aç; kendiliğinden güncellenir.
 
 ## Nasıl oynanır
 
@@ -67,11 +70,11 @@ Diyarlar arasında kısa bir yolculuk sahnesi vardır (atlanabilir).
 
 ## Ebeveyn için notlar
 
-- **Sessiz açmak:** adrese `?sessiz` ekle.
 - **Doğrudan bir diyarı açmak:** `?bolum=mantar&hepsiacik` (diğerleri: mercan, orman, degirmen, magara, mabet, yanardag, sehir, kale, fener). `?hepsiacik` bütün diyarları açar.
 - **Dünya Haritası:** ilk oyunda yalnız biten ve sıradaki diyar açıktır; oyun bir kez bitince hepsi serbest olur.
 - **Kayıt:** ilerleme tarayıcıda (iPad'de Safari'de) saklanır.
 - **Süre:** bir oturum yaklaşık 10–15 dakikalık bir diyardır; bütün oyun yaklaşık 2 saat 20 dakika sürer. Oyun istenen yerde bırakılıp sonra devam edilir.
+- **GitHub'a göndermek:** klasördeki `yayinla.command` dosyasına çift tıkla.
 
 ## Yapım
 
