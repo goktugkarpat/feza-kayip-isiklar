@@ -26,6 +26,7 @@
   function para(x, z, n) { kur(); n = Math.min(24, n); for (let i = 0; i < n; i++) { const o = bul(PA); if (!o) { al('para', null, 1); continue; } const a = i / n * 6.283 + rnd() * .7, r = .6 + rnd() * (n > 8 ? 1.7 : .9); firlat(o, x, z, x + Math.sin(a) * r, z + Math.cos(a) * r, .8 + rnd() * .9, i * .025); } }
   function kalp(x, z) { kur(); const o = bul(KA); if (!o) return; const a = rnd() * 6.283; firlat(o, x, z, x + Math.sin(a) * .9, z + Math.cos(a) * .9, 1.2); }
   function koy(kod, x, z, s) {
+    if (kod !== TOZ && ESYA.liste[kod] && !ESYA.uygun(ESYA.liste[kod])) return;   // başka kahramanın eşyası hiç görünmez
     if (kod !== TOZ && !ESYA.liste[kod]) return MV.hata('bilinmeyen eşya: ' + kod, 'GANIMET.koy'); kur(); const o = bul(ES), n = kod === TOZ ? 4 : ESYA.liste[kod].nadir; if (!o) { gelen(kod); return; }
     const f = F(), i = ES.filter(e => e.on).length; let a = f ? Math.atan2(f.x - x, f.z - z) + (i ? (i % 2 ? 1 : -1) * (.6 + i * .25) : 0) : rnd() * 6.283; firlat(o, x, z, x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5, 1.6, (s && s.gec) || 0); o.kod = kod; const u = o.m.material.uniforms; u.uI.value = doku(kod); u.uR.value.set(NR[n]).convertLinearToSRGB(); o.nadir = n; o.sut = null;
   }
@@ -48,14 +49,14 @@
     }
     /* sandık ya da taçlı düşman */
     const t = o.tur, R = defter(b), i = ESYA.liste[o.icerik], uz = ZAMAN.t - sonT >= ARA || ZAMAN.t < sonT; let kod = null;
-    if (uz && R.n < 4) kod = i && i.yuva !== 'silah' && R.n && !ESYA.var(i.kod) && ESYA.uygun(i) && (i.nadir < 3 || R.nadir < 1) ? i.kod : sec(b);
+    if (uz && R.n < 4) kod = i && i.yuva !== 'silah' && R.n && !ESYA.var(i.kod) && ESYA.yakisir(i) && (i.nadir < 3 || R.nadir < 1) ? i.kod : sec(b);
     para(x, z, (kaynak === 'seckin' ? 8 : t === 'altin' ? 14 : t === 'gumus' ? 9 : t === 'gizli' ? 10 : 5) + (kod ? 0 : 7)); if (kod) { koy(kod, x, z, { gec: .08 }); say(b, kod); } if (f && f.can < f.canMax && (rnd() < .5 || !kod)) kalp(x, z); nadirAn(kod);
   }
   /* kaçırılamayan ödül: ilk dövüşte (3. yenilenden sonra) ilk eşya; atlanan sandıkların yerine 3., 5. ve 6. alanın bitişinde sıradaki eşya */
   let sonB = '', ilkT = 0, ilkN = 0; const EN_AZ = { a3: 2, a5: 3, a6: 4 };
   function odul(x, z, b) { const kod = sec(b); if (!kod) return; koy(kod, x, z, { gec: .08 }); say(b, kod); nadirAn(kod); }
   OLAY.on('alan', o => { const f = F(), b = ESYA.bolum(); if (!o || o.evre !== 'bitti' || !f || !(f.can > 0) || !(defter(b).n < (EN_AZ[o.ad] || 0))) return; odul(f.x + Math.sin(f.yon || 0) * 1.6, f.z + Math.cos(f.yon || 0) * 1.6, b); });
-  function nadirAn(kod) { if (kod && ESYA.liste[kod] && ESYA.liste[kod].nadir >= 3) { ses('esyaNadir'); if (ZAMAN.yavas) ZAMAN.yavas(.4, .3); } }
+  function nadirAn(kod) { if (kod && ESYA.liste[kod] && ESYA.liste[kod].nadir >= 3) { ses('esyaNadir'); } }
   /* ---------- toplama ---------- */
   function al(tur, o, n) {
     if (tur === 'para') { const k = Math.max(1, Math.round((n || 1) * (rnd() < ESYA.toplam().para - 1 ? 2 : 1))); if (window.KAYIT && KAYIT.oku) { const d = KAYIT.oku(); d.para = (d.para || 0) + k; KAYIT.yaz && KAYIT.yaz(); } paraZ = ZAMAN.t - paraS < .45 ? Math.min(paraZ + 1, 10) : 0; paraS = ZAMAN.t; ses('para', { hiz: 1 + paraZ * .045, guc: .7 }); OLAY.emit('ganimet', { para: k }); }
@@ -91,7 +92,7 @@
   const dersS = {}; function ders(a) { dersS[a] = (dersS[a] || 0) + 1; return dersS[a]; }
   function giy(elle) {
     const c = kart; c.bitti = true; c.t = 0; if (c.toz) { K.classList.add('git'); return; } ESYA.tak(c.kod, { elle }); ESYA.goruldu(c.kod); K.classList.remove('kac'); K.classList.add('git'); ses('tak'); const f = F(); if (!f) return; const r = NR[c.e.nadir];
-    V.x = f.x; V.y = f.y || 0; V.z = f.z; ef('isikSut', V, r, { sure: .8, boy: 3.6, en: .7 }); V.y += .06; ef('halka', V, { boy: 2.4, renk: r, yatik: true, sure: .5 }); V.y += .5; ef('kivilcim', V, { renk: r, n: 16 }); if (ZAMAN.yavas) ZAMAN.yavas(.45, .35);
+    V.x = f.x; V.y = f.y || 0; V.z = f.z; ef('isikSut', V, r, { sure: .8, boy: 3.6, en: .7 }); V.y += .06; ef('halka', V, { boy: 2.4, renk: r, yatik: true, sure: .5 }); V.y += .5; ef('kivilcim', V, { renk: r, n: 16 });
     let bos = true; try { bos = !(window.SAVAS && SAVAS.yakin && SAVAS.yakin(f.x, f.z, 7, 'dusman').length); } catch (e) { } if (bos && f.durum === 'serbest' && f.anim && !(f.hiz > .5)) f.anim(c.e.yuva === 'silah' ? 'kaldir' : 'sevin1'); if (c.e.nadir >= 2) soz('yeniesya2');
   }
   function kartKare(dt) {

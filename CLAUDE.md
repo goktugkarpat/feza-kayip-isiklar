@@ -4,7 +4,7 @@ Bütün Feza oyunlarının kuralları `../.claude/CLAUDE.md` dosyasındadır. Bu
 
 ## Ebeveynin istekleri (değişmez)
 - Feza'ya uygun bir **Diablo benzeri**: gez, vur, ganimet topla, tak, dev rakibi yen. **Yetenek ağacı YOK, puan dağıtma YOK, mini oyun YOK.**
-- **Üç sınıf var:** savaşçı (yakın), büyücü (uzak), karma (kılıç + değnek). Her birinin üç ayrı yeteneği; düğmeye basmak keyif olmalı. Seçimi Feza yapar, çantadan her an değişir.
+- **Üç sınıf var:** savaşçı (yakın), büyücü (uzak), karma (kılıç + değnek). Her birinin üç ayrı yeteneği; düğmeye basmak keyif olmalı. Seçimi Feza oyunun başında BİR KEZ yapar, sonra değişmez (`sinifSecildi`); oyunda yalnız o kahramanın eşyası görünür ve düşer.
 - **Eşya az ama anlamlı:** bölüm başına 5-6; çöplük olmasın. Aynı eşya bir daha çıkmaz (yerine yıldız tozu); her eşya görünür ve bir iş yapar. Yeni silah öncekinden en az %20 güçlü ve farklı vurur. Büyü taşı üç yeteneği birden değiştirir.
 - **Yer işaretleri yumuşak:** zemin altından görünen, ince ışıltılı kenar. Düz boya gibi dolu parlak alan, kalın kenar YASAK (yetenek efektlerinde de).
 - **Söz dili (5 yaş):** sözlerde "öldürmek", "düşman", "silah" gibi sözler YOK; "yendin", "yaramaz", "dost oldu" gibi söyle. README de böyle.
@@ -14,6 +14,8 @@ Bütün Feza oyunlarının kuralları `../.claude/CLAUDE.md` dosyasındadır. Bu
 - **Bölüm başına en çok BİR yol arkadaşı:** orman Pırıl, koy Bilbo, ocak Baba, gok Kartal, kor Hala, kale Pırıl. Yüzleri ve tüyleri değişmez.
 - **Zorluk:** "ne çok zor olsun ve Feza sıkılsın, ne de kendi kendine bir şey yapmadan kazanılsın." Hafif zor; görünmeden uyarlanır, ceza yok. Yol arkadaşı hiçbir yaramazı kendisi bitirmez.
 - Büyülü bir hikâye: ejderhalar, büyüler, yumurta. Kan, ölüm, korkunç yüz yok.
+- **Dövüş kesintisiz akar:** ağır çekim YOK, vuruşta donma YOK; yaramaz sıradan vuruşta takılıp kalmaz (ezilme, parlama, hafif itilme yeter). Tek istisna devin son yenilişi (0,25 sn).
+- **Mini harita** sağ üstte, BÜYÜK ve net (`minimap.js`; 1194×834'te ~214 px). Portre ve haritadaki yüz seçilen kahramandır. Seçim ekranında üç kahraman birbirine değmez.
 - **Sabit açılı kamera**, hiç dönmez. Ekranda yazı yok (oyunun adı ve rakam dışında): Feza okuma bilmiyor.
 - Görünüş futbol ve uzay oyunlarımızın dilinde; iPad Pro M1'de akıcı.
 - İşaretler: altın halka = buraya · yumuşak turuncu-kırmızı yer ışığı = kaç · pembe kalp = can/dost · altın parıltı = değerli.

@@ -1,7 +1,7 @@
-/* Çanta = karakter ekranı. Üstte üç sınıf madalyonu, ortada kocaman canlı Feza, çevresinde altı yuva, altında o sınıfın üç yeteneği (dokun: Feza gösterir), sağda iri kareler. Yazı yok. Sahibi: esya.
+/* Çanta = karakter ekranı. Ortada kocaman canlı Feza (tepede seçtiği kahramanın amblemi, süs), çevresinde altı yuva, altında o sınıfın üç yeteneği (dokun: Feza gösterir), sağda iri kareler. Yazı yok. Sahibi: esya.
    CANTA.ac(yuva?) · CANTA.kapat() · CANTA.acik · CANTA.tak(kod) (karttan) · CANTA.ikon(kod, px) → <canvas>|<svg kabı> · CANTA.svg(ad)
    Dokun = giy (her eşyanın yeri sabit; bulunmayan karanlık gölge) · sürükleyip Feza'ya ya da yuvaya bırak = giy · yuvaya dokun = o türün kareleri açılır · Feza'yı sürükle = döndür, dokun = sevinir.
-   Madalyona dokun = sınıf değişir. Açıkken oyun sahnesi çizilmez: KAYIP.ciz buranın sahnesini çizer; durum 'canta' (oyun adımı durur). */
+   Açıkken oyun sahnesi çizilmez: KAYIP.ciz buranın sahnesini çizer; durum 'canta' (oyun adımı durur). */
 (function () {
   'use strict';
   const kis = MV.kis, INK = '#2b1540', YUVA = ['baslik', 'zirh', 'pelerin', 'silah', 'buyu', 'tilsim'], TR = ' stroke="' + INK + '" stroke-linejoin="round" stroke-linecap="round" ';
@@ -111,7 +111,7 @@
     if (D.kok) return; const K = D.kok = el('', '', document.body); K.id = 'canta'; el('cn-cerceve', '', K);
     D.kose = [[0, 0], [1, 0], [0, 1], [1, 1]].map(a => { const d = el('cn-kose', S.kose, K); d.style[a[0] ? 'right' : 'left'] = '-3px'; d.style[a[1] ? 'bottom' : 'top'] = '-3px'; d.style.transform = `scale(${a[0] ? -1 : 1},${a[1] ? -1 : 1})`; return d; });
     D.yuva = {}; for (const y of YUVA) { D.yuva[y] = el('cn-yuva', '', K); D.yuva[y].dataset.y = y; }
-    D.sinif = {}; for (const c of ESYA.siniflar) { const q = D.sinif[c] = el('cn-sinif', '<i class="cn-hal"></i><div class="cn-mad"></div>', K), r = window.SINIF && SINIF.liste[c] || { renk: '#ffb52e', renk2: '#ff7a2a' }; q.dataset.c = c; q.style.setProperty('--r1', r.renk); q.style.setProperty('--r2', r.renk2); q.lastChild.appendChild(ikon(SINIF_IK[c], 256)); }
+    D.amblem = el('cn-amblem', '<div class="cn-mad"></div>', K); D.amblem.lastChild.appendChild(ikon(SINIF_IK[ESYA.sinif()], 256));
     D.yet = [0, 1, 2].map(i => { const q = el('cn-yet', '', K); q.dataset.i = i; return q; });
     D.durum = el('cn-durum', `<div class="cn-iki"><div class="cn-si">${S.guc}</div><div class="cn-sayi">0</div></div><div class="cn-kalpler"></div>`, K); D.sayi = D.durum.querySelector('.cn-sayi'); D.kalp = D.durum.querySelector('.cn-kalpler');
     D.panel = el('cn-panel', '', K); D.pen = el('cn-pencere', '', D.panel); D.iz = el('cn-izgara', '', D.pen); el('cn-toka', S.toka, D.panel); D.cubuk = el('cn-cubuk', '', D.panel); D.kapat = el('cn-kapat', S.kapat, K);
@@ -121,17 +121,17 @@
   function yerles() {
     if (!acik) return; const W = innerWidth, H = innerHeight, g = MV.guvenli || { ustPx: 36, altPx: 64 }, dik = W < H, kucuk = Math.min(W, H) < 560, ust = kucuk ? 36 : g.ustPx + 14, alt = g.altPx, kn = kucuk ? 22 : 40, O = olc = { W, H, dik };
     const zw = dik ? W - 2 * kn : W * (kucuk ? .56 : .53) - kn, zh = dik ? (H - ust - alt) * .6 : H - ust - alt, ara = kucuk ? 8 : 18; O.z = { x: kn, y: ust, w: zw, h: zh }; const orta = kn + zw / 2, st = D.kok.style;
-    /* iPad: sınıflar üstte, yetenekler altta · telefon: ikisi de iki yanda sütun */
-    const cs = O.cs = kucuk ? 58 : Math.round(Math.min(zh * .145, 104)), ys = O.ys = kucuk ? 62 : Math.round(Math.min(zh * .19, zw * .25, 136)); let sx = kn, sw = zw, sy = ust, sh = zh;
-    ESYA.siniflar.forEach((c, i) => { const q = D.sinif[c].style; q.width = q.height = cs + 'px'; q.left = (kucuk ? kn - 4 : orta + (i - 1) * cs * 1.42 - cs / 2) + 'px'; q.top = (kucuk ? ust + zh / 2 - cs / 2 + (i - 1) * (cs + 16) : ust - 2) + 'px'; });
+    /* iPad: yetenekler altta · telefon: sağda sütun. Kahramanın amblemi kemerin tepesinde süs */
+    const cs = kucuk ? 40 : Math.round(Math.min(zh * .115, 84)), ys = O.ys = kucuk ? 66 : Math.round(Math.min(zh * .2, zw * .26, 146)); let sx = kn, sw = zw, sy = ust, sh = zh;
     D.yet.forEach((d, i) => { const q = d.style; q.setProperty('--y', ys + 'px'); q.width = q.height = ys + 'px'; q.left = (kucuk ? kn + zw - ys : orta + (i - 1) * ys * 1.2 - ys / 2) + 'px'; q.top = (kucuk ? ust + zh / 2 - ys / 2 + (i - 1) * (ys + 12) : ust + zh - ys) + 'px'; });
-    if (kucuk) { sx = kn + cs + 8; sw = zw - cs - ys - 18; } else { sy = ust + cs + 16; sh = zh - cs - ys - 32; }
-    const b = O.b = Math.round(Math.min((sh - 2 * ara) / 3, sw * .215, 142)); st.setProperty('--b', b + 'px'); st.setProperty('--db', (kucuk ? b * .72 : Math.max(76, b * .8)) + 'px'); st.setProperty('--kp', (kucuk ? 60 : 92) + 'px');
+    if (kucuk) { sw = zw - ys - 12; sy += 8; sh -= 8; } else { sy = ust + cs * .5; sh = zh - cs * .5 - ys - 18; }
+    const b = O.b = Math.round(Math.min((sh - 2 * ara) / 3, sw * .225, 154)); st.setProperty('--b', b + 'px'); st.setProperty('--db', (kucuk ? b * .72 : Math.max(76, b * .8)) + 'px'); st.setProperty('--kp', (kucuk ? 60 : 92) + 'px');
     YUVA.forEach((y, i) => { const s = D.yuva[y].style; s.left = Math.round(i < 3 ? sx : sx + sw - b) + 'px'; s.top = Math.round(sy + sh / 2 - b / 2 + ((i % 3) - 1) * Math.min((sh - b) / 2, b * 1.3)) + 'px'; });
     const dh = Math.round(kucuk ? b * .52 : Math.max(76, b * .8) * .62), dw = Math.min(sw - 2 * b - 8, kucuk ? 999 : 300), hw = (sw - 2 * b - 2 * ara) / 2 + (kucuk ? 4 : b * .12); O.fx = sx + sw / 2; O.dy = sy + sh - dh; Object.assign(D.durum.style, { width: Math.round(dw) + 'px', height: dh + 'px', left: Math.round(O.fx - dw / 2) + 'px', top: O.dy + 'px' });
+    Object.assign(D.amblem.style, { width: cs + 'px', height: cs + 'px', left: Math.round(O.fx - cs / 2) + 'px', top: Math.round(sy + 4 - cs * .56) + 'px' });
     /* pencere ve Feza */
     const pt = sy + 4, pb = O.dy + (kucuk ? 6 : 10); O.pen = { hw, ust: pt, alt: pb }; U.uP.value.set(W, H, kucuk ? 74 : 124, 0); U.uA.value.set(O.fx, pt + hw, hw, Math.max(.05, (pb - pt - hw) / hw));
-    const fh = Math.min((pb - pt) * (kucuk ? .70 : .62), hw * 2 * 1.08), vh = 1.7 * H / fh, uz = vh / 2 / Math.tan(kam.fov * Math.PI / 360), ayak = pb - fh * .15; kam.aspect = W / H; kam.position.set(0, .85 + uz * .13, uz); kam.lookAt(0, .85, 0); kam.setViewOffset(W, H, W / 2 - O.fx - hw * .09, H / 2 - (ayak - fh / 2), W, H); kam.updateProjectionMatrix();
+    const fh = Math.min((pb - pt) * (kucuk ? .70 : .64), hw * 2 * 1.12), vh = 1.7 * H / fh, uz = vh / 2 / Math.tan(kam.fov * Math.PI / 360), ayak = pb - fh * .15; kam.aspect = W / H; kam.position.set(0, .85 + uz * .13, uz); kam.lookAt(0, .85, 0); kam.setViewOffset(W, H, W / 2 - O.fx - hw * .17, H / 2 - (ayak - fh / 2), W, H); kam.updateProjectionMatrix();
     /* kareler */
     const px = dik ? kn : W * (kucuk ? .56 : .53) + (kucuk ? 12 : 20), py = dik ? ust + zh + (kucuk ? 20 : 44) : ust + (kucuk ? 14 : 24), pw = W - px - (dik ? kn : kn), kp = kucuk ? 60 : 92, ph = H - alt - py + (kucuk ? 22 : 10); Object.assign(D.panel.style, { left: px + 'px', top: py + 'px', width: pw + 'px', height: ph + 'px' }); D.panel.style.setProperty('--gx', dik ? '0' : '80px'); D.panel.style.setProperty('--gy', dik ? '80px' : '0');
     Object.assign(D.kapat.style, { left: (W - kp - (kucuk ? 6 : 18)) + 'px', top: Math.max(36, py - kp * .42) + 'px' });
@@ -162,13 +162,13 @@
     seritler();
   }
   function seritler() {
-    const s = ESYA.sinif(), T = window.SINIF && SINIF.liste[s], tk = ESYA.takim(); D.kok.style.setProperty('--r1', T ? T.renk : '#ffb52e'); D.kok.style.setProperty('--r2', T ? T.renk2 : '#ff7a2a'); for (const c in D.sinif) D.sinif[c].classList.toggle('sec', c === s);
+    const s = ESYA.sinif(), T = window.SINIF && SINIF.liste[s], tk = ESYA.takim(); D.kok.style.setProperty('--r1', T ? T.renk : '#ffb52e'); D.kok.style.setProperty('--r2', T ? T.renk2 : '#ff7a2a');
     D.yet.forEach((d, i) => { const kd = T && T.yetenek[i]; if (!kd) { d.style.visibility = 'hidden'; return; } d.style.visibility = ''; let a = true; try { a = SINIF.durum(i).acik; } catch (e) { } const key = kd + a; if (d._k !== key) { d._k = key; d.dataset.k = kd; d.innerHTML = '<div class="cn-yic"></div>'; let c = null; try { c = window.IKON && IKON.yetenek && IKON.yetenek(kd, 288); } catch (e) { MV.hata(e, 'canta.yetenek'); } d.firstChild.appendChild(c ? kopya(c) : yedekIkon('buyu', 3)); if (!a) { let q = null; try { q = IKON.ad('kilit', 128); } catch (e) { } if (q) { const b = el('cn-kilit', '', d); b.appendChild(kopya(q)); } } } d.classList.toggle('kapali', !a); d.classList.toggle('cift', i === 0 && tk.tam); });
     for (const y of ['baslik', 'zirh', 'pelerin']) { const e = ESYA.takili(y); D.yuva[y].classList.toggle('takim', !!(e && e.takim)); D.yuva[y].classList.toggle('tam', tk.tam); }
   }
   const kopya = c => { if (!(c instanceof HTMLCanvasElement)) return c; const y = document.createElement('canvas'); y.width = c.width; y.height = c.height; y.getContext('2d').drawImage(c, 0, 0); return y; };
   function kareler(can) {
-    D.iz.innerHTML = ''; L = Object.keys(ESYA.liste).filter(a => { const e = ESYA.liste[a]; return e.yuva === sec && ESYA.uygun(e) && (e.nereden !== 'eski' || ESYA.var(a)); }).map(bilgi); olcKare();
+    D.iz.innerHTML = ''; L = Object.keys(ESYA.liste).filter(a => { const e = ESYA.liste[a]; return e.yuva === sec && ESYA.uygun(e) && (ESYA.var(a) || e.nereden !== 'eski' && ESYA.yakisir(e)); }).map(bilgi); olcKare();
     L.forEach((o, i) => { o.d = el('', '', D.iz); yaz(o); o.d.dataset.k = o.kod; if (can) { o.d.classList.add('gel'); o.d.style.animationDelay = i * .025 + 's'; } }); diz();
   }
   function tazele() { L.forEach((o, i) => { const b = bilgi(o.kod); if (b.daha !== o.daha || b.takili !== o.takili || b.yeni !== o.yeni || b.duzey !== o.duzey) { b.d = o.d; L[i] = b; yaz(b); } }); }
@@ -192,11 +192,6 @@
   }
   /* üç parça tamam: yuvalar sırayla çakar, Feza pozunu verir, birinci yetenek parlar */
   function takimAni() { const [a] = renkler(); U.uR.value.set(a); patla = 1.6; ses('esyaNadir'); ['baslik', 'zirh', 'pelerin'].forEach((y, i) => setTimeout(() => { if (!acik) return; const r = D.yuva[y].getBoundingClientRect(); D.yuva[y].classList.remove('tak'); void D.yuva[y].offsetWidth; D.yuva[y].classList.add('tak'); serp(r.left + r.width / 2, r.top + r.height / 2, 5, 90); ses('kalp'); }, 160 + i * 190)); setTimeout(() => { if (!acik) return; oyna('poz_' + ESYA.sinif()); duy('mutlu'); pozT = 2.2; const r = D.yet[0].getBoundingClientRect(); D.yet[0].classList.remove('bas2'); void D.yet[0].offsetWidth; D.yet[0].classList.add('bas2'); serp(r.left + r.width / 2, r.top + r.height / 2, 8, 90); }, 800); }
-  function sinifSec(c) {
-    if (soguk > 0) return; const q = D.sinif[c]; q.classList.remove('bas2'); void q.offsetWidth; q.classList.add('bas2'); if (c !== ESYA.sinif()) { gorul(); if (window.SINIF && SINIF.sec) try { SINIF.sec(c); } catch (e) { MV.hata(e, 'canta.sinif'); } else KAYIT.oku().sinif = c; soguk = .3; sec = 'silah'; kay = 0; eskiT(); giydir(); yuvalar(); kareler(true); durumYaz(); }
-    const [a] = renkler(), r = q.getBoundingClientRect(); U.uR.value.set(a); patla = 1.2; serp(r.left + r.width / 2, r.top + r.height / 2, 8, 90); serp(olc.fx, (olc.pen.ust + olc.pen.alt) / 2, 8, olc.b * 1.4); ses('tak'); G3.t = 9; geri(); oyna('poz_' + c); duy('mutlu'); pozT = 2; if (window.ANLATICI) ANLATICI.soyle('sec_' + c, { hemen: true });
-  }
-  const eskiT = () => ESYA.tazele && ESYA.tazele();
   function yetGoster(i) { const d = D.yet[i]; if (d.classList.contains('kapali')) { d.classList.remove('sars'); void d.offsetWidth; d.classList.add('sars'); return ses('sek', { guc: .5 }); } if (soguk > 0) return; soguk = .35; d.classList.remove('bas2'); void d.offsetWidth; d.classList.add('bas2'); gosteri(d.dataset.k); }
   function geri() { don = Math.atan2(Math.sin(don), Math.cos(don)); bosta = 9; }
   function serp(x, y, n, r) { let i = 0; for (const p of kiv) { if (i >= n) break; if (p.t < p.s) continue; const a = i / n * 6.283 + Math.random() * .4, v = (r || 100) * (1.1 + Math.random()); p.x = x; p.y = y; p.vx = Math.cos(a) * v * 1.7; p.vy = Math.sin(a) * v * 1.7 - 90; p.t = 0; p.s = .55 + Math.random() * .35; p.b = .7 + Math.random() * .9; p.d.style.display = 'block'; i++; } }
@@ -207,7 +202,7 @@
     ev.preventDefault(); if (P) return; const x = ev.clientX, y = ev.clientY, t = ev.target; P = { id: ev.pointerId, x, y, x0: x, y0: y, t: performance.now(), tur: '' }; try { D.kok.setPointerCapture(ev.pointerId); } catch (e) { } elT = -4; elGizle();
     if (t.closest('.cn-kapat') || icinde(D.kapat.getBoundingClientRect(), x, y, 4)) { P.tur = 'kapat'; D.kapat.classList.add('bas'); return; }
     const kr = t.closest('.cn-kare'); if (kr && kr.classList.contains('yok')) { P.tur = 'liste'; P.kay0 = kay; kayH = 0; kr.classList.remove('sars'); void kr.offsetWidth; kr.classList.add('sars'); ses('sek', { guc: .5 }); return; } if (kr) { P.tur = 'kare'; P.d = kr; P.kod = kr.dataset.k; P.kay0 = kay; kayH = 0; kr.classList.add('bas'); return; }
-    const sn = t.closest('.cn-sinif'); if (sn) { P.tur = 'sinif'; P.c = sn.dataset.c; sinifSec(P.c); return; } const yt = t.closest('.cn-yet'); if (yt) { P.tur = 'yet'; yetGoster(+yt.dataset.i); return; }
+    const yt = t.closest('.cn-yet'); if (yt) { P.tur = 'yet'; yetGoster(+yt.dataset.i); return; }
     const yv = t.closest('.cn-yuva'); if (yv) { P.tur = 'yuva'; P.y = y; P.yv = yv.dataset.y; return; }
     if (t.closest('.cn-panel')) { P.tur = 'liste'; P.kay0 = kay; kayH = 0; return; }
     const z = olc.z; if (x > z.x && x < z.x + z.w && y > z.y && y < z.y + z.h) { P.tur = 'feza'; tutuyor = true; donH = 0; P.d0 = don; }

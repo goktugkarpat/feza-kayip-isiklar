@@ -121,7 +121,7 @@ window.DEVORTAK = window.DEVORTAK || (function () {
   function takas() { // iki şapkayı seç
     const n = G.n; let a = G.takasNo % 2 === 0 ? G.dogru : Math.floor(G.d.rnd() * n), b = Math.floor(G.d.rnd() * (n - 1)); if (b >= a) b++; const A = G.sp[a], B = G.sp[b]; G.tk = { A, B, ax: A.x, az: A.z, bx: B.x, bz: B.z, t: 0 }; ses('hop', { guc: .6, hiz: 1 + G.takasNo * .06 }); }
   function yanlis(i, o) {
-    const s = G.sp[i]; if (G.st !== 'bekle' || !s.acik || o.yoldas || o.buyu || !(o.kaynak && o.kaynak === OYUNCU)) return; s.acik = false; s.v.dokunulmaz = true; s.ez(1.3); G.yanlisN++; G.d.tokezledi(); const c = G.yanlisN % 3, f = OYUNCU, a = agla(s, f); if (G.d.evreT < 60) soyle('hokus_yanlis'); SAVAS.don(.05); ses('boing', { guc: 1 }); ses('gulme', { guc: .5 });
+    const s = G.sp[i]; if (G.st !== 'bekle' || !s.acik || o.yoldas || o.buyu || !(o.kaynak && o.kaynak === OYUNCU)) return; s.acik = false; s.v.dokunulmaz = true; s.ez(1.3); G.yanlisN++; G.d.tokezledi(); const c = G.yanlisN % 3, f = OYUNCU, a = agla(s, f); if (G.d.evreT < 60) soyle('hokus_yanlis'); ses('boing', { guc: 1 }); ses('gulme', { guc: .5 });
     if (c === 1) { G.el = { t: 0, s, a }; G.sh.el.visible = true; f.tasi({ x: f.x + sin(a) * 2.6, z: f.z + cos(a) * 2.6, yay: .9, sn: .5 }); G.d.icerde(f, .6); }
     else if (c === 2) { G.pasta = { t: 0, s }; G.sh.pasta.visible = true; }
     else { s.kulak(true); s.kalk = .8; ef('kalp', s.x, s.y + 1.4, s.z, { n: 3 }); if (f.can < f.canMax) f.iyi(1); G.tavT = 1.2; F.seyirci(.4); }

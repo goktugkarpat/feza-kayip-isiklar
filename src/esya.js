@@ -1,9 +1,9 @@
 /* Eşya listesi, takma, sınıfa göre silah, takım, yıldız tozu (düzey), toplam güç; her giysinin ve tılsımın GÖRÜNEN işi. Sahibi: esya. Kurallar: K/SINIF.md §3-4.
    ESYA.liste {kod:{kod, yuva:'silah'|'baslik'|'zirh'|'pelerin'|'tilsim'|'buyu', nadir:0..4, guc?, kalp?, ozel, bolum, sinif?:'savasci'|'buyucu'|'karma', takim?:bool, nereden?:'basla'|'orta'|'dev'|'eski'}}
-   ESYA.sinif() · .uygun(e) bu sınıf kullanır mı · .var(kod) · .takili(yuva) → e|null · .giyim() → {silah:kod,…, duzey:{yuva:n}} (GIYSI.giydir için) · .tak(kod,{elle}) · .ver(kod) → {e, yeni, daha, artti} · .canta() → bu sınıfın kullanabildikleri [e] · .kayit(kod) → {duzey 0..3, yeni}
+   ESYA.sinif() · .uygun(e) bu kahraman kullanabilir mi · .yakisir(e) ona düşer mi (ortak eşyada `kim`) · .var(kod) · .takili(yuva) → e|null · .giyim() → {silah:kod,…, duzey:{yuva:n}} (GIYSI.giydir için) · .tak(kod,{elle}) · .ver(kod) → {e, yeni, daha, artti} · .canta() → bu sınıfın kullanabildikleri [e] · .kayit(kod) → {duzey 0..3, yeni}
    .puan(e) · .daha(e) → -1|0|1 (takılıya göre) · .kilitli(yuva) · .goruldu(kod) · .havuz(bolum) → bu sınıf için [kod] · .takim() → {n:0..3, tam, kod} · .toz() → büyüyecek takılı eşya e|null · .buyut(kod?) yıldız tozu: takılı eşya bir düzey büyür → e|null
    ESYA.toplam() (paylaşılan nesne, saklama): {guc (mutlak; seviye dahil), kalp: 5'e EK, hiz ×, vurusHizi ×, para ×, kalpDusme ×, buyuGuc ×, buyuBekle ×, itme ×, iksir +n, ileri u, tilsim, element: takılı taş|null, cift: takım tamam → yetenek 1 iki kez}
-   Sınıf değişince takılıları burası saklar (KAYIT.takim[sinif]), yenisini denetler ve daha iyisi varsa takar (elle kilitlenen yuva hariç). Bir sınıfın bulduğu silahın öteki sınıflardaki eşi de çantaya girer: sınıf değiştirmek zayıflatmaz.
+   Kahraman bir kez seçilir. Başka sınıfın eşyası (eski kayıtta kalmış olabilir) hiçbir yerde listelenmez, takılmaz, düşmez; kayıttan da silinmez.
    Olay: 'esya'{e,yeni} · 'takildi'{yuva,e} · 'buyudu'{e,duzey} · 'takimTamam'{sinif}. Bayrak: &esya=kod,kod · &acikhepsi. */
 (function () {
   'use strict';
@@ -54,7 +54,7 @@
     tasplaka|2|ocak|1|itme:-.5
     tuylu|2|gok|1
     ejderpul|2|kor|2
-    yildizli|4|kale|2`);
+    yildizli|2|kale|2`);
   S('pelerin', `mendil|0|orman|0||basla
     yapp|1|orman|0
     yelken|1|koy|0
@@ -62,7 +62,7 @@
     kartalp|2|gok|0|ileri:.5
     alevp|2|kor|0
     geceyildiz|2|kale|0
-    ejderkanatp|4|kale|0`);
+    ejderkanatp|2|kale|0`);
   for (const [k, s] of [['sv', 'savasci'], ['bu', 'buyucu'], ['ka', 'karma']]) { S('baslik', k + '_ilkb|0|orman|0||basla\n' + k + '_baslik|3|kor|1', s); S('zirh', k + '_ilk|0|orman|0||basla\n' + k + '_zirh|3|ocak|1', s); S('pelerin', k + '_pelerin|3|gok|0', s); for (const y of ['_baslik', '_zirh', '_pelerin']) L[k + y].takim = true; }
   S('tilsim', `cingirak|1|orman|0
     yonca|1|orman|0
@@ -73,19 +73,21 @@
     simsekt|2|gok|0
     dis|2|kor|0
     buzt|2|kor|0
-    ikiz|4|kale|0`);
+    ikiz|2|kale|0`);
   S('buyu', `ruzgar|1|orman|0
     kopuk|2|koy|0
     buz|2|ocak|0
     simsek|2|gok|0
     ejder|2|kor|0`);
+  /* ortak eşya yalnız havasına uyan kahramana düşer (yazılmayan: herkese). Eskiden bulunmuşsa yine onundur. */
+  for (const [k, s] of Object.entries({ savasci: 'boynuz tasplaka ejderpul ejderkanatp', buyucu: 'sihirbaz kristaltac', karma: 'tuylu', 'savasci karma': 'deniz baret kanatli kabukz dis', 'savasci buyucu': '', 'buyucu karma': 'geceyildiz simsekt' })) for (const x of s.split(' ')) if (x) L[x].kim = k.split(' ');
   let yedek = null, T = null;
   const sinif = () => { let s = null; try { s = window.SINIF && SINIF.simdi && SINIF.simdi(); } catch (e) { } if (!s) { try { s = KAYIP.bayrak.sinif || window.KAYIT && KAYIT.oku().sinif; } catch (e) { } } return ILK[s] ? s : 'savasci'; };
-  const uygun = e => !e.sinif || e.sinif === sinif();
+  const uygun = e => !e.sinif || e.sinif === sinif(), yakisir = e => uygun(e) && (!e.kim || e.kim.includes(sinif()));
   function kayit() {
     let d = null; try { d = window.KAYIT && KAYIT.oku && KAYIT.oku(); } catch (e) { MV.hata(e, 'ESYA kayıt'); } if (!d) d = yedek || (yedek = {}); if (!d.takili) d.takili = {}; if (!d.canta) d.canta = {}; if (!d.kilit) d.kilit = {}; if (!d.takim) d.takim = {}; const C = d.canta, s = sinif();
     if (d.takimS !== s) {
-      T = null; const eski = d.takimS; if (!d.kilitS) d.kilitS = {}; if (!eski) for (const k in C) if (L[k] && L[k].yuva === 'silah') es(d, k); if (eski) d.kilitS[eski] = d.kilit; d.kilit = d.kilitS[s] || {}; if (eski) d.takim[eski] = Object.assign({}, d.takili); Object.assign(d.takili, d.takim[s] || {});
+      T = null; const eski = d.takimS; if (!d.kilitS) d.kilitS = {}; if (eski) d.kilitS[eski] = d.kilit; d.kilit = d.kilitS[s] || {}; if (eski) d.takim[eski] = Object.assign({}, d.takili); Object.assign(d.takili, d.takim[s] || {});
       d.takimS = s; for (const k of ILK[s].concat('mendil')) if (!C[k]) C[k] = { duzey: 0 }; duzelt(d); for (const y of YUVA) if (y !== 'tilsim' && y !== 'buyu' && !d.kilit[y]) enIyi(d, y); if (eski) haber = 1;
     } else if (!C.mendil || !C[ILK[s][0]] || !d.takili.silah) { for (const k of ILK[s].concat('mendil')) if (!C[k]) C[k] = { duzey: 0 }; duzelt(d); }
     return d;
@@ -94,8 +96,6 @@
   function duzelt(d) { for (const y of YUVA) { const k = d.takili[y]; if (k && (!L[k] || L[k].yuva !== y || !d.canta[k] || !uygun(L[k]))) delete d.takili[y]; } const i = ILK[d.takimS]; if (!d.takili.silah) d.takili.silah = i[0]; if (!d.takili.baslik) d.takili.baslik = i[1]; if (!d.takili.zirh) d.takili.zirh = i[2]; if (!d.takili.pelerin) d.takili.pelerin = 'mendil'; }
   /* sınıfa dönünce o sınıfın en iyisi elde olsun (takım tamamsa bozulmaz) */
   function enIyi(d, y) { const pt = e => E.puan(e) + (e.takim ? 100 : 0); let iyi = L[d.takili[y]]; for (const k in d.canta) { const e = L[k]; if (e && e.yuva === y && uygun(e) && pt(e) > (iyi ? pt(iyi) : 0)) iyi = e; } if (iyi) d.takili[y] = iyi.kod; }
-  /* öteki sınıflardaki eş: aynı bölümün aynı sıradaki silahı / aynı yuvanın takım parçası */
-  function es(d, kod) { const e = L[kod]; if (!e || !e.sinif || e.nereden === 'basla') return; const sira = x => x.nereden === 'dev' ? 1 : 0; for (const s of SN) if (s !== e.sinif) { const A = Object.values(L).filter(x => x.sinif === s && x.yuva === e.yuva && x.bolum === e.bolum && x.nereden !== 'basla' && !!x.takim === !!e.takim); const q = A.find(x => sira(x) === sira(e)) || A[0]; if (q && !d.canta[q.kod]) d.canta[q.kod] = { duzey: 0, yeni: 1 }; } }
   const yaz = () => { T = null; try { window.KAYIT && KAYIT.yaz && KAYIT.yaz(); } catch (e) { MV.hata(e, 'ESYA yaz'); } };
   function bolum() { const b = window.BOLUM && BOLUM.simdi; let a = b && (b.ad || b); if (GIR[a]) return a; let d = null; try { d = window.KAYIT && KAYIT.oku(); } catch (e) { } a = 'orman'; if (d && d.bolum) for (const x of BOL) if (d.bolum[x] && d.bolum[x].bitti) a = BOL[Math.min(5, BOL.indexOf(x) + 1)]; return a; }
   const ham = kod => { const d = window.KAYIT && KAYIT.oku ? KAYIT.oku() : yedek; return d && d.canta && d.canta[kod] || null; }, duz = kod => { const c = ham(kod); return c ? kis(c.duzey | 0, 0, 3) : 0; };
@@ -104,7 +104,7 @@
   const taban = e => { const g = GIR[bolum()]; let m = 0; for (const k in SIRA) if (L[k].sinif === e.sinif && L[k].guc <= g) m = Math.max(m, SIRA[k]); return g * (.55 + .3 * (m ? Math.min(1, SIRA[e.kod] / m) : 1)); };
   const guc = e => { const c = ham(e.kod); return Math.max(e.guc, c && c.g || 0, taban(e)) * [1, 1.2, 1.28, 1.36][duz(e.kod)]; };
   const E = window.ESYA = {
-    liste: L, yuvalar: YUVA, siniflar: SN, sinif, uygun, var: kod => !!kayit().canta[kod], kayit: kod => kayit().canta[kod] || null, bolum,
+    liste: L, yuvalar: YUVA, siniflar: SN, sinif, uygun, yakisir, var: kod => !!kayit().canta[kod], kayit: kod => kayit().canta[kod] || null, bolum,
     canta: () => Object.keys(kayit().canta).map(k => L[k]).filter(e => e && uygun(e)), takili: y => L[kayit().takili[y]] || null, giyim() { const d = kayit().takili, o = { duzey: {} }; for (const y of YUVA) if (y !== 'buyu') { o[y] = d[y] || null; o.duzey[y] = d[y] ? duz(d[y]) : 0; } return o; },
     puan(e) { if (typeof e === 'string') e = L[e]; if (!e) return 0; const o = L[e.kod]; if (o.yuva === 'silah') return Math.round(guc(o)); return (o.nereden === 'basla' || o.nereden === 'eski' ? 1 : 4 + BOL.indexOf(o.bolum) * 5 + o.nadir * 2 + (o.kalp || 0) * 2 + (o.takim ? 3 : 0)) + duz(o.kod) * 2; },
     daha(e) { if (typeof e === 'string') e = L[e]; if (!uygun(e)) return -1; const t = E.takili(e.yuva); if (!t) return 1; if (t.kod === e.kod) return 0; if (t.takim && !e.takim) return -1; if (e.takim && !t.takim) return 1; return Math.sign(E.puan(e) - E.puan(t)); },
@@ -118,7 +118,7 @@
     /* aynı eşya ikinci kez gelirse çöp olmaz: yıldız tozu gibi büyütür */
     ver(kod) {
       const e = L[kod]; if (!e) { MV.hata('bilinmeyen eşya: ' + kod, 'ESYA.ver'); return { e: null, yeni: false, daha: false, artti: false }; } const d = kayit(), c = d.canta[kod]; let artti = false;
-      if (!c) { const c2 = d.canta[kod] = { duzey: 0, yeni: 1 }; if (e.yuva === 'silah' && uygun(e)) { const t = E.takili('silah'); if (t && BOL.indexOf(e.bolum) >= BOL.indexOf(t.bolum)) { const g = guc(t) * 1.2; if (g > e.guc) c2.g = Math.round(Math.min(g, e.guc * 1.35) * 10) / 10; } } es(d, kod); } else artti = !!E.buyut(kod); yaz(); const r = { e, yeni: !c, daha: E.daha(e) > 0, artti }; OLAY.emit('esya', r); return r;
+      if (!c) { const c2 = d.canta[kod] = { duzey: 0, yeni: 1 }; if (e.yuva === 'silah' && uygun(e)) { const t = E.takili('silah'); if (t && BOL.indexOf(e.bolum) >= BOL.indexOf(t.bolum)) { const g = guc(t) * 1.2; if (g > e.guc) c2.g = Math.round(Math.min(g, e.guc * 1.35) * 10) / 10; } } } else artti = !!E.buyut(kod); yaz(); const r = { e, yeni: !c, daha: E.daha(e) > 0, artti }; OLAY.emit('esya', r); return r;
     },
     toz() { let iyi = null; for (const y of ['silah', 'zirh', 'baslik', 'pelerin', 'tilsim']) { const e = E.takili(y); if (e && duz(e.kod) < 3 && (!iyi || duz(e.kod) < duz(iyi.kod))) iyi = e; } return iyi; },
     buyut(kod) { const e = kod ? L[kod] : E.toz(), c = e && kayit().canta[e.kod]; if (!c || c.duzey >= 3) return null; c.duzey = (c.duzey | 0) + 1; yaz(); OLAY.emit('buyudu', { e, duzey: c.duzey }); if ((E.takili(e.yuva) || {}).kod === e.kod) OLAY.emit('takildi', { yuva: e.yuva, e, toz: true }); return e; },
@@ -127,7 +127,7 @@
       for (const y of YUVA) { const e = E.takili(y); if (!e) continue; if (y === 'silah') t.guc = guc(e); if (e.kalp) t.kalp += e.kalp; const o = e.ozel; if (y === 'pelerin') t.hiz += .02 + BOL.indexOf(e.bolum) * .01; if (y !== 'silah' && y !== 'buyu') t.guc *= 1 + .02 * duz(e.kod); if (o.hiz) t.hiz += o.hiz; for (const a of ['itme', 'iksir', 'ileri', 'gizli']) if (o[a]) t[a] += o[a]; }
       t._h = t.hiz; t.kalp = Math.min(4, t.kalp); t.guc = Math.round(t.guc * (1 + .01 * (sv - 1)) * 10) / 10; return t;
     },
-    havuz: b => Object.keys(L).filter(k => L[k].bolum === b && L[k].nereden !== 'basla' && L[k].nereden !== 'eski' && uygun(L[k])), tazele() { T = null; }
+    havuz: b => Object.keys(L).filter(k => L[k].bolum === b && L[k].nereden !== 'basla' && L[k].nereden !== 'eski' && yakisir(L[k])), tazele() { T = null; }
   };
   /* deneme bayrakları */
   const B = KAYIP.bayrak; if (B.acikhepsi) { const d = kayit(); for (const k in L) if (!d.canta[k]) d.canta[k] = { duzey: 0 }; } if (typeof B.esya === 'string') for (let k of B.esya.split(',')) if (L[k]) { if (!uygun(L[k])) { const s = sinif(), q = Object.values(L).filter(x => x.sinif === s && x.yuva === L[k].yuva && x.bolum === L[k].bolum && !!x.takim === !!L[k].takim); if (!q.length) continue; k = q[0].kod; } if (!E.var(k)) E.ver(k); kayit().takili[L[k].yuva] = k; delete kayit().canta[k].yeni; T = null; }

@@ -73,7 +73,7 @@
   };
   /* oyuncunun takılı eşyalarıyla (ya da verilenle) giydirir */
   GA.giydir = async function (k, afis) {
-    try { let T = {}; if (window.ESYA && ESYA.takili) for (const y of ['silah', 'baslik', 'zirh', 'pelerin', 'tilsim']) { const e = ESYA.takili(y); if (e) T[y] = e.kod || e; } if (afis) { const ilk = !window.KAYIT || !KAYIT.ilk || KAYIT.ilk(); T = ilk ? Object.assign({}, T, afis) : Object.assign({}, afis, T); } if (window.GIYSI && GIYSI.giydir) { await GIYSI.giydir(k, T); if (!k.takili || !k.takili('el')) GA.kilicTak(k, T.silah); return true; } GA.kilicTak(k, T.silah); if (window.DONANIM && k.tak && afis) for (const y of [['sirt', 'pelerin'], ['boyun', 'tilsim']]) if (!k.takili(y[0])) k.tak(y[0], DONANIM.yap(y[1])); return true; } catch (e) { MV.hata(e, 'GA.giydir'); } GA.kilicTak(k); return false;
+    try { let T = {}; if (window.ESYA && ESYA.takili) for (const y of ['silah', 'baslik', 'zirh', 'pelerin', 'tilsim']) { const e = ESYA.takili(y); if (e) T[y] = e.kod || e; } if (afis) { const ilk = !window.KAYIT || !KAYIT.ilk || KAYIT.ilk() && !KAYIT.oku().sinifSecildi; T = ilk ? Object.assign({}, T, afis) : Object.assign({}, afis, T); } if (window.GIYSI && GIYSI.giydir) { await GIYSI.giydir(k, T); if (!k.takili || !k.takili('el')) GA.kilicTak(k, T.silah); return true; } GA.kilicTak(k, T.silah); if (window.DONANIM && k.tak && afis) for (const y of [['sirt', 'pelerin'], ['boyun', 'tilsim']]) if (!k.takili(y[0])) k.tak(y[0], DONANIM.yap(y[1])); return true; } catch (e) { MV.hata(e, 'GA.giydir'); } GA.kilicTak(k); return false;
   };
   /* yedek süslü tahta kılıç (silah.js gelene dek) */
   GA.kilic = function () {

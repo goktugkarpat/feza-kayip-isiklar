@@ -14,7 +14,7 @@
   function kur() {
     if (kok) return; kok = el('gizli', document.body); kok.id = 'ar';
     /* sol üst */
-    const sol = el('ar-sol', kok), yuz = el('ar-yuz', sol); yuz.appendChild(IKON.ad('cerceve', 100)); const r = new Image(); r.src = MV.yol('resim/arayuz_feza.webp'); r.draggable = false; r.alt = ''; r.onerror = () => r.remove(); yuz.appendChild(r); D.sev = el('ar-sev', yuz); D.sev.appendChild(IKON.ad('yildiz', 56)); D.sevN = document.createElement('span'); D.sev.appendChild(D.sevN);
+    const sol = el('ar-sol', kok), yuz = el('ar-yuz', sol); yuz.appendChild(IKON.ad('cerceve', 100)); const r = D.portre = new Image(); r.src = ARAYUZ.portre(); r.draggable = false; r.alt = ''; r.onerror = () => r.remove(); yuz.appendChild(r); D.sev = el('ar-sev', yuz); D.sev.appendChild(IKON.ad('yildiz', 56)); D.sevN = document.createElement('span'); D.sev.appendChild(D.sevN);
     const sut = el('', sol); D.kalpler = el('ar-kalpler', sut); D.xp = el('ar-xp', sut, '<i></i>').firstChild;
     /* sağ üst */
     D.mola = dugme('ar-mola', 'mola', kok, () => ARAYUZ.mola(true)); D.mola.appendChild(IKON.dugme('mola', 72));
@@ -39,7 +39,7 @@
     d.addEventListener('pointerdown', () => { const s = window.SINIF && SINIF.durum && SINIF.durum(i); if (s && s.hazir) cal('tik', { guc: .5 }); });
   }
   function yetTazele() { // sınıf ya da açılan yetenek değişti
-    const L = window.SINIF && SINIF.liste && SINIF.liste[SINIF.simdi()]; if (!L || !YET[0]) return;
+    const L = window.SINIF && SINIF.liste && SINIF.liste[SINIF.simdi()]; if (!L || !YET[0]) return; const po = ARAYUZ.portre(); if (D.portre.getAttribute('src') !== po) D.portre.src = po;
     YET.forEach((y, i) => { const kod = L.yetenek[i]; if (kod !== y.kod) { y.kod = kod; y.zemin.innerHTML = y.res.innerHTML = ''; y.zemin.appendChild(IKON.yetenekZemin(kod, 136)); y.res.appendChild(IKON.yetenek(kod, 110, true)); y.d.setAttribute('y', kod); y.d.style.setProperty('--r1', L.renk); y.d.style.setProperty('--r2', L.renk2); y.p = -1; y.hazir = null; } });
   }
   function yetOyna(y, ad, ms) { y.d.classList.remove('ates', 'pit', 'boing'); void y.d.offsetWidth; y.d.classList.add(ad); clearTimeout(y.zam); y.zam = setTimeout(() => y.d.classList.remove(ad), ms); }
@@ -67,6 +67,8 @@
     /* büyü taşı ayrı düğme değil: üç yetenek düğmesinin köşesinde parlar */
     buyuGoster(b, kod) { kur(); kod = b ? kod || buyuKod : ''; if (kod === buyuKod) return; buyuKod = kod; YET.forEach(y => { y.tas.innerHTML = ''; y.tas.classList.toggle('var', !!kod); if (kod) y.tas.appendChild(window.ESYA && ESYA.liste ? IKON.esya(kod, 48) : IKON.ad(IKON.SIMGE[kod] ? kod : 'buyu', 48)); }); },
     buyuBekleme() { },
+    /* seçilen kahramanın başı (sol üst ve mini harita) */
+    portre: () => MV.yol('resim/arayuz_' + (window.SINIF ? SINIF.simdi() : 'savasci') + '.webp'),
     yetenekler: () => yetTazele(),
     silah(kod) { kur(); guncelleSilah(kod); },
     seviye(n, pay) { if (!kok) return; const K = window.KAYIT && KAYIT.oku ? guvenli('kayıt', () => KAYIT.oku()) || {} : {}; const O = window.OYUNCU || {}; if (n == null) n = O.seviye || K.seviye || 1; if (pay == null) pay = O.isiltiPay ? guvenli('ışıltı', () => O.isiltiPay()) || 0 : 0; if (D.sevSon !== n) { if (D.sevSon) D.sev.animate && D.sev.animate([{ transform: 'scale(2.2) rotate(-30deg)' }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.3,1.5,.5,1)' }); D.sevSon = n; D.sevN.innerHTML = IKON.rakam(n, 'beyaz'); } D.xp.style.transform = 'scaleX(' + kis(pay, 0, 1).toFixed(3) + ')'; },
@@ -182,7 +184,7 @@
   }
   function adim(dt) {
     const a = A, o = a.o; a.t += dt; a.tk += dt; let ok = false; try { ok = o.ok(); } catch (e) { MV.hata(e, 'ders ' + o.ad); ok = true; } if (ok) return bitir(true); if (o.iptal && o.iptal()) return bitir(false); if (a.t > (o.sn || 24)) return bitir(false);
-    if (o.bekle && a.t < 14) beklet(); else if (o.yavas) yoldasDur(); if (o.yavas) { const k = o.yavas(a); if (k) ZAMAN.yavas(k, .1); }
+    if (o.bekle && a.t < 14) beklet(); else if (o.yavas) yoldasDur(); 
     if (a.tk > 6) { a.tk = 0; a.kez++; if (a.kez < 2) soyle(o.soz, true); if (a.d) a.d.guc(a.kez); } elKoy();
   }
   /* güvenli yer: işaretin en kısa dışı; işarette değilse saldırana dik yan */

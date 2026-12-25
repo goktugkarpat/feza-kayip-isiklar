@@ -16,7 +16,7 @@ Feza okuma bilmediği için ekranda yazı yoktur; her şey anlatıcının sesiyl
 
 ## Üç kahraman, dokuz yetenek
 
-Feza oyunun başında kahramanını seçer; çantadan istediği an değiştirebilir. Yanlış seçim yoktur.
+Feza oyunun başında kahramanını seçer; oyun boyunca o kahramanla oynar: yalnız onun eşyaları çıkar. Yanlış seçim yoktur, üçü de her bölümü bitirir.
 
 ![Kahraman seçimi](ekran/kahramanlar.jpg)
 
@@ -62,7 +62,8 @@ Biten diyar yeniden oynanabilir: önce gümüş, sonra altın olur; yaratıklar 
 - **Vurmak:** sağ alttaki en büyük düğmeye bas; basılı tutunca art arda vurur.
 - **Yetenekler:** büyük düğmenin çevresindeki resimli düğmelere bas. Dolunca parlar; hedefi kendisi bulur.
 - **Pembe şişe:** kalp eksilince çıkar, kalpleri doldurur.
-- **Çanta:** sağ üstteki çantaya dokun, eşyaya dokun, Feza hemen giysin. Üstteki üç resimden kahraman değişir.
+- **Çanta:** sağ üstteki çantaya dokun, eşyaya dokun, Feza hemen giysin.
+- **Mini harita:** sağ üstte. Yıldız gidilecek yeri, kırmızı noktalar yaramazları gösterir; dokununca büyür.
 - **İşaretler:** altın halka "buraya", yumuşak turuncu-kırmızı ışık "kaç", başının üstünde yıldızlar dönen dev "şimdi vur" demektir.
 - Kalpler biterse Feza ışıkla sarılır ve yakında yeniden kalkar; hiçbir şey kaybolmaz. Oyun, zorluğu Feza'ya göre kendisi ayarlar.
 

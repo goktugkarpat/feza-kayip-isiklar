@@ -38,8 +38,8 @@
     izle: function (n, o) { nesne = n; cer = null; if (o && o.ileri != null) ileri = o.ileri; if (n) { od.x = n.x; od.z = n.z; } },
     cerceve: function (o) { cer = o ? { x: o.x == null ? m.x : o.x, z: o.z == null ? m.z : o.z, y: o.y, boy: o.boy || 7, sure: o.sure || .8 } : null; },
     dev: function (d) { dv = d || null; },
-    it: function (px, sn) { px = Math.min(6, px || 3); if (px < sars * sarsT / sarsS) return; sars = px; sarsS = sarsT = Math.min(.18, sn || .12); },
-    yaklas: function (kat, sn) { yakS = yakT = sn || .3; KM._yk = Math.min(1.12, kat || 1.06) - 1; },
+    it: function (px, sn) { px = Math.min(6, px || 3) * .5; if (px < sars * sarsT / sarsS) return; sars = px; sarsS = sarsT = Math.min(.18, sn || .12); },
+    yaklas: function (kat, sn) { yakS = yakT = sn || .3; KM._yk = (Math.min(1.12, kat || 1.06) - 1) * .5; },
     yer: function (px, py) { ray.set(px / MV.en * 2 - 1, 1 - py / MV.boy * 2, .5).unproject(K).sub(K.position); var h = yk, t = 0; for (var i = 0; i < 3; i++) { t = (h - K.position.y) / Math.min(-1e-4, ray.y); y.x = K.position.x + ray.x * t; y.z = K.position.z + ray.z * t; h = zemin(y.x, y.z); } return y; },
     ekran: function (x, yy, z) { v.set(x, yy, z).project(K); e.x = (v.x + 1) / 2 * MV.en; e.y = (1 - v.y) / 2 * MV.boy; e.ic = v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1; return e; },
     gorunur: function (x, z, pay) { pay = pay || 0; var dz = m.z - z, gy = boy * .5 / SI; return Math.abs(x - m.x) < boy * .5 * MV.en / MV.boy * (1 + Math.max(0, dz) * .03) + pay && dz < gy * 1.35 + pay && -dz < gy * .85 + pay; }

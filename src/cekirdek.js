@@ -39,11 +39,12 @@
   B.hiz = MV.kis(parseFloat(B.hiz) || 1, .25, 16); ['kademe', 'zor', 'evre', 'seviye'].forEach(function (k) { if (B[k] != null) { var n = parseFloat(B[k]); B[k] = isNaN(n) ? null : n; } }); ['bolum', 'alan'].forEach(function (k) { if (typeof B[k] !== 'string') B[k] = null; });
 
   /* ---------- zaman ---------- */
-  var yavasK = 1, yavasKalan = 0, donKalan = 0;
+  var yavasK = 1, yavasKalan = 0, donKalan = 0, sonDon = -9;
   var ZAMAN = window.ZAMAN = {
     t: 0, gercekT: 0, dt: ADIM, adim: ADIM, gercekDt: ADIM, olcek: 1, kare: 0,      // t: oyun süresi · dt: bu adımın oyun süresi (ağır çekimde küçülür)
-    yavas: function (k, sn) { yavasK = MV.kis(k == null ? .35 : k, .05, 1); yavasKalan = sn == null ? .6 : sn; },
-    don: function (sn) { donKalan = Math.max(donKalan, sn || 0); }                  // vuruş donması: guncelle durur, herKare sürer
+    yavas: function () { },      // ebeveyn kararı (SINIF.md §8): oyunda ağır çekim YOK, çağrı etkisizdir
+    sonYavas: function () { yavasK = .6; yavasKalan = .25; },      // tek istisna: devin en son yenilişi (dev.js)
+    don: function (sn) { if (ZAMAN.gercekT - sonDon < .5 || !(sn > 0)) return; sonDon = ZAMAN.gercekT; donKalan = Math.min(sn, .03); },      // en çok 2 kare, .5 sn'de bir; vuruşta ÇAĞIRMA
   };
   MV.zaman = { get t() { return ZAMAN.t; }, get gercek() { return ZAMAN.gercekT; }, get olcek() { return ZAMAN.olcek; } };
 

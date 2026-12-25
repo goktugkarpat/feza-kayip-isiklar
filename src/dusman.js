@@ -67,11 +67,11 @@
   function uyandir(d) { if (d.uyanik) return; d.uyanik = true; d.zip = .3; d.kosT = .25 + d.rnd() * .45; for (var i = 0; i < L.length; i++) { var e = L[i]; if (!e.uyanik && Math.hypot(e.x - d.x, e.z - d.z) < 5) { e.uyanik = true; e.zip = .3 + d.rnd() * .1; } } if (ZAMAN.t > uyanT) { uyanT = ZAMAN.t + 1.5; SAVAS.ses('homur', { guc: .5, hiz: 1.3 }); } }
 
   function vuruldu(d, o) {
-    var t = d.tanim; if (d.durum === 'yenildi') return false; o.zayif = d.durum === 'acik' || d.durum === 'sersem'; if (t.vuruldu) { var r; try { r = t.vuruldu(d, o); } catch (e) { KAYIP.hata(t.tur + '.vuruldu', e); } if (r === false) return false; }
+    var t = d.tanim; if (d.durum === 'yenildi') return false; o.zayif = d.durum === 'acik' || d.durum === 'sersem'; var sr = o.sersem || 0; if (t.vuruldu) { var r; try { r = t.vuruldu(d, o); } catch (e) { KAYIP.hata(t.tur + '.vuruldu', e); } if (r === false) return false; }
     uyandir(d); var g = o.guc * (o.zayif ? 1.5 : 1); d.can = o.yoldas ? max(min(d.can, d.canMax * .15), d.can - g) : d.can - g; d.vurusTop++;   // bitiren hep Feza
     if (d.can < .5) d.can = 0; if (d.can <= 0) { yenil(d, o); return true; }
-    /* hafif vuruş uyarıyı bozmaz (yoksa hiç saldıramaz), 3. vuruş ve sersemleten her şey bozar; seçkin yalnız sersemletmeyle */
-    var kir = !d.seckin && (o.sersem > 0 || o.agir); if (d.seckin && d.can <= d.canMax * .25 * d.ceyrek) { while (d.ceyrek > 0 && d.can <= d.canMax * .25 * d.ceyrek) d.ceyrek--; sersemlet(d, 2.4); return true; } if (d.durum === 'saldiri' && !kir) return true; if (kir) sersemlet(d, max(o.sersem, .45)); else if (d.durum === 'gez' && !d.seckin && !o.yanik) sersemlet(d, .15); return true;
+    /* sıradan vuruş ne yürüyüşü ne saldırıyı bozar, üstüne ezilme+parlama biner; 3. vuruş ve sersemleten her şey saldırıyı keser, en çok .15 sn sendeletir; seçkin yalnız sersemletmeyle */
+    var uzun = o.ozellik === 'buz' || o.yoldas || o.sersem > sr, kir = !d.seckin && (o.sersem > 0 || o.agir); if (d.seckin && d.can <= d.canMax * .25 * d.ceyrek) { while (d.ceyrek > 0 && d.can <= d.canMax * .25 * d.ceyrek) d.ceyrek--; sersemlet(d, 1.5); return true; } if (d.durum === 'saldiri' && !kir) return true; if (kir && (d.durum !== 'sersem' || uzun && o.sersem > .15)) sersemlet(d, uzun ? max(o.sersem, .15) : .15); return true;   // sıradan vuruş HİÇ durdurmaz (akış: Diablo gibi); donma yalnız buz, uzun sersemlik yalnız buz, yoldaş ve düşmanın kendi numarası
   }
   function yenil(d, o) {
     var t = d.tanim; MOTOR.bitir(d); d.durum = 'yenildi'; d.t = 0; d.dokunulmaz = true; SAVAS.cikar(d); d.ucusYon = o.yon; d.dy = o.agir ? 6.8 : 4.8; d.puf = false; var h = (o.agir ? 7.5 : 4.5) * (1 - (t.agir || 0) * .6); d.ix = sin(o.yon) * h; d.iz = cos(o.yon) * h; var i = L.indexOf(d); if (i >= 0) L.splice(i, 1); GID.push(d); d.ucusY = max(d.ucusY || 0, .02);
@@ -89,7 +89,7 @@
   function koy(d) { SAHNE.sahne.remove(d.grup); d.grup.rotation.set(0, 0, 0); if (d.kk && d.kk.renk) d.kk.renk('#ffffff', 0); if (window.EFEKT && EFEKT.golge) EFEKT.golge('d' + d.id, d.x, d.z, 0); HAV[d.tur].push(d); }
 
   function yaz(d, dt) {
-    var g = d.grup, e, h = d.titre > 0 && ZAMAN.olcek === 0 ? sin(ZAMAN.gercekT * 130) * .07 : 0; /* yaylı ezilme: vurulunca basılır, esneyip geri gelir */
+    var g = d.grup, e, h = 0; /* yaylı ezilme: vurulunca basılır, esneyip geri gelir */
     d.ezikV = (d.ezikV || 0) + (-d.ezik * 420 - (d.ezikV || 0) * 17) * dt; d.ezik += d.ezikV * dt; if (abs(d.ezik) < .003 && abs(d.ezikV) < .05) d.ezik = d.ezikV = 0; e = kis(d.ezik, -.8, 1) * .3;
     var dog = d.durum === 'dogus' ? min(1, d.t / .42) : 1, s = d.olcek * (dog < 1 ? 1 + 2.2 * Math.pow(dog - 1, 3) + 1.2 * Math.pow(dog - 1, 2) : 1), k = d.durum === 'uyari' ? .06 * d.p : 0;
     g.position.set(d.x + h, d.y + (d.ucusY || 0) + (d.zip > 0 ? sin(PI * d.zip / .3) * .4 : 0), d.z); g.rotation.y = d.yon; if (d.durum !== 'yenildi') { g.rotation.x = d.durum === 'sersem' || d.ezik > .1 ? -.35 * kis(d.ezik, 0, 1) * cos(sar((d.ezikYon || 0) - d.yon + PI)) : 0; g.rotation.z = d.durum === 'sersem' && d.sersemSn > .4 ? sin(d.t * 9) * .13 : 0; } g.scale.set(s * (1 + e + k), s * max(.3, 1 - e - k), s * (1 + e + k));
@@ -142,5 +142,5 @@
       for (var j = 0; j < i; j++) { var e = SIR[j]; if (e.durum === 'yenildi' || !e.grup.parent) continue; var dx = d.x - e.x, dz = d.z - e.z, r = max(1.1, (d.r + e.r) * 1.02), u2 = dx * dx + dz * dz; if (u2 < r * r) { if (u2 < 1e-6) { dx = .01; u2 = 1e-4; } var u = Math.sqrt(u2), b = (r - u) * .5 * min(1, dt * 14); d.x += dx / u * b; d.z += dz / u * b; e.x -= dx / u * b; e.z -= dz / u * b; } }
       SAVAS.it(d, d.r); var yy = SAVAS.yerY(d.x, d.z); d.y += (yy - d.y) * min(1, dt * 14); yaz(d, dt);
     }
-  }, herKare: function () { if (ZAMAN.olcek !== 0) return; for (var i = 0; i < L.length; i++) if (L[i].titre > 0) L[i].grup.position.x = L[i].x + sin(ZAMAN.gercekT * 130) * .07; }, sifirla: function () { D.temizle(); } });
+  }, sifirla: function () { D.temizle(); } });
 })();

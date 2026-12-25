@@ -144,7 +144,7 @@
     const x = p.x, z = p.z, UC = .62; beklenti(C, .8); anim(o, 'atlayis', { cabuk: 1.4 }); ses('yet_atlayis', { guc: 1 }); o.koru(1.1); E().toz(N(o.x, o.y + .1, o.z), eo(.45, undefined, 9));
     sonra(.10, () => { if (!ayakta(o)) return; 
       K1('y_golge', (n, t) => { if (t < .02) oturt(n, x, z, 1); const k = t / UC; n.scale.setScalar(.5 + 2.1 * k * k); n.scale.y = 1; n.rotation.y = t * 2; return k >= 1; });
-      o.tasi({ x, z, yay: 3.1, sn: UC, anim: '-', bitince: () => { const y = yerY(x, z); o.koru(.5); ses('yet_atlayis_vur', { guc: 1 }); it(6, .35); sonra(.13, () => ZAMAN.yavas(.3, .3)); if (KAMERA.yaklas) KAMERA.yaklas(1.05, .4); for (let i = 0; i < 3; i++) nota(i * 2, .5);
+      o.tasi({ x, z, yay: 3.1, sn: UC, anim: '-', bitince: () => { const y = yerY(x, z); o.koru(.5); ses('yet_atlayis_vur', { guc: 1 }); it(6, .35); if (KAMERA.yaklas) KAMERA.yaklas(1.05, .4); for (let i = 0; i < 3; i++) nota(i * 2, .5);
         E().patla(N(x, y + .3, z), eo(.9, R.b, 6)); dalga(x, z, RR, .40); const bir = new Set(); let r = 1;
         K1('y_catlak', (n, t) => { if (t < .02) oturt(n, x, z, RR * 1.05); const u = n.material.uniforms; u.q.value = cik(t / .28) * 1.2; u.p.value = max(0, (t - 1.2) / .6); if (t < .30) { r = cik(t / .26) * RR; vur(C, { tur: 'daire', x, z, r }, 1.9, { itme: 1, agir: true, sersem: 1.1, bir }); } return t > 1.8; });
         const H = [[6, 1.5, .95], [9, 2.75, 1.3], [12, 4.0, 1.65]], don = rnd() * 6; let toz = 0;
@@ -196,7 +196,7 @@
         if (!q.in) { q.in = 1; nota(i % 8, .45); it(2, .06); E().patla(N(q.x, q.y + .3, q.z), eo(.8, R.b, 6, { tur: 'yildiz' })); E().toz(N(q.x, q.y + .1, q.z), eo(.28, undefined, 2)); vur(C, { tur: 'daire', x: q.x, z: q.z, r: 1.15 }, .22, { itme: .1, sersem: .3 }); }
         const ez = 1 - .35 * sin(PI * min(1, e / .14)), ac = geriEs(min(1, max(0, e - .06) / .28)), sis = t > SON - .30 ? 1 + .22 * (t - SON + .30) / .30 + .05 * sin(t * 70) : 1 + .03 * sin(t * 5 + i), kay = so > 0 ? max(0, 1 - so) : 1; yer(n, i, q.x, q.y + .42 + .30 * ac * .6, q.z, -.55, 0, sin(q.d) * .3, b * .74 * (1 + (1 - ez) * .6) * sis * kay, b * .74 * ez * sis * kay, b * .74 * sis * kay); yer(cn, i, q.x, q.y + .04, q.z, 0, q.d + e * .4, 0, 1.75 * ac * sis * kay * (1 + .08 * C.lv)); kuy(kn, i, q.x, q.y + .4, q.z, 2.6, 7.5, -1.2, 2.6 * max(0, 1 - e / .16), .5 * max(0, 1 - e / .16)); }
       n.userData.u.uPar.value = cn.userData.u.uPar.value = t > SON - .30 ? min(1, (t - SON + .30) / .30) * .75 : 0; bitir(n, n0); bitir(kn, n0); bitir(cn, n0);
-      if (!bom && t >= SON) { bom = true; ZAMAN.yavas(.3, .3); it(6, .35); ses('yet_yildiz_vur', { guc: 1 }); for (let j = 0; j < 4; j++) nota(j * 2, .5); if (KAMERA.yaklas) KAMERA.yaklas(1.04, .35); for (let i = 0; i < n0; i++) { const q = Q[i]; if (i % 2 === 0) E().patla(N(q.x, q.y + .5, q.z), eo(1.15, i % 4 ? R.d : R.b, 7, { tur: 'yildiz' })); else E().kivilcim(N(q.x, q.y + .6, q.z), eo(.8, i % 3 ? R.c : R.d, 6)); } dalga(x, z, RR * 1.25, .5); vur(C, { tur: 'daire', x, z, r: RR + 1.1 }, 1.4, { itme: 1.2, agir: true, sersem: 1 }); } return t > SON + .32; });
+      if (!bom && t >= SON) { bom = true; it(6, .35); ses('yet_yildiz_vur', { guc: 1 }); for (let j = 0; j < 4; j++) nota(j * 2, .5); if (KAMERA.yaklas) KAMERA.yaklas(1.04, .35); for (let i = 0; i < n0; i++) { const q = Q[i]; if (i % 2 === 0) E().patla(N(q.x, q.y + .5, q.z), eo(1.15, i % 4 ? R.d : R.b, 7, { tur: 'yildiz' })); else E().kivilcim(N(q.x, q.y + .6, q.z), eo(.8, i % 3 ? R.c : R.d, 6)); } dalga(x, z, RR * 1.25, .5); vur(C, { tur: 'daire', x, z, r: RR + 1.1 }, 1.4, { itme: 1.2, agir: true, sersem: 1 }); } return t > SON + .32; });
     return { sure: .6 };
   });
 
@@ -231,13 +231,13 @@
     return { sure: .35, ikinci: S };
   });
   OLAY.on('sinif', v => { if (bag && v && v.kod !== 'karma') { bag.son = 1; bag = null; } });   // sınıf değişince kılıçlar ve kalkan kalmasın
-  function karsila(o) { const b = bag, p = b.C.o; b.kalkan--; o = o || {}; const a = (o.yon || 0) + PI, x = p.x + sin(a) * .9, z = p.z + cos(a) * .9; p.koru(.7); if (E().tink) E().tink(N(x, p.y + .9, z), eo(.9, R.c)); E().halka(N(p.x, p.y + .8, p.z), eo(1.25, R.b, 1, { sure: .26, kalin: .1 })); ses('sek', { guc: 1 }); it(3, .1); SAVAS.don(.05); if (o.kaynak && o.kaynak.sersemlet && !o.kaynak.devMi) o.kaynak.sersemlet(.7); if (b.kalkan <= 0) bagAt(); }
+  function karsila(o) { const b = bag, p = b.C.o; b.kalkan--; o = o || {}; const a = (o.yon || 0) + PI, x = p.x + sin(a) * .9, z = p.z + cos(a) * .9; p.koru(.7); if (E().tink) E().tink(N(x, p.y + .9, z), eo(.9, R.c)); E().halka(N(p.x, p.y + .8, p.z), eo(1.25, R.b, 1, { sure: .26, kalin: .1 })); ses('sek', { guc: 1 }); it(3, .1); if (o.kaynak && o.kaynak.sersemlet && !o.kaynak.devMi) o.kaynak.sersemlet(.7); if (b.kalkan <= 0) bagAt(); }
 
   /* ═════════ KARMA 3: GÖKKUŞAĞI MÜHRÜ ═════════ */
   tanim('muhur', 'karma', C => {
     const o = C.o, RR = 3.9 + .4 * C.lv, n0 = 1 + C.lv, h = yone(o, 6, 5), x = o.x, z = o.z, y = yerY(x, z), T1 = .55, T2 = 2.35, F = { tur: 'daire', x, z, r: RR }; anim(o, 'muhur', { cabuk: 1.5 }); beklenti(C, .4); ses('yet_muhur', { guc: 1 }); o.koru(.8); let nt = 0, son = false, vt = T1 + .15, cik1 = false, sp = 0;
     K1('y_muhur', (n, t) => { if (t < .02) oturt(n, x, z, RR); const u = n.material.uniforms; u.q.value = min(1.35, t / T1 * 1.35) + max(0, t - T1) * .06; u.p.value = max(0, (t - T2 - .05) / .55); if (t < T1 && t > nt * .09) { nota(nt++, .4); const a = t / T1 * TAU; E().kivilcim(N(x + sin(a) * RR * .9, y + .3, z + cos(a) * RR * .9), eo(.5, R.d, 4)); }
-      if (!cik1 && t >= T1) { cik1 = true; ZAMAN.yavas(.3, .3); it(6, .3); if (KAMERA.yaklas) KAMERA.yaklas(1.04, .4); dalga(x, z, RR * 1.1, .35); }
+      if (!cik1 && t >= T1) { cik1 = true; it(6, .3); if (KAMERA.yaklas) KAMERA.yaklas(1.04, .4); dalga(x, z, RR * 1.1, .35); }
       if (t > vt && t < T2 - .1) { vt += .30; vur(C, F, .3, { itme: .1, sersem: .4 }); it(2, .08); }
       if (!son && t >= T2) { son = true; it(6, .3); ses('vurAgir', { guc: 1, hiz: .75 }); for (let j = 0; j < 4; j++) nota(3 + j * 2, .5); E().gokkusagi(N(x, y + .8, z), eo(RR * .9)); E().patla(N(x, y + .6, z), eo(1.6, R.b, 12, { tur: 'yildiz' })); for (let j = 0; j < 6; j++) { const a = j / 6 * TAU; E().patla(N(x + sin(a) * RR * .7, y + .5, z + cos(a) * RR * .7), eo(.9, ['#ff6a7a', '#ffb03a', '#ffe95a', '#6ae88a', '#5ac8ff', '#c08aff'][j], 6, { tur: 'yildiz' })); } vur(C, F, 1.1, { itme: 1.5, agir: true, sersem: .8 }); } return t > T2 + .65; });
     for (let e = 0; e < n0; e++) { const bu = 2.45 - .42 * (n0 - 1);

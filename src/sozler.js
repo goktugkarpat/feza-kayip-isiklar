@@ -28,6 +28,7 @@ window.SOZLER = {
   "fener1": "Fenerin ışığı kalplerini doldurdu.",
   "seviye1": "Güçlendin! Artık daha sert vuruyorsun.",
   "seckin1": "Taçlı olana dikkat! O daha güçlü.",
+  "harita_mini": "Haritaya bak! Yıldız nereye gideceğini gösterir.",
   "kapi1": "Yol açıldı! Altın ışığı izle.",
   "kalk1": "Işık seni sardı. Hadi, yeniden!",
   "kalk2": "Neredeyse oluyordu! Bir daha dene!",

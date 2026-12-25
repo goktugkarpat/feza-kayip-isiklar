@@ -11,7 +11,7 @@
   var L = ('goruntu hiz kayit girdi kamera iskelet hareket_oyun hareket_sevinc hareket_hava hareket_savas donanim kar_feza kar_piril kar_bilbo kar_baba kar_hala hareket_dost kar_kartal kar_hokus ' +
     'sekil kukla efekt isaret sozler anlatici muzik ses zemin dunya dekor zorluk savas silah buyu giysi esya sinif yetenek ganimet oyuncu yoldas dusman dev ' +
     her(function (b) { return BOL[b].dus.split(' ').map(function (d) { return 'dus_' + d; }).join(' '); }) + ' ' + her(function (b) { return 'dev_' + BOL[b].dev + ' dev_' + BOL[b].dev + '_2'; }) + ' ' + her(function (b) { return 'dekor_' + b; }) +
-    ' bolum ' + her(function (b) { return 'bolum_' + b; }) + ' yumurta ikon arayuz canta harita hikaye toren giris secim oto oyun').split(' '), n = 0;
+    ' bolum ' + her(function (b) { return 'bolum_' + b; }) + ' yumurta ikon arayuz minimap canta harita hikaye toren giris secim oto oyun').split(' '), n = 0;
   MV.bolumler = ad; MV.parcali = true;
   function bitti() { MV.yuk(.05 + .3 * ++n / L.length); if (n === L.length) MV.kurulumBitir().then(KAYIP.basla); }
   L.forEach(function (u) { var s = document.createElement('script'); s.async = false; s.src = MV.yol('src/' + u + '.js'); s.onload = bitti; s.onerror = function () { MV.eksik.push(u); bitti(); }; document.body.appendChild(s); });

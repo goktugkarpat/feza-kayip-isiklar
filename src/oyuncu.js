@@ -76,12 +76,16 @@
     vurul: function (o) {
       if (Y.durum === 'dusuk' || Y.durum === 'sahne' || Y.durum === 'tasin' || korT > 0 || Y.dokunulmaz || Y.can <= 0) return false; if (o.kaynak && o.kaynak.durum === 'yenildi') return false; korGoster = true;
       if (Y.kalkan > 0) { Y.kalkan--; korT = .6; korGoster = false; P.x = Y.x; P.y = Y.y + .9; P.z = Y.z; if (window.EFEKT) { EFEKT.halka(P, { boy: 1.7, renk: '#5ff0e0', sure: .3 }); EFEKT.kivilcim(P, { boy: .7, renk: '#fff0b0', n: 8 }); } SAVAS.ses('sek', { guc: .9, hiz: 1.2 }); if (KAMERA.it) KAMERA.it(3, .1); OLAY.emit('kalkan', { kalan: Y.kalkan }); return false; }
-      var g = Math.max(1, Math.round((o.guc || 1) * 2) / 2) * (window.ZORLUK && ZORLUK.acit ? ZORLUK.acit() : 1), t = toplam(); if (t.koruma) g = max(.5, g - t.koruma); Y.can = max(0, Y.can - g); Y.vurulma++; korT = 1.25; var h = 8 * (t.itme || 1) * kis(o.itme === undefined || o.itme > 3.2 ? 1.2 : o.itme, 0, 3.2); var dik = sinif() === 'savasci' && (vur || donuyor || Y.durum === 'yetenek') || Y.durum === 'yetenek'; if (!dik) { geriX = sin(o.yon || 0) * h; geriZ = cos(o.yon || 0) * h; vur = null; yet = null; donuyor = false; Y.durum = 'saskin'; sasT = o.agir ? .42 : .3; }
-      P.x = Y.x; P.y = Y.y + .9; P.z = Y.z; if (window.EFEKT) EFEKT.patla(P, { boy: .5, renk: '#ff8fb0', n: 6 }); if (!dik) oynat('vurul', { gec: .03 }); SAVAS.ses('vurYumusak', { guc: 1, hiz: .75 }); SAVAS.don(.075); if (KAMERA.it) KAMERA.it(5, .18); goster(); OLAY.emit('oyuncuVuruldu', o); if (Y.can <= 0) dus(); return true;
+      var g = Math.max(1, Math.round((o.guc || 1) * 2) / 2) * (window.ZORLUK && ZORLUK.acit ? ZORLUK.acit() : 1), t = toplam(); if (t.koruma) g = max(.5, g - t.koruma); Y.can = max(0, Y.can - g); Y.vurulma++; korT = 1.25; var h = 8 * (t.itme || 1) * kis(o.itme === undefined || o.itme > 3.2 ? 1.2 : o.itme, 0, 3.2); var dik = sinif() === 'savasci' && (vur || donuyor || Y.durum === 'yetenek') || Y.durum === 'yetenek'; if (!dik) { geriX = sin(o.yon || 0) * h; geriZ = cos(o.yon || 0) * h; vur = null; yet = null; donuyor = false; Y.durum = 'saskin'; sasT = o.agir ? .28 : .18; }
+      P.x = Y.x; P.y = Y.y + .9; P.z = Y.z; if (window.EFEKT) EFEKT.patla(P, { boy: .5, renk: '#ff8fb0', n: 6 }); if (!dik) oynat('vurul', { gec: .03 }); SAVAS.ses('vurYumusak', { guc: 1, hiz: .75 }); if (KAMERA.it) KAMERA.it(5, .18); goster(); OLAY.emit('oyuncuVuruldu', o); if (Y.can <= 0) dus(); return true;
     },
     iyi: function (n) { var e = Y.can; Y.can = min(Y.canMax, Y.can + (n || 1)); if (Y.can > e) { P.x = Y.x; P.y = Y.y + .9; P.z = Y.z; if (window.EFEKT) EFEKT.iyiles ? EFEKT.iyiles(P) : EFEKT.kalp(P, { n: 3 }); SAVAS.ses('kalp', { guc: .8 }); goster(); } },
     iksirIc: function () { if (Y.iksir < 1 || iksirB > 0 || Y.can >= Y.canMax || Y.durum === 'dusuk') return false; Y.iksir--; iksirB = .4; oynat('ic'); SAVAS.ses('iksir', { guc: .9 }); Y.iyi(2); if (window.EFEKT) { P.x = Y.x; P.z = Y.z; P.y = Y.y + .1; EFEKT.halka(P, { boy: 1.3, renk: '#ff8fc0', yatik: true }); } goster(); return true; },
-    tasi: function (o) { tasi = { x0: Y.x, y0: Y.y, z0: Y.z, x: o.x, z: o.z, yay: o.yay === undefined ? 1.6 : o.yay, sn: o.sn || .7, t: 0, bitince: o.bitince }; vur = yet = null; Y.durum = 'tasin'; oynat(o.anim || 'yuvarlan', { cabuk: .56 / tasi.sn }); },
+    tasi: function (o) {
+      if (yet) { // yetenekle atılma/zıplama kapalı kapıdan, duvardan geçmez (yoksa Feza dövüş alanının dışında kalıyordu)
+        var ux = o.x - Y.x, uz = o.z - Y.z, uu = Math.hypot(ux, uz), n = Math.ceil(uu / .25), sx = Y.x, sz = Y.z; for (var i = 1; i <= n; i++) { var qx = Y.x + ux * i / n, qz = Y.z + uz * i / n; P.x = qx; P.z = qz; P.r = Y.r; SAVAS.it(P, Y.r); if (Math.hypot(P.x - qx, P.z - qz) > .12) break; sx = qx; sz = qz; } o.x = sx; o.z = sz;
+      }
+      tasi = { x0: Y.x, y0: Y.y, z0: Y.z, x: o.x, z: o.z, yay: o.yay === undefined ? 1.6 : o.yay, sn: o.sn || .7, t: 0, bitince: o.bitince }; vur = yet = null; Y.durum = 'tasin'; oynat(o.anim || 'yuvarlan', { cabuk: .56 / tasi.sn }); },
     geri: function (yon, h) { geriX = sin(yon) * h; geriZ = cos(yon) * h; },
     kilitle: function (b) { kilit = b ? 1 : 0; if (b) { vur = null; Y.vx = Y.vz = 0; Y.durum = 'sahne'; } else if (Y.durum === 'sahne') Y.durum = 'serbest'; },
     anim: oynat, buyuBekle: function () { return window.SINIF ? SINIF.durum(0).dolu : 1; }, koru: function (sn) { korT = max(korT, sn); },
@@ -89,7 +93,7 @@
   };
   function goster() { if (window.ARAYUZ) { if (ARAYUZ.kalp) ARAYUZ.kalp(Y.can, Y.canMax); if (ARAYUZ.iksir) ARAYUZ.iksir(Y.iksir); } }
   Y.goster = goster;
-  function dus() { Y.durum = 'dusuk'; dusT = 0; Y.dusme++; vur = null; oynat('bayil'); SAVAS.ses('dusus', { guc: .9 }); ZAMAN.yavas(.4, .4); OLAY.emit('oyuncuDustu', Y); }
+  function dus() { Y.durum = 'dusuk'; dusT = 0; Y.dusme++; vur = null; oynat('bayil'); SAVAS.ses('dusus', { guc: .9 }); OLAY.emit('oyuncuDustu', Y); }
   /* ışık kozası: Feza'yı saran altın küre */
   function yum(p) { return 1 - Math.pow(1 - p, 2.2); }
   function degnekTak(k) { // karma: sol elde minik değnek
@@ -137,7 +141,7 @@
       var Sb = zincir().basili; basiliT = bas ? basiliT + dt : 0; if (Sb && bas && basiliT >= (Sb.bekle || .5) && (!vur || vur.vuruldu)) { vur = null; Y.durum = 'vurus'; donuyor = true; hx *= Sb.yurume || .6; hz *= Sb.yurume || .6; Y.yon = sar(Y.yon + (Sb.donme || 14) * dt); tampon = -9; ister = false; if ((donT -= dt) <= 0) { donT = Sb.aralik || .25; B.tur = Sb.bicim.tur; B.r = Sb.bicim.r; B.aci = Sb.bicim.aci || 6.28; B.x = Y.x; B.z = Y.z; B.yon = Y.yon; bir.clear(); W.kaynak = Y; W.takim = 'dost'; W.bicim = B; W.guc = (Sb.guc || .6) * (toplam().guc || 10); W.itme = Sb.itme || .4; W.sersem = 0; W.agir = false; W.bir = bir; W.zincir = 1; W.ozellik = Sb.ozellik || null; SAVAS.vur(W); SAVAS.ses('savur', { guc: .6 }); SAVAS.hilal({ x: Y.x, y: Y.y, z: Y.z, yon: Y.yon, r: B.r + .1, ic: .5, aci: 5.4, renk: renk(), sure: (Sb.aralik || .25) * 1.25, bagli: Y }); if (Sb.adim) try { Sb.adim({ x: Y.x, y: Y.y, z: Y.z, yon: Y.yon, oyuncu: Y, guc: W.guc }); } catch (e) { KAYIP.hata('silah.adim', e); } } }
       else if (donuyor) { donuyor = false; if (Y.durum === 'vurus' && !vur) Y.durum = 'serbest'; }
       if (vur) {
-        var o0 = vur.t; vur.t += dt; var ku = min(1, vur.t / vur.vurAn), ko = min(1, o0 / vur.vurAn), il = vur.il * (1 - (1 - ku) * (1 - ku) - 1 + (1 - ko) * (1 - ko)); Y.x += sin(vur.yon) * il; Y.z += cos(vur.yon) * il; var yk = vur.t < vur.vurAn ? .3 : vur.a.agir && !vur.vuruldu ? .3 : .55; hx *= yk; hz *= yk;
+        var o0 = vur.t; vur.t += dt; var ku = min(1, vur.t / vur.vurAn), ko = min(1, o0 / vur.vurAn), il = vur.il * (1 - (1 - ku) * (1 - ku) - 1 + (1 - ko) * (1 - ko)); Y.x += sin(vur.yon) * il; Y.z += cos(vur.yon) * il; var yk = vur.a.agir ? .7 : .9; hx *= yk; hz *= yk;
         if (!vur.vuruldu && vur.h && vur.h.can > 0) { var d = sar(Math.atan2(vur.h.x - Y.x, vur.h.z - Y.z) - vur.yon); vur.yon += kis(d, -10 * dt, 10 * dt); }
         Y.yon = vur.yon; if (!vur.vuruldu && vur.t >= vur.vurAn) isabet(); else if (vur.vuruldu && vur.a.bicim.tur === 'yay' && !vur.a.mermi && vur.t < vur.vurAn + .06) { B.x = Y.x; B.z = Y.z; SAVAS.vur(W); }
         if (!vur) { /* seviye atladı ya da vuruldu */ } else if (vur.t >= vur.sure || vur.vuruldu && ister && vur.t >= vur.sure * .82) { vur = null; Y.durum = 'serbest'; if (!ister && !bas) zincirT = ZAMAN.t; }
@@ -161,7 +165,7 @@
   function gereken(n) { return 36 + n; }
   function isilti(n) {
     if (Y.seviye >= 12) return; Y.isilti += n; if (Y.isilti < gereken(Y.seviye)) return kayitYaz(); Y.isilti -= gereken(Y.seviye); Y.seviye++; kayitYaz(); Y.giydir();  Y.can = min(Y.canMax, Y.can + 1); goster(); kayitYaz();
-    P.x = Y.x; P.y = Y.y; P.z = Y.z; if (window.EFEKT) EFEKT.seviye ? EFEKT.seviye(P) : EFEKT.halka(P, { boy: 2.6, renk: '#ffd23a', yatik: true }); SAVAS.ses('seviye', { guc: 1 }); if (Y.durum === 'serbest' || Y.durum === 'vurus') { ZAMAN.yavas(.4, .5); vur = null; Y.durum = 'serbest'; oynat('sevin1', { cabuk: 1.6 }); }
+    P.x = Y.x; P.y = Y.y; P.z = Y.z; if (window.EFEKT) EFEKT.seviye ? EFEKT.seviye(P) : EFEKT.halka(P, { boy: 2.6, renk: '#ffd23a', yatik: true }); SAVAS.ses('seviye', { guc: 1 }); if (Y.durum === 'serbest' || Y.durum === 'vurus') { vur = null; Y.durum = 'serbest'; oynat('sevin1', { cabuk: 1.6 }); }
     SAVAS.yakin(Y.x, Y.z, 3, 'dusman').forEach(function (v) { if (v.devMi) return; var a = Math.atan2(v.x - Y.x, v.z - Y.z); v.ix = sin(a) * 15; v.iz = cos(a) * 15; }); OLAY.emit('seviye', { n: Y.seviye });
   }
   function kayitYaz() { var k = window.KAYIT && KAYIT.oku && KAYIT.oku(); if (!k) return; k.seviye = Y.seviye; k.isilti = Y.isilti; if (KAYIT.yaz) KAYIT.yaz(); }
