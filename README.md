@@ -16,7 +16,7 @@ Feza okuma bilmediği için ekranda yazı yoktur; her şey anlatıcının sesiyl
 
 ## Üç kahraman, dokuz yetenek
 
-Feza oyunun başında kahramanını seçer; oyun boyunca o kahramanla oynar: yalnız onun eşyaları çıkar. Yanlış seçim yoktur, üçü de her bölümü bitirir.
+Feza oyunu her açtığında kahramanını seçer; oynarken o kahraman değişmez ve yalnız onun eşyaları çıkar. Başka gün başka kahraman seçebilir: her kahramanın eşyaları ayrı saklanır, bölümler ve seviye ortaktır. Yanlış seçim yoktur, üçü de her bölümü bitirir.
 
 ![Kahraman seçimi](ekran/kahramanlar.jpg)
 

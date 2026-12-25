@@ -3,7 +3,7 @@
    ESYA.sinif() · .uygun(e) bu kahraman kullanabilir mi · .yakisir(e) ona düşer mi (ortak eşyada `kim`) · .var(kod) · .takili(yuva) → e|null · .giyim() → {silah:kod,…, duzey:{yuva:n}} (GIYSI.giydir için) · .tak(kod,{elle}) · .ver(kod) → {e, yeni, daha, artti} · .canta() → bu sınıfın kullanabildikleri [e] · .kayit(kod) → {duzey 0..3, yeni}
    .puan(e) · .daha(e) → -1|0|1 (takılıya göre) · .kilitli(yuva) · .goruldu(kod) · .havuz(bolum) → bu sınıf için [kod] · .takim() → {n:0..3, tam, kod} · .toz() → büyüyecek takılı eşya e|null · .buyut(kod?) yıldız tozu: takılı eşya bir düzey büyür → e|null
    ESYA.toplam() (paylaşılan nesne, saklama): {guc (mutlak; seviye dahil), kalp: 5'e EK, hiz ×, vurusHizi ×, para ×, kalpDusme ×, buyuGuc ×, buyuBekle ×, itme ×, iksir +n, ileri u, tilsim, element: takılı taş|null, cift: takım tamam → yetenek 1 iki kez}
-   Kahraman bir kez seçilir. Başka sınıfın eşyası (eski kayıtta kalmış olabilir) hiçbir yerde listelenmez, takılmaz, düşmez; kayıttan da silinmez.
+   Kahraman oyun açılınca seçilir, oyun içinde değişmez; her kahramanın takımı ayrı saklanır. Başka sınıfın eşyası hiçbir yerde listelenmez, takılmaz, düşmez; kayıttan da silinmez.
    Olay: 'esya'{e,yeni} · 'takildi'{yuva,e} · 'buyudu'{e,duzey} · 'takimTamam'{sinif}. Bayrak: &esya=kod,kod · &acikhepsi. */
 (function () {
   'use strict';
@@ -145,7 +145,7 @@
   /* {n: kaç isabette bir | sn: kaç saniyede bir (yakında düşman varken) | oldu: kaç düşmanda bir | yet: yetenekte | ac: vurulunca} */
   const IS = {
     yaprak: { n: 4, f(v) { ef('yaprak', nk(v, .8), { n: 9 }); vur(v, 1.5, .3, .4); } },
-    mantarsapka: { sn: 7, f(v, f) { if (!mantar) mantarKur(); mantar.position.set(v.x, v.y || 0, v.z); manT = 0; ses('zipla', { guc: .7 }); halka(v, 1.5, '#ff6a74'); vur(v, 1.4, .35, 1.8, null, .7); } },
+    mantarsapka: { sn: 7, f(v, f) { ses('zipla', { guc: .7 }); halka(v, 1.5, '#ff6a74'); vur(v, 1.4, .35, 1.8, null, .7); } },
     korsan: { oldu: 2, f(v) { if (window.GANIMET) GANIMET.para(v.x, v.z, 4); } },
     deniz: { n: 6, f(v, f) { halka(f, 2.6, '#58d8f0'); ef('patla', nk(v, .5), { tur: 'su', boy: .9 }); vur(f, 2.6, .35, 1.6); } },
     baret: { sn: 8, f(v, f) { ef('isikSut', nk(f, 0), '#ffe48a', { sure: .5, boy: 3, en: 1 }); halka(f, 3, '#ffe48a'); vur(f, 3, .1, 0, null, .9); } },
@@ -186,7 +186,7 @@
   OLAY.on('oyuncuVuruldu', () => giyili(i => { if (i.ac) calis(i); })); OLAY.on('yetenek', () => giyili(i => { if (i.yet) calis(i); })); OLAY.on('sinif', () => { kayit(); });
   /* sedef zırh, takım zırhları: ilk vuruşu kabuk karşılar, sonra yeniden dolar */
   function sar() { const f = F(); if (!f || f._esyaSar || !f.vurul) return; f._esyaSar = 1; const as = f.vurul; f.vurul = function (o) { if (kalkan) { let c = null; giyili(i => { if (i.kalkan) c = i; }); if (c && /serbest|vurus/.test(f.durum) && f.can > 0 && !f.dokunulmaz && !(o && o.kaynak && o.kaynak.durum === 'yenildi')) { if (f.koru) f.koru(.9); kalkan = false; kalT = c.kalkan; halka(f, 1.9, c.renk); ef('patla', nk(f, .8), { tur: 'elmas', boy: 1.1, renk: c.renk }); ses('sek', { guc: 1 }); return false; } } return as.apply(f, arguments); }; }
-  window.ESYA.isit = () => { if (!mantar) mantarKur(); mantar.visible = false; return [mantar]; };   // perde altında ısınır (MV.hiz.isin)
+  window.ESYA.isit = () => [];   // perde altında ısınır (MV.hiz.isin)
   KAYIP.sistem('esya', { sira: 32, guncelle(dt) {
     const f = F(); if (haber) { haber = 0; yaz(); OLAY.emit('takildi', { yuva: 'silah', e: E.takili('silah') }); } if (mantar) { manT += dt; mantar.visible = manT < 1.5; if (mantar.visible) { const s = MV.yum(0, .14, manT) * (1 - MV.yum(1.2, 1.5, manT)), h = manT < .5 ? 1 + .35 * Math.sin(manT * 24) * Math.exp(-6 * manT) : 1; mantar.scale.set(s / Math.sqrt(h), s * h, s / Math.sqrt(h)); } }
     if (!f || !window.SAVAS || !SAVAS.yakin || !/^(oyun|dev)$/.test(KAYIP.durumu)) return; sar(); const hz = f.hiz || 0;

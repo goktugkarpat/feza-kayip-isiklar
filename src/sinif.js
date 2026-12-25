@@ -1,5 +1,5 @@
 /* Üç sınıf ve üç yetenek düğmesi. Sahibi: savas. Sözleşme: K/SINIF.md §6.
-   SINIF.simdi() → kod · .liste{kod:{renk,renk2,silah0,yetenek:[k1,k2,k3]}} · .sec(kod) BİR KEZ (seçim ekranı): kayit.sinifSecildi olunca başka sınıf kabul etmez → false
+   SINIF.simdi() → kod · .liste{kod:{renk,renk2,silah0,yetenek:[k1,k2,k3]}} · .sec(kod) yalnız seçim ekranından çağrılır (oyun her açılıp Oyna denince); oyun içinde kahraman değiştiren düğme YOK
    .yetenek(i) düğme basışı (0..2) → 'oldu'|'bekliyor'|'dolmadi'|'kapali' · .durum(i) → {acik,dolu:0..1,hazir,kalan,cift,yeniden} (paylaşılan nesne) · .element() → takılı taş | null · .duzey() 1..3 · .cift() takım tamam mı · .ac(i) yeteneği törenle aç
    Olaylar: sinif{kod} · yetenek{kod,i,yeniden} · yetenekAcildi{i,kod} · yetenekHazir{i} · yetenekBos{i} (dolmadan basıldı: "boing")
    Hareket, dokunulmazlık ve bekleme burada; görüntü ve hasar yetenek.js'te. buyu:true gelen her vuruşa taşın işini SAVAS ekler. */
@@ -36,7 +36,7 @@
   function yeniden(i) { return i === 1 && kod === 'karma' && bagT > 0 && bagT < 4.7 && (!window.YETENEK || !YETENEK.bagAcik || YETENEK.bagAcik()); }
   var S = window.SINIF = {
     liste: L, kodlar: KOD, simdi: oku, bekle: BEKLE,
-    sec: function (c) { oku(); if (!L[c]) return false; if (window.KAYIT) { if (kayit().sinifSecildi && c !== kod) return false; kayit().sinifSecildi = true; } if (c !== kod) { if (window.KAYIT) degis(c); else kod = c; bek = [0, 0, 0]; ister = [-9, -9, -9]; ciftT = bagT = donT = 0; dolmus = [true, true, true]; if (window.OYUNCU) { OYUNCU.kalkan = 0; if (OYUNCU.sinifDegisti) OYUNCU.sinifDegisti(window.ESYA ? null : silahi(c)); } } else if (window.KAYIT) { kayit().sinif = c; KAYIT.yaz(); } OLAY.emit('sinif', { kod: c }); if (window.KAYIT) KAYIT.yaz(true); return true; },
+    sec: function (c) { oku(); if (!L[c]) return false; if (window.KAYIT) { kayit().sinifSecildi = true; } if (c !== kod) { if (window.KAYIT) degis(c); else kod = c; bek = [0, 0, 0]; ister = [-9, -9, -9]; ciftT = bagT = donT = 0; dolmus = [true, true, true]; if (window.OYUNCU) { OYUNCU.kalkan = 0; if (OYUNCU.sinifDegisti) OYUNCU.sinifDegisti(window.ESYA ? null : silahi(c)); } } else if (window.KAYIT) { kayit().sinif = c; KAYIT.yaz(); } OLAY.emit('sinif', { kod: c }); if (window.KAYIT) KAYIT.yaz(true); return true; },
     yetenek: function (i) { oku(); if (acikN() <= i) return 'kapali'; if (yeniden(i) || hazir(i)) { ister[i] = ZAMAN.t; return 'oldu'; } if (bek[i] <= .25) { ister[i] = ZAMAN.t; return 'bekliyor'; } if (window.SAVAS) SAVAS.ses('boing', { guc: .5, hiz: 1.3, ara: .15 }); OLAY.emit('yetenekBos', { i: i }); return 'dolmadi'; },
     durum: function (i) { oku(); var d = D[i]; d.acik = acikN() > i; d.kalan = Math.max(0, bek[i]); d.dolu = bek[i] <= 0 ? 1 : 1 - bek[i] / sure[i]; d.yeniden = yeniden(i); d.hazir = d.acik && (hazir(i) || d.yeniden); d.cift = i === 0 && ciftT > 0; return d; },
     element: function () { var t = top(); if (t && t.element) return t.element; var e = window.ESYA && ESYA.takili ? ESYA.takili('buyu') : null; return e ? e.kod || e : typeof B.tas === 'string' ? B.tas : null; },

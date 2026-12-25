@@ -3,7 +3,7 @@
    it(px≤6, sn≤.18) · yaklas(kat≤1.12, sn) · yer(px,py)→{x,z} · ekran(x,y,z)→{x,y,ic} (ikisi de paylaşılan nesne) · gorunur(x,z,pay) · KAMERA.merkez {x,z} · KAMERA.boy (şu anki görünen boy, u) · KAMERA.px (1 u kaç piksel) */
 (function () {
   'use strict';
-  var K = SAHNE.kamera, FOV = 30, EGIM = 44 * Math.PI / 180, TA = Math.tan(FOV * Math.PI / 360), SI = Math.sin(EGIM), CO = Math.cos(EGIM), kis = MV.kis;
+  var K = SAHNE.kamera, FOV = 30, EGIM = 51 * Math.PI / 180, TA = Math.tan(FOV * Math.PI / 360), SI = Math.sin(EGIM), CO = Math.cos(EGIM), kis = MV.kis;
   var m = { x: 0, z: 0 }, hv = { x: 0, z: 0 }, od = { x: 0, z: 0 }, yk = 0, boy = 9.2, boyH = 9.2, boyV = 0, taban = 9.2, sinir = null, nesne = null, ileri = 1.2, ix = 0, iz = 0, cer = null, dv = null, sars = 0, sarsT = 0, sarsS = .18, yak = 0, yakT = 0, yakS = 1, ts = 0;
   var e = { x: 0, y: 0, ic: false }, y = { x: 0, z: 0 }, v = new THREE.Vector3(), ray = new THREE.Vector3();
   function enAz(b) { var a = MV.en / MV.boy; return Math.max(b, 7.2 / a); }                               // dik ekranda en az 7,2 u genişlik görünür
@@ -22,13 +22,13 @@
     else if (nesne) {
       var dx = nesne.x - od.x, dz = nesne.z - od.z, u = Math.hypot(dx, dz); if (u > .5) { od.x += dx * (1 - .5 / u); od.z += dz * (1 - .5 / u); }   // ölü bölge .5 u
       var Y = window.GIRDI && GIRDI.yurume, k = 1 - Math.exp(-2.2 * dt), g = Y ? Y.guc : 0; ix += ((g ? Y.x * ileri : 0) - ix) * k; iz += ((g ? Y.z * ileri : 0) - iz) * k; hed.x = od.x + ix; hed.z = od.z + iz;
-      if (dv) { hed.x = nesne.x * .6 + dv.x * .4; hed.z = nesne.z * .6 + dv.z * .4; b = Math.max(9.9, Math.min(11.6, Math.max(Math.abs(nesne.z - dv.z) * SI + 5.2, (Math.abs(nesne.x - dv.x) + 4.5) * MV.boy / MV.en))); w *= .7; }
+      if (dv) { hed.x = nesne.x * .6 + dv.x * .4; hed.z = nesne.z * .6 + dv.z * .4; b = Math.max(11.2, Math.min(13, Math.max(Math.abs(nesne.z - dv.z) * SI + 5.2, (Math.abs(nesne.x - dv.x) + 4.5) * MV.boy / MV.en))); w *= .7; }
     }
     b = enAz(b); if (!cer) sinirla(hed, b);
     if (!cer && nesne && dv && dv.boy) {                                                             // devin başı üstteki can çubuğunun, Feza alttaki düğmelerin arkasında kalmasın
       var ust = b * (.5 - (MV.boy < 500 ? 84 : 108) / MV.boy), altS = b * (.5 - 64 / MV.boy), D = b / (2 * TA), dr = dv.boy * 1.05;
       var cik = (dr - .55) * CO + (hed.z - dv.z) * SI, f = D / Math.max(4, D - dr * SI - (dv.z - hed.z) * CO), fazla = cik * f - ust; if (fazla > 0) hed.z -= fazla / f / SI;
-      var in_ = (nesne.z - hed.z) * SI + .55 * CO - altS; if (in_ > 0) { hed.z += in_ / SI * .5; b = Math.min(13, b + in_ * 1.1); }
+      var in_ = (nesne.z - hed.z) * SI + .55 * CO - altS; if (in_ > 0) { hed.z += in_ / SI * .5; b = Math.min(14, b + in_ * 1.1); }
     } boyH = b; yay(m, hed.x, 'x', dt, w); yay(m, hed.z, 'z', dt, w);
     var wb = cer ? w : 5, x = boy - boyH, q = boyV + wb * x, ex = Math.exp(-wb * dt); boy = boyH + (x + q * dt) * ex; boyV = (q - wb * (x + q * dt)) * ex; yk += ((cer && cer.y != null ? cer.y : zemin(hed.x, hed.z) * (nesne ? .4 : 1) + (nesne ? zemin(nesne.x, nesne.z) * .6 : 0)) - yk) * (1 - Math.exp(-4 * dt));
   }

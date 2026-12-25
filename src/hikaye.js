@@ -213,11 +213,13 @@
   }
 
   /* ---------- dışa ---------- */
-  /* kahraman seçilmemişse (ör. açılış yarıda kapandıysa) seçim ekranı yine gelir; seçilmişse bir daha hiç */
+  /* kahraman seçilmemişse (ör. açılış yarıda kapandıysa) seçim ekranı yine gelir; seçilmişse OYUN.oyna açar (HIKAYE.secim) */
   const secGerek = () => !!window.SECIM && !KAYIP.bayrak.sinif && !KAYIP.bayrak.hikaye && !(window.KAYIT && KAYIT.oku().sinifSecildi);
   async function oynat(ad, o) {
     o = o || {}; ortu(); if (KAYIP.bayrak.atla && !o.zorla) return; const m = /^(\w+)_gir$/.exec(ad); if (!o.zorla && KAYIP.bayrak.hikaye !== ad) try { const k = 'sahne_' + ad, D_ = window.KAYIT && KAYIT.oku && KAYIT.oku().ders; if (D_) { if (D_[k] >= 1 && ad !== 'son') { if (ad !== 'acilis' || !secGerek()) return; ortu(); giz(); perde('#140c34', 1); ov.classList.add('acik'); if (KAYIP.durumu !== 'sahne') KAYIP.git('sahne'); await SECIM.ac(); return; } D_[k] = (D_[k] || 0) + 1; if (KAYIT.yaz) KAYIT.yaz(); } } catch (e) { MV.hata(e, 'hikaye.kayit'); }
     giz(); perde('#140c34', 1); ov.classList.add('acik'); const once = KAYIP.durumu; if (once !== 'sahne') KAYIP.git('sahne'); try { await (ad === 'acilis' ? acilis().then(() => secGerek() ? SECIM.ac() : null) : ad === 'son' ? son() : m && D[m[1]] ? giris(m[1]) : Promise.resolve()); } catch (e) { MV.hata(e, 'hikaye ' + ad); if (etkin) etkin.bosalt(); oyn = null; perde(null, 0, .3); ov.classList.remove('acik'); }
   }
-  window.HIKAYE = { oynat, isit, diyar, dev, sapka, hokus, yuva, sahne, film, iz, perde, D, cal, soyle, bez, T, DOSTU, get surer() { return !!oyn; }, dokun: () => oyn && oyn.dokun() };
+  /* yeniden gelen oyuncu: yalnız seçim ekranı (hikâye yinelenmez) */
+  async function secim() { ortu(); giz(); perde('#140c34', 1); ov.classList.add('acik'); if (KAYIP.durumu !== 'sahne') KAYIP.git('sahne'); try { return await SECIM.ac(); } catch (e) { MV.hata(e, 'hikaye secim'); perde(null, 0, .3); ov.classList.remove('acik'); return null; } }
+  window.HIKAYE = { oynat, secim, isit, diyar, dev, sapka, hokus, yuva, sahne, film, iz, perde, D, cal, soyle, bez, T, DOSTU, get surer() { return !!oyn; }, dokun: () => oyn && oyn.dokun() };
 })();

@@ -1,5 +1,5 @@
 /* Kayıt: tek yazan burası. localStorage.fezaKayip3; &sessiz'de yalnız bellekte. Sahibi: motor.
-   KAYIT.oku() → canlı nesne (üstünde değiştir, sonra KAYIT.yaz()): {bolum:{orman:{bitti,kademe:1..3,yildiz,sandik:[…]}}, takili:{yuva:kod}, canta:{kod:{duzey}}, seviye, isilti, para, zor, sinif, sinifSecildi (kahraman bir kez seçilir), takim:{sınıf:{yuva:kod}}, yetenekN:0..3, ders:{anahtar:n}, son}
+   KAYIT.oku() → canlı nesne (üstünde değiştir, sonra KAYIT.yaz()): {bolum:{orman:{bitti,kademe:1..3,yildiz,sandik:[…]}}, takili:{yuva:kod}, canta:{kod:{duzey}}, seviye, isilti, para, zor, sinif, sinifSecildi (ilk seçim yapıldı mı; sonraki açılışlarda OYUN seçim ekranını kendisi açar), takim:{sınıf:{yuva:kod}}, yetenekN:0..3, ders:{anahtar:n}, son}
    .yaz() (yarım saniyede bir topluca; .yaz(true) hemen) · .bolum(ad) · .acik(ad) önceki bölüm bitti mi · .ders(anahtar) → kaçıncı kez (1'den) · .sil() · .bitir(ad,{yildiz}) · .ilk() yeni oyun mu */
 (function () {
   'use strict';
