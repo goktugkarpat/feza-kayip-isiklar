@@ -3,7 +3,7 @@
    ESYA.sinif() · .uygun(e) bu kahraman kullanabilir mi · .yakisir(e) ona düşer mi (ortak eşyada `kim`) · .var(kod) · .takili(yuva) → e|null · .giyim() → {silah:kod,…, duzey:{yuva:n}} (GIYSI.giydir için) · .tak(kod,{elle}) · .ver(kod) → {e, yeni, daha, artti} · .canta() → bu sınıfın kullanabildikleri [e] · .kayit(kod) → {duzey 0..3, yeni}
    .puan(e) · .daha(e) → -1|0|1 (takılıya göre) · .kilitli(yuva) · .goruldu(kod) · .havuz(bolum) → bu sınıf için [kod] · .takim() → {n:0..3, tam, kod} · .toz() → büyüyecek takılı eşya e|null · .buyut(kod?) yıldız tozu: takılı eşya bir düzey büyür → e|null
    ESYA.toplam() (paylaşılan nesne, saklama): {guc (mutlak; seviye dahil), kalp: 5'e EK, hiz ×, vurusHizi ×, para ×, kalpDusme ×, buyuGuc ×, buyuBekle ×, itme ×, iksir +n, ileri u, tilsim, element: takılı taş|null, cift: takım tamam → yetenek 1 iki kez}
-   Kahraman oyun açılınca seçilir, oyun içinde değişmez; her kahramanın takımı ayrı saklanır. Başka sınıfın eşyası hiçbir yerde listelenmez, takılmaz, düşmez; kayıttan da silinmez.
+   Tek kahraman savaşçıdır. Başka sınıfın eşyası hiçbir yerde listelenmez, takılmaz, düşmez; kayıttan da silinmez.
    Olay: 'esya'{e,yeni} · 'takildi'{yuva,e} · 'buyudu'{e,duzey} · 'takimTamam'{sinif}. Bayrak: &esya=kod,kod · &acikhepsi. */
 (function () {
   'use strict';

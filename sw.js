@@ -3,7 +3,7 @@
    Eski önbellekleri silerken YALNIZ 'feza-kayip-isiklar-' ile başlayanları siler (aynı sitedeki diğer oyunlara dokunmaz). */
 'use strict';
 const PREFIX = 'feza-kayip-isiklar-';
-const SURUM = '76bfa77d49';
+const SURUM = '87b8500899';
 const CACHE = PREFIX + 'v' + SURUM;
 const DOSYALAR = [
   './',
@@ -38,9 +38,7 @@ const DOSYALAR = [
   'muzik/m_koy.js',
   'muzik/m_ocak.js',
   'muzik/m_orman.js',
-  'resim/arayuz_buyucu.webp',
   'resim/arayuz_feza.webp',
-  'resim/arayuz_karma.webp',
   'resim/arayuz_savasci.webp',
   'sesler/anlatici.js',
   'src/anlatici.js',
@@ -130,7 +128,6 @@ const DOSYALAR = [
   'src/oyun.js',
   'src/oyuncu.js',
   'src/savas.js',
-  'src/secim.js',
   'src/sekil.js',
   'src/ses.js',
   'src/silah.js',

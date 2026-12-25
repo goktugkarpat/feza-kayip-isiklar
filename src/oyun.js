@@ -22,13 +22,8 @@
     v = v || {}; gorun(false); if (var_('HARITA', 'ac')) { BOLUM.kapat(); KAYIP.git('harita'); return dene('HARITA.ac', function () { return Promise.resolve(HARITA.ac(v)); }, 20); }
     BOLUM.kapat(); KAYIP.git('harita'); var e = ekran(SIRA.map(function (a, i) { return '<button class="k-bol" data-b="' + a + '"' + (KAYIT.acik(a) ? '' : ' disabled') + '>' + (i + 1) + '</button>'; }).join('')); e.querySelectorAll('button').forEach(function (x) { x.onclick = function () { O.bolum(x.dataset.b); }; });
   }
-  async function hikaye(ad) { if (B.atla || !var_('HIKAYE', 'oynat')) return; KAYIP.git('sahne'); var yk = O.yuklenen; O.yuklenen = false; gorun(false); ekranlariKapat(); await perde('#1a1440', 0); await dene('HIKAYE ' + ad, function () { return Promise.resolve(HIKAYE.oynat(ad)); }, 120); while (window.SECIM && SECIM.surer) await gec(.1); O.yuklenen = yk; }
+  async function hikaye(ad) { if (B.atla || !var_('HIKAYE', 'oynat')) return; KAYIP.git('sahne'); var yk = O.yuklenen; O.yuklenen = false; gorun(false); ekranlariKapat(); await perde('#1a1440', 0); await dene('HIKAYE ' + ad, function () { return Promise.resolve(HIKAYE.oynat(ad)); }, 120); O.yuklenen = yk; }
   function ekranlariKapat() { ekran(''); ['GIRIS', 'HARITA'].forEach(function (a) { if (var_(a, 'kapat')) try { window[a].kapat(); } catch (e) { KAYIP.hata(a + '.kapat', e); } }); }
-  /* giriş ekranından her çıkışta önce kahraman seçilir (ilk oyunda seçim açılış hikâyesinin sonunda gelir) */
-  async function kahraman() {
-    if (mesgul || KAYIP.durumu !== 'giris' || B.sinif || B.atla || !KAYIT.oku().sinifSecildi || !window.SECIM || !var_('HIKAYE', 'secim')) return;
-    mesgul = 1; try { await perde('#1a1440', 1); var s = HIKAYE.secim(); ekranlariKapat(); gorun(false); await perde('#1a1440', 0); await s; await perde('#1a1440', 1); } catch (e) { KAYIP.hata('kahraman', e); } finally { mesgul = 0; }
-  }
   async function bolum(ad, o) {
     if (mesgul) return; mesgul = 1; O.yuklenen = true; o = o || {}; try {
       var t = BOLUM.tanimlar[ad], renk = t && t.renk && t.renk.perde || '#1a1440'; await perde(renk, 1);
@@ -45,10 +40,10 @@
   }
   var O = window.OYUN = {
     yuklenen: false, sira: SIRA,
-    oyna: async function () { if (mesgul) return; await kahraman(); var s = KAYIT.oku().son; if (KAYIT.ilk()) return O.bolum('orman'); if (s && !KAYIT.bolum(s).bitti) return O.bolum(s); return perdeli(harita, {}); },
+    oyna: function () { if (mesgul) return; var s = KAYIT.oku().son; if (KAYIT.ilk()) return O.bolum('orman'); if (s && !KAYIT.bolum(s).bitti) return O.bolum(s); return perdeli(harita, {}); },
     bolum: function (ad, o) { return bolum(ad, Object.assign({}, o)); },
     sonraki: function () { var a = SIRA.filter(function (x) { return !KAYIT.bolum(x).bitti; })[0]; return a ? O.bolum(a) : perdeli(harita, {}); },
-    harita: async function (v) { if (mesgul) return; await kahraman(); return perdeli(harita, v || {}); }, bastan: function () { var b = BOLUM.simdi; if (b) return O.bolum(b.ad, { hizli: true }); }, evden: function () { return perdeli(harita, {}); }, giris: function () { return perdeli(giris); },
+    harita: function (v) { return perdeli(harita, v || {}); }, bastan: function () { var b = BOLUM.simdi; if (b) return O.bolum(b.ad, { hizli: true }); }, evden: function () { return perdeli(harita, {}); }, giris: function () { return perdeli(giris); },
     git: function (d, v) {
       if (d === 'giris') return O.giris(); if (d === 'harita') return O.harita(v); if (d === 'mola') return KAYIP.mola(true);
       if (d === 'canta') { if (KAYIP.durumu === 'canta' || mesgul) return; onceki = KAYIP.durumu; return var_('CANTA', 'ac') ? CANTA.ac() : KAYIP.git('canta'); }   // çanta açık: oyun donar, herKare sürer

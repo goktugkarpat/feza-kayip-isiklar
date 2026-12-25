@@ -3,7 +3,7 @@
 5 yaşındaki Feza için yapılmış, tahta kılıçlı ve büyülü bir macera oyunu.
 Pırıl'ın kardeşi yumurtasından çıkmak üzeredir. Tam o sırada sakar Büyücü Hokus yumurtanın altı ışığını şapkasıyla çalar.
 Ama şapkası deliktir: ışıklar altı büyülü diyara saçılır, her birini bir kral yutar ve şişip huysuz bir deve dönüşür.
-Feza kahramanını seçer, dostlarıyla yola çıkar ve ışıkları tek tek geri getirir. Peki, yumurtanın içinde kim var?
+Feza savaşçı kıyafetini giyer, dostlarıyla yola çıkar ve ışıkları tek tek geri getirir. Peki, yumurtanın içinde kim var?
 
 Korkutucu hiçbir şey yoktur: yaratıklar yalnızca büyülenmiştir. Yenilince büyü çözülür ve sevimli hâllerine dönerler; devler de dost olur.
 Feza okuma bilmediği için ekranda yazı yoktur; her şey anlatıcının sesiyle, resimlerle ve ışıklarla anlatılır.
@@ -14,30 +14,25 @@ Feza okuma bilmediği için ekranda yazı yoktur; her şey anlatıcının sesiyl
 
 ![Işıkları çalınan yumurta](ekran/yumurta.jpg)
 
-## Üç kahraman, dokuz yetenek
+## Savaşçı Feza ve üç yeteneği
 
-Feza oyunu her açtığında kahramanını seçer; oynarken o kahraman değişmez ve yalnız onun eşyaları çıkar. Başka gün başka kahraman seçebilir: her kahramanın eşyaları ayrı saklanır, bölümler ve seviye ortaktır. Yanlış seçim yoktur, üçü de her bölümü bitirir.
+Feza güçlü bir savaşçıdır; tahta kılıçlar, sopalar ve çekiçlerle yakından vurur. Seçim ekranı yoktur: Oyna'ya basınca macera başlar.
 
-![Kahraman seçimi](ekran/kahramanlar.jpg)
-
-| Kahraman | Nasıl oynar | 1. yetenek | 2. yetenek | 3. yetenek (büyük) |
-|---|---|---|---|---|
-| **Savaşçı** | Yakından, güçlü tahta kılıçla | **Ejder Hamlesi**: altın ejderhayla ileri atılır | **Kılıç Kasırgası**: yapraklı hortum gibi döner | **Dağ Atlayışı**: göğe zıplar, yere inince taş yapraklar açılır |
-| **Büyücü** | Uzaktan, ışıltılı asayla | **Işık Okları**: hedefini kendi bulan beş yıldız | **Buz Çiçeği**: yaramazları donduran dev çiçek | **Yıldız Bahçesi**: gülen yıldızlar yağar |
-| **Karma** | Bir elde kılıç, bir elde değnek | **Hilal Dalgası**: gidip geri gelen hilal | **Işık Bağı**: çevresinde dönen, onu koruyan kılıçlar | **Gökkuşağı Mührü**: gökkuşağı ejderhaları |
+- **Ejder Hamlesi:** altın ejderhayla ileri atılır.
+- **Kılıç Kasırgası:** yapraklı hortum gibi döner.
+- **Dağ Atlayışı** (en büyüğü): göğe zıplar, yere inince ışık dalgası yayılır.
 
 Yetenekler sırayla açılır ve Feza güçlendikçe kendiliğinden büyür. Puan dağıtmak, seçim yapmak gerekmez.
 
 | | |
 |---|---|
-| ![Savaşçı, Kor Dağı](ekran/savasci.jpg) | ![Büyücü, Fısıltı Ormanı](ekran/buyucu.jpg) |
-| ![Karma, Rüzgâr Adaları](ekran/karma.jpg) | ![Çanta](ekran/canta.jpg) |
+| ![Savaşçı, Kor Dağı](ekran/savasci.jpg) | ![Çanta](ekran/canta.jpg) |
 
 ## Eşyalar
 
 Eşya az çıkar ama her biri fark ettirir: yeni kılıç başka vurur, başlık, zırh ve pelerin Feza'nın üstünde görünür ve bir iş yapar.
 Büyü taşı takınca üç yeteneğin de rengi ve gücü değişir: rüzgâr, köpük, buz, şimşek, ejder.
-Aynı eşya bir daha çıkmaz; onun yerine yıldız tozu gelir ve takılı eşyayı büyütür. Her kahramanın bir de özel takımı vardır.
+Aynı eşya bir daha çıkmaz; onun yerine yıldız tozu gelir ve takılı eşyayı büyütür. Savaşçının bir de özel takımı vardır.
 
 ## Altı diyar
 
@@ -82,7 +77,7 @@ Biten diyar yeniden oynanabilir: önce gümüş, sonra altın olur; yaratıklar 
 ## Ebeveyn için
 
 - **Sessiz açmak:** adresin sonuna `?sessiz` ekle (bu açılışta ilerleme kaydedilmez).
-- **Doğrudan bir diyar:** `?bolum=orman&atla` (diğerleri: koy, ocak, gok, kor, kale). Kahraman seçmek için `&sinif=savasci` (ya da buyucu, karma), deve gitmek için `&dev`, bütün diyarları açmak için `?acikhepsi` ekle.
+- **Doğrudan bir diyar:** `?bolum=orman&atla` (diğerleri: koy, ocak, gok, kor, kale). Deve gitmek için `&dev`, bütün diyarları açmak için `?acikhepsi` ekle.
 - **Kayıt:** ilerleme o cihazda saklanır.
 - **Göndermek:** `yayinla.command` dosyasına çift tıkla.
 

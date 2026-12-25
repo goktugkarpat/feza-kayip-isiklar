@@ -111,7 +111,6 @@
     if (D.kok) return; const K = D.kok = el('', '', document.body); K.id = 'canta'; el('cn-cerceve', '', K);
     D.kose = [[0, 0], [1, 0], [0, 1], [1, 1]].map(a => { const d = el('cn-kose', S.kose, K); d.style[a[0] ? 'right' : 'left'] = '-3px'; d.style[a[1] ? 'bottom' : 'top'] = '-3px'; d.style.transform = `scale(${a[0] ? -1 : 1},${a[1] ? -1 : 1})`; return d; });
     D.yuva = {}; for (const y of YUVA) { D.yuva[y] = el('cn-yuva', '', K); D.yuva[y].dataset.y = y; }
-    D.amblem = el('cn-amblem', '<div class="cn-mad"></div>', K); D.amblem.lastChild.appendChild(ikon(SINIF_IK[ESYA.sinif()], 256));
     D.yet = [0, 1, 2].map(i => { const q = el('cn-yet', '', K); q.dataset.i = i; return q; });
     D.durum = el('cn-durum', `<div class="cn-iki"><div class="cn-si">${S.guc}</div><div class="cn-sayi">0</div></div><div class="cn-kalpler"></div>`, K); D.sayi = D.durum.querySelector('.cn-sayi'); D.kalp = D.durum.querySelector('.cn-kalpler');
     D.panel = el('cn-panel', '', K); D.pen = el('cn-pencere', '', D.panel); D.iz = el('cn-izgara', '', D.pen); el('cn-toka', S.toka, D.panel); D.cubuk = el('cn-cubuk', '', D.panel); D.kapat = el('cn-kapat', S.kapat, K);
@@ -127,8 +126,8 @@
     if (kucuk) { sw = zw - ys - 12; sy += 8; sh -= 8; } else { sy = ust + cs * .5; sh = zh - cs * .5 - ys - 18; }
     const b = O.b = Math.round(Math.min((sh - 2 * ara) / 3, sw * .225, 154)); st.setProperty('--b', b + 'px'); st.setProperty('--db', (kucuk ? b * .72 : Math.max(76, b * .8)) + 'px'); st.setProperty('--kp', (kucuk ? 60 : 92) + 'px');
     YUVA.forEach((y, i) => { const s = D.yuva[y].style; s.left = Math.round(i < 3 ? sx : sx + sw - b) + 'px'; s.top = Math.round(sy + sh / 2 - b / 2 + ((i % 3) - 1) * Math.min((sh - b) / 2, b * 1.3)) + 'px'; });
-    const dh = Math.round(kucuk ? b * .52 : Math.max(76, b * .8) * .62), dw = Math.min(sw - 2 * b - 8, kucuk ? 999 : 300), hw = (sw - 2 * b - 2 * ara) / 2 + (kucuk ? 4 : b * .12); O.fx = sx + sw / 2; O.dy = sy + sh - dh; Object.assign(D.durum.style, { width: Math.round(dw) + 'px', height: dh + 'px', left: Math.round(O.fx - dw / 2) + 'px', top: O.dy + 'px' });
-    Object.assign(D.amblem.style, { width: cs + 'px', height: cs + 'px', left: Math.round(O.fx - cs / 2) + 'px', top: Math.round(sy + 4 - cs * .56) + 'px' });
+    const dh = Math.round(kucuk ? b * .52 : Math.max(76, b * .8) * .62), dw = Math.min(sw - 2 * b - 8, kucuk ? 999 : Math.max(300, b * .8 * 3.1)), hw = (sw - 2 * b - 2 * ara) / 2 + (kucuk ? 4 : b * .12); O.fx = sx + sw / 2; O.dy = sy + sh - dh; Object.assign(D.durum.style, { width: Math.round(dw) + 'px', height: dh + 'px', left: Math.round(O.fx - dw / 2) + 'px', top: O.dy + 'px' });
+
     /* pencere ve Feza */
     const pt = sy + 4, pb = O.dy + (kucuk ? 6 : 10); O.pen = { hw, ust: pt, alt: pb }; U.uP.value.set(W, H, kucuk ? 74 : 124, 0); U.uA.value.set(O.fx, pt + hw, hw, Math.max(.05, (pb - pt - hw) / hw));
     const fh = Math.min((pb - pt) * (kucuk ? .70 : .64), hw * 2 * 1.12), vh = 1.7 * H / fh, uz = vh / 2 / Math.tan(kam.fov * Math.PI / 360), ayak = pb - fh * .15; kam.aspect = W / H; kam.position.set(0, .85 + uz * .13, uz); kam.lookAt(0, .85, 0); kam.setViewOffset(W, H, W / 2 - O.fx - hw * .17, H / 2 - (ayak - fh / 2), W, H); kam.updateProjectionMatrix();
@@ -174,7 +173,7 @@
   function tazele() { L.forEach((o, i) => { const b = bilgi(o.kod); if (b.daha !== o.daha || b.takili !== o.takili || b.yeni !== o.yeni || b.duzey !== o.duzey) { b.d = o.d; L[i] = b; yaz(b); } }); }
   let eskiG = 0, eskiK = 0, gosG = 0;
   function durumYaz(ilk) {
-    const t = ESYA.toplam(); if (5 + t.kalp !== eskiK || ilk) { D.kalp.innerHTML = ''; for (let i = 0; i < Math.min(12, 5 + t.kalp); i++) { const d = el(!ilk && i >= eskiK ? 'yn' : '', S.kalp, D.kalp); if (d.className) ses('kalp'); } eskiK = 5 + t.kalp; }
+    const t = ESYA.toplam(); if (5 + t.kalp !== eskiK || ilk) { D.kalp.innerHTML = ''; const kn = Math.min(12, 5 + t.kalp); D.kalp.style.setProperty('--ks', kn > 5 ? Math.ceil(kn / 2) : kn); for (let i = 0; i < kn; i++) { const d = el(!ilk && i >= eskiK ? 'yn' : '', S.kalp, D.kalp); if (d.className) ses('kalp'); } eskiK = 5 + t.kalp; }
     const gG = Math.round(t.guc); if (ilk) { gosG = gG; D.sayi.textContent = gG; } else if (gG !== eskiG) { D.sayi.classList.remove('art'); void D.sayi.offsetWidth; if (gG > eskiG) D.sayi.classList.add('art'); } eskiG = gG;
   }
 

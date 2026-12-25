@@ -120,7 +120,7 @@
     var bas = t.basla || { x: 0, z: 0, yon: 0 }, X = bas.x, Z = bas.z, yon = bas.yon || 0, da = t.devAlani; if (o.dev && da) { b.alanlar.forEach(function (a) { a.bitti = true; }); if (b.devKapi) b.devKapi.ac(); X = da.x; Z = da.z + (da.r || 7) - 1.6; yon = Math.PI; }
     else if (o.alan && bul(o.alan)) { for (i = 0; i < b.alanlar.length && b.alanlar[i].ad !== o.alan; i++) b.alanlar[i].bitti = true; c = bul(o.alan); X = c.x; Z = c.z; }
     c = DUNYA.yakinBos ? DUNYA.yakinBos(X, Z, .5) : null; if (c) { X = c.x; Z = c.z; } OYUNCU.koy(X, Z, yon); b.kapaliYol = dene('yolBak', yolBak) || [];
-    KAMERA.izle(OYUNCU, { ileri: 1.2 }); KAMERA.kur({ boy: 10.4, hedef: { x: X, z: Z }, sinir: t.harita && t.harita.sinir || null });
+    KAMERA.izle(OYUNCU, { ileri: 1.2 }); KAMERA.kur({ boy: 11.8, hedef: { x: X, z: Z }, sinir: t.harita && t.harita.sinir || null });
     if (window.EFEKT && EFEKT.hava) dene('hava', function () { EFEKT.hava(t.hava || null); });
     if (MV.isitParca && MV.hazir) await deneS('ısıtma', function () { return MV.isitParca(SAHNE.sahne, null, true); }, 15); if (MV.hiz && MV.hiz.isin) await deneS('bölüm ısıtması', function () { return MV.hiz.isin(bu); }, 20); if (b !== bu) return null;   // ilk açılışta MV.isit zaten ısıtır
     if (window.MUZIK && MUZIK.calis) dene('muzik', function () { MUZIK.calis(t.muzik || ad); MUZIK.yogun && MUZIK.yogun(0); }); MV.kapali = false; b.evre = 'gez'; b.hazir = true; if (!o.dev && !o.alan) b.izBek = 1.2; if (t.basla_f) dene('basla_f', function () { t.basla_f(b); }); if (o.dev) devBasla(o.evre); return b;
