@@ -1,84 +1,91 @@
-# Feza ve Pırıl: Kayıp Işıklar 🗼✨🐉
+# Feza ve Pırıl: Kayıp Işıklar
 
-5 yaşındaki Feza için yapılmış, Zelda havasında üç boyutlu, büyülü bir macera.
-Bir gece Feza'nın peluş ejderhası Pırıl canlanır: Büyük Fener sönmüştür! Feza ile Pırıl on farklı diyarı dolaşıp
-fenerin kayıp ışıklarını bulur, her diyarın büyük ve huysuz dostunu neşelendirir ve ışıkları fenere geri taşır.
+5 yaşındaki Feza için yapılmış, tahta kılıçlı ve büyülü bir macera oyunu.
+Pırıl'ın kardeşi yumurtasından çıkmak üzeredir. Tam o sırada sakar Büyücü Hokus yumurtanın altı ışığını şapkasıyla çalar.
+Ama şapkası deliktir: ışıklar altı büyülü diyara saçılır, her birini bir kral yutar ve şişip huysuz bir deve dönüşür.
+Feza kahramanını seçer, dostlarıyla yola çıkar ve ışıkları tek tek geri getirir. Peki, yumurtanın içinde kim var?
 
-Korkutucu hiçbir şey yoktur; düşmanlar aslında huysuzdur, neşelenince ışıl ışıl olurlar. Feza okuma bilmediği için
-her şey Feza'nın, anlatıcının sesiyle ve simgelerle anlatılır. Dünya Haritası'nda fener ortadadır, on ada onun etrafını sarar.
+Korkutucu hiçbir şey yoktur: yaratıklar yalnızca büyülenmiştir. Yenilince büyü çözülür ve sevimli hâllerine dönerler; devler de dost olur.
+Feza okuma bilmediği için ekranda yazı yoktur; her şey anlatıcının sesiyle, resimlerle ve ışıklarla anlatılır.
 
 **Oyna:** https://goktugkarpat.github.io/feza-kayip-isiklar/
 
-![Dünya Haritası](ekran/harita.jpg)
+![Giriş](ekran/giris.jpg)
 
-## Diyarlar
+![Işıkları çalınan yumurta](ekran/yumurta.jpg)
 
-1. **Işıklı Mantar Vadisi** — Şarkı mantarları, zıplatan mantarlar, sisli bir tünel ve Pırıl'ın ışık nefesi. Oyunu öğreten ilk diyar. Koca Pofuduk Mantar'ı neşelendir.
-2. **Mercan Krallığı** — Su altında köpükle dalış, kabarcık bacaları, mercan bahçeleri ve inci süsleme. Koca Kirpi Balık'la tanış.
-3. **Huysuz Orman** — Fener fidanlarını yak, kamp ateşinin başında Baba ve Kartal'la buluş, Kral Jöle'yi neşelendir.
-4. **Altın Değirmen Vadisi** — Un, su ve ateş topla, Hala'yla ışık ekmeği pişir, durmuş değirmenin çarklarını çevir.
-5. **Köstebek ve Salyangoz Mağarası** — Işık aynaları ve renk yankıları, parlayan kristaller. Bilbo da bu diyarda ekibe katılır. Usta Köstebek'i neşelendir.
+## Üç kahraman, dokuz yetenek
 
-| | |
-|---|---|
-| ![Işıklı Mantar Vadisi](ekran/mantar_vadisi.jpg) | ![Mercan Krallığı](ekran/mercan_kralligi.jpg) |
-| ![Huysuz Orman](ekran/huysuz_orman.jpg) | ![Köstebek ve Salyangoz Mağarası](ekran/magara.jpg) |
+Feza oyunun başında kahramanını seçer; çantadan istediği an değiştirebilir. Yanlış seçim yoktur.
 
-6. **Ay Tapınağı** — Ay ışığı altında taş bir tapınak. Alçak yerçekimiyle zıpla, yıldız basamaklarına çık, takımyıldızlarını uyandır.
-7. **Lav Yanardağı** — Sıcak ama güvenli nehir çarkları. Pırıl uyur, Feza onu taşır. Koca Lav Kaplumbağası'nı neşelendir.
-8. **Surlu Şehir** — Saat kulesi, unutulmuş eşyaları sahiplerine geri verme ve Huysuz Şövalye.
-9. **Ejderhanın Kalesi** — Üç yumurtayı sıcak yuvaya taşı. Tüm dostlar birlikte; Pırıl'ın ailesiyle büyük tanışma.
-10. **Büyük Fener** — Unutulmuş oyuncakları neşelendir, anıları geri getir ve fener yeniden yansın. Büyük final!
+![Kahraman seçimi](ekran/kahramanlar.jpg)
+
+| Kahraman | Nasıl oynar | 1. yetenek | 2. yetenek | 3. yetenek (büyük) |
+|---|---|---|---|---|
+| **Savaşçı** | Yakından, güçlü tahta kılıçla | **Ejder Hamlesi**: altın ejderhayla ileri atılır | **Kılıç Kasırgası**: yapraklı hortum gibi döner | **Dağ Atlayışı**: göğe zıplar, yere inince taş yapraklar açılır |
+| **Büyücü** | Uzaktan, ışıltılı asayla | **Işık Okları**: hedefini kendi bulan beş yıldız | **Buz Çiçeği**: yaramazları donduran dev çiçek | **Yıldız Bahçesi**: gülen yıldızlar yağar |
+| **Karma** | Bir elde kılıç, bir elde değnek | **Hilal Dalgası**: gidip geri gelen hilal | **Işık Bağı**: çevresinde dönen, onu koruyan kılıçlar | **Gökkuşağı Mührü**: gökkuşağı ejderhaları |
+
+Yetenekler sırayla açılır ve Feza güçlendikçe kendiliğinden büyür. Puan dağıtmak, seçim yapmak gerekmez.
 
 | | |
 |---|---|
-| ![Ay Tapınağı](ekran/ay_tapinagi.jpg) | ![Lav Yanardağı](ekran/lav_yanardagi.jpg) |
-| ![Surlu Şehir](ekran/surlu_sehir.jpg) | ![Ejderhanın Kalesi](ekran/ejderha_kalesi.jpg) |
+| ![Savaşçı, Kor Dağı](ekran/savasci.jpg) | ![Büyücü, Fısıltı Ormanı](ekran/buyucu.jpg) |
+| ![Karma, Rüzgâr Adaları](ekran/karma.jpg) | ![Çanta](ekran/canta.jpg) |
 
-![Büyük Fener](ekran/buyuk_fener.jpg)
+## Eşyalar
 
-Her diyarın sonunda boss neşelenir, ışık topu Pırıl'a gider, fenerin bir yüzü yanar ve bir sonraki diyar için ipucu verilir.
-Diyarlar arasında kısa bir yolculuk sahnesi vardır (atlanabilir).
+Eşya az çıkar ama her biri fark ettirir: yeni kılıç başka vurur, başlık, zırh ve pelerin Feza'nın üstünde görünür ve bir iş yapar.
+Büyü taşı takınca üç yeteneğin de rengi ve gücü değişir: rüzgâr, köpük, buz, şimşek, ejder.
+Aynı eşya bir daha çıkmaz; onun yerine yıldız tozu gelir ve takılı eşyayı büyütür. Her kahramanın bir de özel takımı vardır.
 
-**Dostlar:** Pırıl (hep yanında), Baba ve Kartal, Hala, Bilbo. Zor anda yardıma gelirler.
-**Pırıl'ın güçleri** diyarlarla birlikte geri gelir: ışık nefesi, köpük kalkanı, kanat rüzgârı, kalp tozu.
+## Altı diyar
 
-## Nasıl açılır
+Her diyarda tek bir yol arkadaşı gelir ve sonunda bir dev bekler. Her devin oyunu bambaşkadır. Yol arkadaşı yardım eder ama işi hep Feza bitirir.
 
-- **İnternette:** https://goktugkarpat.github.io/feza-kayip-isiklar/
-- **iPad'de uygulama gibi (önerilen):**
-  1. iPad'de **Safari**'yi aç ve yukarıdaki adrese git.
-  2. **Paylaş** düğmesine dokun (kutudan yukarı çıkan ok).
-  3. Listeden **Ana Ekrana Ekle**'yi seç, sonra **Ekle**'ye dokun.
-  4. Ana ekrandaki simgeye dokununca oyun tam ekran, uygulama gibi açılır.
-  5. İlk açılışta internet gerekir; dosyalar indikten sonra **internetsiz de çalışır**.
-- **Bilgisayarda:** klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez.
-- **Sessiz açma:** adresin sonuna `?sessiz` ekle.
-- **Yeni sürüm gelince:** internet varken oyunu kapatıp yeniden aç; kendiliğinden güncellenir.
+| | Diyar | Yol arkadaşı | Dev |
+|---|---|---|---|
+| 1 | **Fısıltı Ormanı** | Pırıl | Kurbağa kral **Vırak**: dilini kütüğe yapıştır |
+| 2 | **Köpüklü Koy** | Bilbo | **Kaptan Kabuk**: fıçısını kır, puanlı donuyla kaçsın |
+| 3 | **Kristal Ocak** | Baba | **Kral Takır**: üst üste duran taş kafaları tek tek uçur |
+| 4 | **Rüzgâr Adaları** | Kartal | **Uçurtma Ejderha**: ipini yakala, yere indir |
+| 5 | **Kor Dağı** | Hala | **Ejderha Harlı**: attığı ateş topunu ona geri vur |
+| 6 | **Şapkalı Kale** | Pırıl | **Büyücü Hokus** ve dev şapkası: hangi şapkanın altında? |
+
+![Kral Vırak](ekran/dev.jpg)
+
+Biten diyar yeniden oynanabilir: önce gümüş, sonra altın olur; yaratıklar çoğalır, daha güzel eşyalar çıkar.
 
 ## Nasıl oynanır
 
-- **Yürümek:** ekranda parmağını sürükle, Feza o tarafa yürür. Parmak uzaksa koşar.
-- **Etrafı çevirmek:** kamera Feza'yı kendiliğinden izler.
-- **Saldırı:** sağ alttaki kılıç düğmesine bas. Düşmanlar canı yanmadan neşelenir.
-- **Zıplamak:** yalnız zıplanabilen yerlerde (örneğin Ay Tapınağı'nın yıldız basamakları) çıkan, sol alttaki yıldızlı düğme ile olur. Basamağa yaklaşınca oyun zıplamaya kendisi de yardım eder. Düşünce bulut yastığı yumuşakça bırakır, can kaybolmaz.
-- **Dokunmak:** ışıklı nesnelere, sandıklara, istasyonlara dokununca küçük oyunlar açılır. Mini oyunlar sadece diyarların içindedir.
-- **Pırıl ve dostlar:** can azalınca ya da çok düşman olunca kendileri yardıma gelir.
-- **Yıldızlar:** yeni yetenek almak için kullanılır; her yetenek 1 yıldızdır, yıldızlar yavaş toplanır.
-- **Duraklatma menüsü:** Gardırop, Pırıl'ın Köşesi ve Çıkartma Albümü buradadır.
-- Klavye (ebeveyn için): **W-A-S-D / oklar** yürür, **Z** zıplar, **Q** iksir içer, **E** satıcıyla konuşur.
+- **Yürümek:** sol tarafa parmağını koy ve sürükle.
+- **Vurmak:** sağ alttaki en büyük düğmeye bas; basılı tutunca art arda vurur.
+- **Yetenekler:** büyük düğmenin çevresindeki resimli düğmelere bas. Dolunca parlar; hedefi kendisi bulur.
+- **Pembe şişe:** kalp eksilince çıkar, kalpleri doldurur.
+- **Çanta:** sağ üstteki çantaya dokun, eşyaya dokun, Feza hemen giysin. Üstteki üç resimden kahraman değişir.
+- **İşaretler:** altın halka "buraya", yumuşak turuncu-kırmızı ışık "kaç", başının üstünde yıldızlar dönen dev "şimdi vur" demektir.
+- Kalpler biterse Feza ışıkla sarılır ve yakında yeniden kalkar; hiçbir şey kaybolmaz. Oyun, zorluğu Feza'ya göre kendisi ayarlar.
 
-## Ebeveyn için notlar
+## Nasıl açılır
 
-- **Doğrudan bir diyarı açmak:** `?bolum=mantar&hepsiacik` (diğerleri: mercan, orman, degirmen, magara, mabet, yanardag, sehir, kale, fener). `?hepsiacik` bütün diyarları açar.
-- **Dünya Haritası:** ilk oyunda yalnız biten ve sıradaki diyar açıktır; oyun bir kez bitince hepsi serbest olur.
-- **Kayıt:** ilerleme tarayıcıda (iPad'de Safari'de) saklanır.
-- **Süre:** bir oturum yaklaşık 10–15 dakikalık bir diyardır; bütün oyun yaklaşık 2 saat 20 dakika sürer. Oyun istenen yerde bırakılıp sonra devam edilir.
-- **GitHub'a göndermek:** klasördeki `yayinla.command` dosyasına çift tıkla.
+- **iPad'de uygulama gibi (önerilen):**
+  1. iPad'de **Safari**'yi aç ve yukarıdaki adrese git.
+  2. **Paylaş** düğmesine dokun (kutudan yukarı çıkan ok).
+  3. **Ana Ekrana Ekle**'yi seç, sonra **Ekle**'ye dokun.
+  4. Oyunu ana ekrandaki simgesinden aç.
+  5. İlk açılışta internet gerekir (yaklaşık 28 MB). Oyun bir iki dakika açık kaldıktan sonra **internetsiz de çalışır**.
+- **Bilgisayarda:** klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez.
+- **Eski oyun iPad'de yüklüyse:** silmeye gerek yok; internet varken aç, yenisi gelir. Yeni oyun baştan başlar. Ana ekrandaki resim eski kalırsa simgeyi silip yeniden ekle.
+- **Yeni sürüm gelince:** internet varken aç, birkaç dakika sonra kapatıp yeniden aç.
+
+## Ebeveyn için
+
+- **Sessiz açmak:** adresin sonuna `?sessiz` ekle (bu açılışta ilerleme kaydedilmez).
+- **Doğrudan bir diyar:** `?bolum=orman&atla` (diğerleri: koy, ocak, gok, kor, kale). Kahraman seçmek için `&sinif=savasci` (ya da buyucu, karma), deve gitmek için `&dev`, bütün diyarları açmak için `?acikhepsi` ekle.
+- **Kayıt:** ilerleme o cihazda saklanır.
+- **Göndermek:** `yayinla.command` dosyasına çift tıkla.
 
 ## Yapım
 
 Bu oyun, Feza'nın babası **Göktuğ Karpat** (@goktugkarpat) ile yapay zekâ yardımcıları **Claude Code** (Anthropic), **Codex** (OpenAI) ve **Antigravity** (Google) birlikte çalışarak yapılmıştır.
-Fikirler, hikâye ve kararlar ailenindir; kod, 3B modeller, bölüm tasarımları ve düzenlemeler bu yardımcılarla birlikte yazılmıştır.
-GitHub'daki kayıtlarda bu yardımcılar ortak yazar olarak görünür: [Claude](https://github.com/claude) ve [Codex](https://github.com/codex).
-Oyun yalnızca Feza için, kâr amacı olmadan yapılmış bir aile projesidir.
+Fikirler ve kararlar ailenindir. Oyun yalnızca Feza için, kâr amacı olmadan yapılmış bir aile projesidir.

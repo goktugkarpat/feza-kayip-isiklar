@@ -1,144 +1,31 @@
 <!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Kayıp Işıklar">
-<meta name="theme-color" content="#1d2250">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" href="icons/icon-192.png">
-<title>Feza ve Pırıl: Kayıp Işıklar</title>
+<html lang="tr"><head><meta charset="utf-8"><title>Feza ve Pırıl: Kayıp Işıklar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Feza süslü tahta kılıcıyla altı büyülü diyarı gezer, komik devleri dost yapar, kayıp ışıkları bulur.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kayıp Işıklar"><meta name="application-name" content="Kayıp Işıklar"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#1a1440">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<!-- Yükleme perdesi: dosya beklemeden ilk karede görünür. Işıklar PERDE(k) ile gerçek hazırlık payına göre yanar (src/cekirdek.js). -->
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a2f5a; touch-action: none; overscroll-behavior: none; }
-  canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-    background: radial-gradient(circle at 50% 44%, #2c5da6 0%, #163a78 42%, #0a1d40 100%); color: #fff; font: 800 26px "Avenir Next", system-ui, sans-serif; z-index: 50; }
-  /* açılış: küçük Büyük Fener (ışığı iki yana yanıp söner) + zıplayan üç ışık — oyun içindeki yükleme perdesiyle aynı */
-  #loading .ld { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  #loading .ld svg { width: 132px; height: 176px; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0, 8, 30, .45)); }
-  #loading .ldb { opacity: .05; animation: ldbeam 2.4s ease-in-out infinite; } #loading .ldb2 { animation-delay: -1.2s; }
-  @keyframes ldbeam { 0%, 100% { opacity: .04; } 50% { opacity: .9; } }
-  #loading .ldd { display: flex; gap: 12px; }
-  #loading .ldd i { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe6, #ffd86b 55%, #f2a93a); box-shadow: 0 0 10px rgba(255, 214, 90, .85); animation: lddot 1.1s ease-in-out infinite; }
-  #loading .ldd i:nth-child(2) { animation-delay: .16s; } #loading .ldd i:nth-child(3) { animation-delay: .32s; }
-  @keyframes lddot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-14px) scale(1.12); } }
-</style>
-<link rel="stylesheet" href="src/ui.css">
-<link rel="stylesheet" href="src/hub.css">
-<link rel="stylesheet" href="src/harita.css">
-<link rel="stylesheet" href="src/gecis.css">
-<link rel="stylesheet" href="src/baslik.css">
-</head>
-<body>
-<canvas id="c"></canvas>
-<div id="loading"><div class="ld"><svg viewBox="0 0 120 160" aria-hidden="true"><defs><radialGradient id="ldG"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd86b" stop-opacity=".35"/><stop offset="1" stop-color="#ffd86b" stop-opacity="0"/></radialGradient><linearGradient id="ldR" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="124" y2="0"><stop offset="0" stop-color="#fff8d2"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></linearGradient><linearGradient id="ldL" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="-4" y2="0"><stop offset="0" stop-color="#fff8d2"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></linearGradient></defs><path class="ldb" d="M60 39L124 20V58Z" fill="url(#ldR)"/><path class="ldb ldb2" d="M60 39L-4 20V58Z" fill="url(#ldL)"/><circle cx="60" cy="39" r="30" fill="url(#ldG)"/><path d="M18 142Q28 126 46 127H74Q92 126 102 142Q60 153 18 142Z" fill="#4a5f9a"/><path d="M48 51L44 128H76L72 51Z" fill="#fff6e8"/><path d="M46.9 70H73.1L73.7 82H46.3Z" fill="#ff9fc0"/><path d="M45.7 94H74.3L74.9 106H45.1Z" fill="#7fd0f0"/><path d="M48 51L44 128H52L54 51Z" fill="#fff" opacity=".55"/><circle cx="60" cy="88" r="3.2" fill="#ffd86b"/><path d="M55 128V119Q60 113 65 119V128Z" fill="#c98a52"/><rect x="41" y="46" width="38" height="6" rx="3" fill="#6fb6e8"/><rect x="47" y="29" width="26" height="18" rx="4" fill="#ffe58a" stroke="#f3e2b8" stroke-width="2"/><rect x="51" y="32" width="18" height="12" rx="3" fill="#fffbe6"/><path d="M43 30Q60 9 77 30Z" fill="#ff8fb8"/><circle cx="60" cy="13" r="3.4" fill="#ffd86b"/><path d="M8 151q8-4 16 0t16 0t16 0t16 0t16 0t16 0t16 0" stroke="#bfe6ff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/></svg><div class="ldd"><i></i><i></i><i></i></div></div><div>Yükleniyor…</div></div>
-<script src="vendor/three.js"></script>
-<script src="src/00_i18n.js"></script>
-<script src="sesler.js"></script>
-<script src="src/00_core.js"></script>
-<script src="src/01_textures.js"></script>
-<script src="src/02_audio.js"></script>
-<!-- ses satırları (SES): Object.assign(AUD.LINES, {...}); sonraki dosya aynı anahtarı ezer -->
-<script src="src/02l_oyun.js"></script>
-<script src="src/02l_hikaye.js"></script>
-<script src="src/02l_yuva.js"></script>
-<script src="src/02l_piril.js"></script>
-<script src="src/02l_arayuz.js"></script>
-<!--02L-->
-<script src="src/02l_mantar.js"></script>
-<script src="src/02l_mercan.js"></script>
-<script src="src/02l_orman.js"></script>
-<script src="src/02l_degirmen.js"></script>
-<script src="src/02l_magara.js"></script>
-<script src="src/02l_mabet.js"></script>
-<script src="src/02l_yanardag.js"></script>
-<script src="src/02l_sehir.js"></script>
-<script src="src/02l_kale.js"></script>
-<script src="src/02l_fener.js"></script>
-<!--/02L-->
-<script src="src/03_fx.js"></script>
-<script src="src/03g_atmosfer.js"></script>
-<script src="src/03p_performans.js"></script>
-<script src="src/04_feza.js"></script>
-<script src="src/04_esyalar.js"></script>
-<!-- Pırıl (PIRIL3D): model, takip, yetenekler (motor uyumu: BILBO / BILBO_FOLLOW / BILBO_FUN takma adları) -->
-<script src="src/04_piril.js"></script>
-<script src="src/04_piril_takip.js"></script>
-<script src="src/04_piril_guc.js"></script>
-<!--04Y-->
-<script src="src/04_bilbo.js"></script>
-<script src="src/04_bilbo_takip.js"></script>
-<script src="src/04_baba.js"></script>
-<script src="src/04_kartal.js"></script>
-<script src="src/04_hala.js"></script>
-<script src="src/04_ejderha.js"></script>
-<!--/04Y-->
-<script src="src/05_enemies.js"></script>
-<script src="src/05a_huysuz_kayit.js"></script>
-<script src="src/05c_boss_davranis.js"></script>
-<!--05Z-->
-<script src="src/05z_mantar.js"></script>
-<script src="src/05z_mercan.js"></script>
-<script src="src/05z_orman.js"></script>
-<script src="src/05z_degirmen.js"></script>
-<script src="src/05z_magara.js"></script>
-<script src="src/05z_mabet.js"></script>
-<script src="src/05z_yanardag.js"></script>
-<script src="src/05z_sehir.js"></script>
-<script src="src/05z_kale.js"></script>
-<script src="src/05z_fener.js"></script>
-<!--/05Z-->
-<!-- bölüm dosyaları: tools/liste.py işaretler arasını var olan dosyalarla doldurur -->
-<script src="src/06a_bolum_kayit.js"></script>
-<script src="src/06y_odakit.js"></script>
-<script src="src/07m_kit.js"></script>
-<script src="src/07m_agac.js"></script>
-<script src="src/07m_dekor.js"></script>
-<script src="src/07m_kit_e567.js"></script>
-<script src="src/07m_dekor_magara.js"></script>
-<script src="src/07m_dekor_mabet.js"></script>
-<script src="src/07m_dekor_yanardag.js"></script>
-<script src="src/07m_kit_yapi.js"></script>
-<script src="src/07m_dekor_sehir.js"></script>
-<script src="src/07m_dekor_kale.js"></script>
-<script src="src/07m_dekor_fener.js"></script>
-<script src="src/07m_kit_ortak.js"></script>
-<script src="src/07m_dekor_orman.js"></script>
-<script src="src/07m_dekor_degirmen.js"></script>
-<script src="src/07m_dekor_mercan.js"></script>
-<!--06Z-->
-<script src="src/06z_mantar.js"></script>
-<script src="src/06z_mercan.js"></script>
-<script src="src/06z_orman.js"></script>
-<script src="src/06z_degirmen.js"></script>
-<script src="src/06z_magara.js"></script>
-<script src="src/06z_mabet.js"></script>
-<script src="src/06z_yanardag.js"></script>
-<script src="src/06z_sehir.js"></script>
-<script src="src/06z_kale.js"></script>
-<script src="src/06z_fener.js"></script>
-<!--/06Z-->
-<script src="src/06b_bolum_sirasi.js"></script>
-<script src="src/06_level.js"></script>
-<script src="src/07_game.js"></script>
-<script src="src/08_skills.js"></script>
-<script src="src/08m_minigame.js"></script>
-<script src="src/08j_his.js"></script>
-<script src="src/08n_mini_oyunlar.js"></script>
-<script src="src/10_story.js"></script>
-<script src="src/09m_harita_art.js"></script>
-<script src="src/09m_harita.js"></script>
-<script src="src/09t_gecis.js"></script>
-<script src="src/09_ui.js"></script>
-<script src="src/09h_hub.js"></script>
-<script src="src/09t_baslik.js"></script>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#1a1440;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#sahne{position:fixed;inset:0}#acilis{position:fixed;inset:0;z-index:1000;overflow:hidden;background:radial-gradient(circle at 50% 46%,#4b3aa0,#2a1f6c 48%,#140e38);transition:opacity .4s}.acildi #acilis{opacity:0;pointer-events:none}
+#acilis svg{position:absolute;left:50%;top:50%;width:min(80vw,80vh);height:min(80vw,80vh);transform:translate(-50%,-50%);overflow:visible;transition:transform .4s cubic-bezier(.5,0,.8,.5)}.acildi #acilis svg{transform:translate(-50%,-50%) scale(1.25)}
+#acilis .ys{opacity:.2;filter:saturate(.2);transform-box:fill-box;transform-origin:center;transform:scale(.72);transition:transform .42s cubic-bezier(.3,1.9,.5,1),opacity .15s,filter .15s}#acilis .ys.yan{opacity:1;filter:none;transform:scale(1.1)}
+#acilis .yumurta{transform-box:fill-box;transform-origin:50% 92%;animation:ac-y 2.2s ease-in-out infinite}@keyframes ac-y{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-6deg)}76%{transform:rotate(6deg)}84%{transform:rotate(-4deg)}92%{transform:rotate(3deg)}}
+</style></head>
+<body><div id="sahne"></div>
+<div id="acilis" aria-hidden="true"><!--PERDE--><svg viewBox="0 0 400 400"><defs><radialGradient id="p-h"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".6"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient><linearGradient id="p-y" x1=".2" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset=".55" stop-color="#f7c9e6"/><stop offset="1" stop-color="#a77be0"/></linearGradient><radialGradient id="p-i" cx=".4" cy=".35"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffd652"/><stop offset="1" stop-color="#f28a1c"/></radialGradient></defs>
+<circle cx="200" cy="205" r="150" fill="url(#p-h)"/><g class="yumurta"><path d="M200 110c44 0 72 62 72 108 0 42-32 70-72 70s-72-28-72-70c0-46 28-108 72-108z" fill="url(#p-y)" stroke="#2b1540" stroke-width="7"/><path d="M152 176q14-34 34-42" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".85"/><g fill="#8f63d6" opacity=".55"><circle cx="232" cy="178" r="13"/><circle cx="168" cy="232" r="16"/><circle cx="226" cy="246" r="10"/><circle cx="196" cy="196" r="7"/></g></g>
+<g stroke="#2b1540" stroke-width="5" fill="url(#p-i)" stroke-linejoin="round"><circle class="ys" cx="200" cy="52" r="19"/><circle class="ys" cx="337" cy="131" r="19"/><circle class="ys" cx="337" cy="289" r="19"/><circle class="ys" cx="200" cy="368" r="19"/><circle class="ys" cx="63" cy="289" r="19"/><circle class="ys" cx="63" cy="131" r="19"/></g></svg><!--/PERDE--></div>
 <script>
-/* internetsiz çalışma (yalnız http/https; testte ?sessiz ile kapalı) */
-if ("serviceWorker" in navigator && /^https?:/.test(location.protocol) && !/[?&](sessiz|nosw)/.test(location.search)) addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+window.MV_T0 = performance.now(); window.MV_SURUM = '920a76b67b'; /* sürüm damgasını tools/sw_uret.py yazar */
+window.PERDE = function (k) { var L = document.querySelectorAll('#acilis .ys'), n = Math.round(k * L.length); for (var i = 0; i < L.length; i++) L[i].classList.toggle('yan', i < n); };
+/* Önce perde ekrana çizilir, sonra oyunun dosyaları istenir. */
+(function () {
+  var oldu, yol = function (u) { return MV_SURUM && /^https?:$/.test(location.protocol) ? u + '?s=' + MV_SURUM : u; };
+  function yukle() { if (oldu) return; oldu = 1;
+    ['style.css', 'arayuz.css', 'canta.css', 'giris.css'].forEach(function (u) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = yol(u); document.head.appendChild(l); });
+    ['lib/three.js', 'src/cekirdek.js', 'src/yukle.js'].forEach(function (u) { var s = document.createElement('script'); s.async = false; s.src = yol(u); document.body.appendChild(s); }); }
+  requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(yukle, 30); }); }); setTimeout(yukle, 400);
+})();
 </script>
-</body>
-</html>
+</body></html>

@@ -1,343 +1,154 @@
 #!/usr/bin/env python3
-"""Feza ile Pırıl: Kayıp Ejderha Işıkları – records every voice line with a natural Turkish female voice and writes sesler.js.
+"""Feza'nın Kayıp Işıkları – src/sozler.js içindeki anlatıcı sözlerini kaydeder → sesler/anlatici.js (mp3, base64; file:// altında da çalışır).
 
-Needs:  python3 -m pip install edge-tts   (internet while recording)   and ffmpeg
-Run:    python3 gen_voice.py            only new/changed lines are recorded; the rest come from .ses_onbellek/
-        python3 gen_voice.py --liste    only list every line (NEW = not recorded yet); no network
-        python3 gen_voice.py --hepsi    record everything again
+YÖNTEM: bilgisayarda çalışan açık model; hiçbir metin internete gitmez. Ses, Dinozor Vadisi, Meyve Şöleni, Pırıl'ın Uçuş Okulu ve Feza Uzay'daki anlatıcının AYNISIDIR.
+  Model : openbmb/VoxCPM2 (Apache-2.0)
+  Ses   : sesler/.anlatici_ornek.flac — gerçek kimseye ait değil; modele yazılı tarifle ("sıcak, doğal, genç kadın sesi") ürettirildi.
+  Seçim : her söz DENEME kez (hiçbiri tutmazsa 3 katına dek) üretilir; Whisper geri yazar, harfi harfine tutmayan elenir; kalanlardan doğallık puanı (DistillMOS),
+          hızı ve perdesi en iyi olan alınır. Hiçbiri tutmazsa söz KAYDEDİLMEZ, uyarı çıkar.
+  Son   : baş/son sessizliği kırpılır, -17 LUFS, tepe en çok -1,5 dB, 24 kHz mono 48k mp3.
 
-Lines: the /*SESLER*/{...}/*SESLER-SON*/ JSON block (index.html if present, else src/02_audio.js) PLUS every
-src/02l_*.js file's  Object.assign(AUD.LINES, { key: 'Türkçe cümle', ... })  (index.html load order; later files win).
-Voice tr-TR-EmelNeural; silence at the start/end is trimmed with ffmpeg; recordings are cached by text in .ses_onbellek/.
-Two deliveries of the same voice (chosen by the key, see voice_of):
-  narrator  pr_… and every other key: a calm, neutral bedtime-story teller (a touch slower, slightly lower).
-  Pırıl     pp_… (+ PIRIL_KEYS: the little praise lines): the baby dragon – the same voice a little higher and livelier,
-            like Pırıl in ../../feza-piril (+16 Hz ≈ F0 230 Hz: sweet, not a chipmunk) with a soft treble rounding.
-Output: sesler.js  →  window.VOICE_MP3 = {key: base64 mp3}  and  window.VOICE_DUR = {key: seconds}  (keys in LINES order).
-"""
-import asyncio
-import base64
-import hashlib
-import json
-import os
-import re
-import shutil
-import subprocess
-import sys
-
-try:
-    sys.stdout.reconfigure(encoding="utf-8")   # Turkish text on a Windows console
-except Exception:
-    pass
-
-import edge_tts
-import edge_tts.communicate as _etc
-
-# Oct 2026: the old Read Aloud host answers 403 in some regions (edge-tts issue #490 / PR #491); the same key works on
-# Edge's new host. On a 403 we switch hosts (and back if the new one fails).
-_KEY = "6A5AA1D4EAFF4E9FB37E23D68491D6F4"
-_HOSTS = [_etc.WSS_URL, f"wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?Ocp-Apim-Subscription-Key={_KEY}"]
-_host = {"i": 1}
-
-
-def _use_host(i):
-    _host["i"] = i % len(_HOSTS)
-    _etc.WSS_URL = _HOSTS[_host["i"]]
-    if _host["i"] == 1:
-        _etc.WSS_HEADERS["Ocp-Apim-Subscription-Key"] = _KEY
-    else:
-        _etc.WSS_HEADERS.pop("Ocp-Apim-Subscription-Key", None)
-
-
-_use_host(1)
-
-VOICE = "tr-TR-EmelNeural"
-# (rate, pitch) per delivery. Pırıl = feza-piril's p_ pitch, a little quicker: cheerful but still unhurried for a 5-year-old.
-STYLE = {
-    "anlatici": ("-12%", "-2Hz"),
-    "feza": ("+0%", "+6Hz"),
-}
-FEZA_KEYS = re.compile(r"^(b10_ad_f)$")
-# Short praise / combo lines and the mini-game lines (fixed engine names): said by Pırıl, Feza's companion.
-
-
-DEAD = re.compile(r"^(pr_giris_[1-7]|pp_giris_(ruzgar|uzgun)|pr_isik_\d|pp_guc_\d|pp_isik_sevinc|pr_final_\d|pp_final_\w+|pp_sec_\w+|pr_(atolye|col|gokkusagi)_\w+|pp_(atolye|col|gokkusagi)_\w+|pr_ilk_(kurmaliFare|topac|kagitUcak|askercik|yayliTop|altinFare|kumTopaci|kaktuscuk|kumTavsani|ruzgarGulu|altinTopac|gokkusagi\w*)|pr_ipucu_(ruzgar|yagmur|dolu|damla_yagmur)|kocaBukalemun_yarim)$")
-
-
-def voice_of(key):
-    """Only two voices: Feza (a child, his few lines) and the narrator, who reads everyone else."""
-    return "feza" if FEZA_KEYS.match(key) else "anlatici"
-
-# How words should *sound* (subtitles keep the normal spelling). Regex → spoken form.
-# Foreign words get a Turkish spelling of their pronunciation (e.g. unicorn → yunikorn).
-# Avoid short capitalised words the engine may read as abbreviations ("Aa" was read as "Anadolu Ajansı").
-PRONOUNCE = [
-    (r"(?i)\bunicorn", "yunikorn"),
-    (r"\bHu hu\b", "Huu huu"),
-    (r"\bDevam Et\b", "Devam et"),   # the button's name; a lone capitalised "Et" must not sound like an abbreviation
-    (r"\.\.\.", "."),                          # trailing dots: let the engine end the sentence calmly
-]
+Çalıştır:  python gen_voice.py                    yalnız yeni/değişen sözler
+           python gen_voice.py --liste            listele (YENİ = henüz kaydedilmemiş)
+           python gen_voice.py --yalniz=virak_gel,ov2   bunları yeniden kaydet
+           TOHUM=5000 DENEME=6 python gen_voice.py --yalniz=...   başka okuyuş arar
+           python gen_voice.py --denetle          paketteki SON kayıtları ölç ve Whisper ile yeniden yazdır
+Modeller ve Python ortamı (yalnız okunur): DINO_SES ortam değişkeni, yoksa <kullanıcı>/dino-atolye/ses_tts (kurulumu Dinozor Vadisi/gen_voice.py başında).
+Denemelerin yazıldığı yer: KAYIP_SES, yoksa <kullanıcı>/kayip-atolye/gecici/ses/ham
+Kural: "Aa", "Oo" gibi kısaltmaya benzeyen sözcük, İngilizce sözcük, üzen ya da azarlayan söz yok. Anahtarların sonundaki sayı: aynı anın çeşitleri."""
+import base64, json, os, re, subprocess, sys, time
+sys.dont_write_bytecode = True
+try: sys.stdout.reconfigure(encoding="utf-8")
+except Exception: pass
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.path.join(ROOT, ".ses_onbellek")
-OUT = os.path.join(ROOT, "sesler.js")
-
-def remove_temp(path):
-    try:
-        os.remove(path)
-    except (FileNotFoundError, PermissionError):
-        pass  # A synced Windows folder may briefly hold a finished temporary file.
-FFMPEG = "/opt/homebrew/bin/ffmpeg" if os.path.exists("/opt/homebrew/bin/ffmpeg") else shutil.which("ffmpeg")
-if not FFMPEG:
-    try:
-        import imageio_ffmpeg
-        FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
-    except ImportError:
-        pass
-FFPROBE = "/opt/homebrew/bin/ffprobe" if os.path.exists("/opt/homebrew/bin/ffprobe") else shutil.which("ffprobe")
-# 1) shorten long pauses between sentences to ~0.48 s (edge-tts leaves ~1 s), 2) keep ~40 ms before the first sound
-# and 3) ~120 ms after the last one (reverse trick trims the tail), 4) tiny fade-in against clicks.
-TRIM = ("silenceremove=stop_periods=-1:stop_threshold=-40dB:stop_duration=0.1:stop_silence=0.38,"
-        "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.04:detection=peak,"
-        "areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.12:detection=peak,"
-        "afade=t=in:d=0.03,areverse,afade=t=in:d=0.006,"
-        "loudnorm=I=-18:TP=-2:LRA=11")   # 5) the same loudness for the narrator and Pırıl
-# Pırıl: gentle high-shelf cut (-2.5 dB above ~4.5 kHz) + soft ceiling at 9.5 kHz: the pitched-up voice stays round, never sharp.
-TRIM_P = TRIM.replace("loudnorm", "treble=g=-2.5:f=4500,lowpass=f=9500,loudnorm")
+def _soz():
+    s = open(os.path.join(ROOT, "src", "sozler.js"), encoding="utf-8").read(); s = s[s.index("window.SOZLER"):]; return json.loads(s[s.index("{"):s.rindex("}") + 1])
+SOZ = _soz()
+OKUNUS = [(r"\bFeza\b", "Fezâ")]   # uzatma işareti olmazsa model "Feyza" okuyor
+OUT = os.path.join(ROOT, "sesler"); PAKET = os.environ.get("KAYIP_PAKET") or os.path.join(OUT, "anlatici.js")
+EV = os.path.expanduser("~"); ATOLYE = os.environ.get("DINO_SES") or os.path.join(EV, "dino-atolye", "ses_tts")
+HAM = os.environ.get("KAYIP_SES") or os.path.join(EV, "kayip-atolye", "gecici", "ses", "ham")
+ORNEK = os.path.join(OUT, ".anlatici_ornek.flac")
+ORNEK_METIN = "Merhaba! Bugün seninle birlikte kocaman bir ormana gidiyoruz. Bak bakalım, orada kimler varmış? Hadi, elimi tut, hiç korkma!"
+DENEME, YETER, ESIK, COKIYI, LUFS = int(os.environ.get("DENEME", 3)), 1, 3.4, 3.8, -17.0   # ESIK üstü YETER kayıt ya da COKIYI üstü tek kayıt çıkınca durur; puan hızlı okumayı ağır cezalandırır: 5 yaş için hece/sn 5,5 civarı
 
 
-def trim_chain(key):
-    return TRIM if voice_of(key) == "anlatici" else TRIM_P
+def okunus(t):
+    for a, b in OKUNUS: t = re.sub(a, b, t)
+    return t
+def sayi(n):
+    if n >= 1000: return (sayi(n // 1000) if n >= 2000 else "") + "bin" + (sayi(n % 1000) if n % 1000 else "")
+    if n >= 100: return (sayi(n // 100) if n >= 200 else "") + "yüz" + (sayi(n % 100) if n % 100 else "")
+    return "sıfır" if not n else ("", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan")[n // 10] + ("", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz")[n % 10]
+def harfler(s):
+    s = re.sub(r"\d+", lambda m: sayi(int(m[0])), s.replace("1.000", "1000").replace("1.000.000", "bir milyon"))   # Whisper sayıyı rakamla yazabilir
+    s = s.replace("I", "ı").replace("İ", "i").lower().replace("â", "a").replace("î", "i").replace("haydi", "hadi").replace("asteroid", "asteroit").replace("phobos", "fobos").replace("daymos", "deimos"); s = re.sub(r"\bgo+a?l\b", "gol", s); s = re.sub(r"\b(shoot|shot|shut)( check| çek)\b", "şut çek", s)   # "Goool" uzatması yazımda serbest; "şut çek" İngilizce yazılabiliyor
+   
+    return re.sub(r"[^a-zçğıöşü]", "", s)
+def tutar(t, k): return harfler(t) == harfler(SOZ[k])
+def oku():
+    try: s = open(PAKET, encoding="utf-8").read(); return json.loads(s[s.index("{"):s.rindex("}") + 1])
+    except Exception: return {}
+def yaz(P):
+    with open(PAKET + ".yeni", "w", encoding="utf-8", newline="\n") as f:
+        f.write("/* gen_voice.py yazar; elle değiştirme. Anlatıcı cümleleri: b mp3 (base64), s süre (sn), m metin. */\nwindow.SES_ANLATICI = {\n")
+        f.write(",\n".join(f'"{k}": ' + json.dumps(P[k], ensure_ascii=False) for k in SOZ if k in P)); f.write("\n};\n")
+    for i in range(40):   # oyun o an dosyayı okuyorsa Windows değiştirmeye izin vermez: biraz bekle
+        try: return os.replace(PAKET + ".yeni", PAKET)
+        except PermissionError: time.sleep(.25)
+    raise SystemExit("anlatici.js kilitli, yazılamadı")
+def ff():
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+def kes(x, sr, esik=-42, bas=0.04, son=0.12):
+    import numpy as np
+    n = int(sr * 0.01); e = np.array([np.sqrt(np.mean(x[i:i + n] ** 2) + 1e-12) for i in range(0, len(x) - n, n)])
+    s = np.where(20 * np.log10(e / (e.max() + 1e-9) + 1e-9) > esik)[0]
+    return x[max(0, int((s[0] * 0.01 - bas) * sr)):min(len(x), int(((s[-1] + 1) * 0.01 + son) * sr))].copy()
+def olc_lufs(x, sr):
+    import numpy as np, pyloudnorm as pyln
+    return float(pyln.Meter(sr, block_size=0.4).integrated_loudness(np.pad(x, int(sr * 0.25))))
+def duzey(x, sr):
+    import numpy as np
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
+    x = x - x.mean(); lim, n = 10 ** (-1.5 / 20), int(sr * 0.005) | 1
+    for _ in range(4):
+        x = x * 10 ** ((LUFS - olc_lufs(x, sr)) / 20); x = x * uniform_filter1d(minimum_filter1d(np.minimum(1, lim / np.maximum(np.abs(x), 1e-9)), 2 * n + 1), n)
+    a, b = int(sr * 0.008), int(sr * 0.05); x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b); return x
+def mp3(wav, k):
+    import librosa, soundfile as sf
+    x, sr = librosa.load(wav, sr=48000, mono=True); x = duzey(kes(x, sr), sr); ara, h = os.path.join(HAM, k + ".ara.wav"), os.path.join(HAM, k + ".mp3")
+    sf.write(ara, x, sr); subprocess.run([ff(), "-y", "-loglevel", "error", "-i", ara, "-ar", "24000", "-ac", "1", "-b:a", "48k", h], check=True)
+    return {"b": base64.b64encode(open(h, "rb").read()).decode(), "s": round(len(x) / sr, 2), "m": SOZ[k]}
 
 
-def spoken(text):
-    for pat, rep in PRONOUNCE:
-        text = re.sub(pat, rep, text)
-    return text
+class Kulak:
+    """geri yazma + doğallık + perde"""
+    def __init__(s):
+        os.environ["TORCH_FORCE_WEIGHTS_ONLY_LOAD"] = "1"
+        import torch, distillmos
+        from transformers import WhisperForConditionalGeneration, WhisperProcessor
+        y = os.path.join(ATOLYE, "m", "whisper")
+        if not any(f.endswith(".safetensors") for f in os.listdir(y)): y += "_turbo"   # büyük modelin ağırlığı yoksa large-v3-turbo
+        s.pr = WhisperProcessor.from_pretrained(y)
+        s.wh = WhisperForConditionalGeneration.from_pretrained(y, dtype=torch.float16, use_safetensors=True).to("cuda").eval(); s.mos = distillmos.ConvTransformerSQAModel().eval().cuda(); s.torch = torch
+    def dinle(s, x, metin):
+        """x: 16 kHz; döner: (yazılan, mos, hız, perde, puan)"""
+        import librosa, numpy as np
+        T = s.torch
+        with T.no_grad():
+            f = s.pr(x, sampling_rate=16000, return_tensors="pt").input_features.to("cuda", T.float16)
+            t = s.pr.batch_decode(s.wh.generate(f, language="tr", task="transcribe", max_new_tokens=100), skip_special_tokens=True)[0].strip(); d = float(s.mos(T.tensor(x, dtype=T.float32)[None].cuda())[0])
+        hiz = len(re.findall("[aeıioöuü]", harfler(metin))) / max(0.2, len(x) / 16000 - 0.16)
+        f0 = librosa.pyin(x.astype(np.float64), fmin=110, fmax=550, sr=16000)[0]; f0 = float(np.nanmedian(f0)) if np.isfinite(f0).any() else 110.0
+        return t, d, hiz, f0, d - 0.9 * max(0, hiz - 5.4) - 0.15 * max(0, abs(12 * np.log2(f0 / 240)) - 2)
 
 
-def _js_object(src, start):
-    """Parse a plain JS object literal of string values starting at src[start] == '{'.
-    Keys: identifiers or quoted strings; values: '…' / "…" / `…` strings (no ${}), joined with + if needed.
-    Comments (// and /* */) and a trailing comma are allowed. Returns (dict, end_index)."""
-    i, n, out = start + 1, len(src), {}
-
-    def skip(i):
-        while i < n:
-            if src[i].isspace():
-                i += 1
-            elif src.startswith("//", i):
-                j = src.find("\n", i); i = n if j < 0 else j + 1
-            elif src.startswith("/*", i):
-                j = src.find("*/", i + 2); i = n if j < 0 else j + 2
-            else:
-                break
-        return i
-
-    def string(i):
-        q = src[i]; j = i + 1; buf = []
-        esc = {"n": "\n", "t": "\t", "'": "'", '"': '"', "`": "`", "\\": "\\"}
-        while j < n and src[j] != q:
-            if src[j] == "\\":
-                c = src[j + 1]
-                if c == "u":
-                    buf.append(chr(int(src[j + 2:j + 6], 16))); j += 6; continue
-                buf.append(esc.get(c, c)); j += 2; continue
-            if q == "`" and src.startswith("${", j):
-                raise ValueError("template ${} is not supported in a voice line")
-            buf.append(src[j]); j += 1
-        return "".join(buf), j + 1
-
-    while True:
-        i = skip(i)
-        if i >= n:
-            raise ValueError("unterminated object")
-        if src[i] == "}":
-            return out, i + 1
-        if src[i] in "'\"`":
-            key, i = string(i)
-        else:
-            m = re.compile(r"[A-Za-z_$][\w$]*").match(src, i)
-            if not m:
-                raise ValueError(f"unexpected {src[i:i + 20]!r}")
-            key, i = m.group(0), m.end()
-        i = skip(i)
-        if src[i] != ":":
-            raise ValueError(f"':' expected after {key}")
-        i = skip(i + 1)
-        parts = []
-        while True:
-            if src[i] not in "'\"`":
-                raise ValueError(f"line {key}: only string values are allowed")
-            s, i = string(i); parts.append(s)
-            i = skip(i)
-            if src[i] == "+":
-                i = skip(i + 1); continue
-            break
-        out[key] = "".join(parts)
-        if src[i] == ",":
-            i += 1
+def kaydet(L):
+    import librosa, soundfile as sf, torch
+    from voxcpm import VoxCPM
+    os.makedirs(HAM, exist_ok=True); ornek = os.path.join(HAM, "ornek.wav"); x, sr = sf.read(ORNEK); sf.write(ornek, x, sr)
+    o = Kulak(); m = VoxCPM.from_pretrained(os.path.join(ATOLYE, "m", "voxcpm2"), load_denoiser=False, optimize=False); kotu = []
+    for k in L:
+        R = []
+        for i in range(3 * DENEME):   # ilk DENEME'de tutan çıkmazsa tutana dek sürer
+            wav = os.path.join(HAM, f"{k}-{i:02d}.wav"); torch.manual_seed(int(os.environ.get("TOHUM", 2000)) + 37 * i + len(k))
+            w = m.generate(text=okunus(SOZ[k]), cfg_value=(2.0, 1.7, 2.3)[i % 3], inference_timesteps=(10, 14)[i % 2], reference_wav_path=ornek, prompt_wav_path=ornek, prompt_text=ORNEK_METIN)
+            sf.write(wav, w, m.tts_model.sample_rate); x, sr = librosa.load(wav, sr=16000); t, d, hiz, f0, p = o.dinle(kes(x, sr), SOZ[k]); R.append((tutar(t, k), p, wav, t))
+            print(f"   {k}-{i:02d} {'+' if R[-1][0] else '-'} puan {p:.2f} mos {d:.2f} hız {hiz:.1f} perde {f0:.0f}  {t}", flush=True)
+            iyi = [r[1] for r in R if r[0]]
+            if iyi and (max(iyi) > COKIYI or sum(p > ESIK for p in iyi) >= YETER or i >= DENEME - 1): break
+        R.sort(key=lambda r: (r[0], r[1]), reverse=True)
+        if R[0][0]: P = oku(); P[k] = mp3(R[0][2], k); yaz(P); print("TAMAM", k, os.path.basename(R[0][2]), P[k]["s"], flush=True)
+        else: kotu.append(k); print("TUTMADI", k, flush=True)
+    return kotu
+def denetle():
+    import librosa, numpy as np
+    P = oku(); o = Kulak(); tam = 0
+    for k, q in P.items():
+        h = os.path.join(HAM, "_d.mp3"); open(h, "wb").write(base64.b64decode(q["b"])); x, sr = librosa.load(h, sr=None); t, d, hiz, f0, p = o.dinle(librosa.resample(x, orig_sr=sr, target_sr=16000), SOZ[k]); ok = tutar(t, k); tam += ok
+        a = np.abs(x); s = np.where(a > 0.01)[0]
+        print(f"{'OK  ' if ok else 'FARK'} {k:14} {len(x) / sr:.2f} sn  {olc_lufs(x, sr):6.1f} LUFS  tepe {20 * np.log10(a.max()):5.1f} dB  baş {s[0] / sr * 1000:3.0f} ms son {(len(x) - s[-1]) / sr * 1000:3.0f} ms  mos {d:.2f} hız {hiz:.1f} perde {f0:.0f}  {t}", flush=True)
+    print(f"{tam}/{len(P)} harfi harfine; eksik: {[k for k in SOZ if k not in P]}")
 
 
-def _extra_files():
-    """src/02l_*.js in index.html load order (others after, alphabetical) – later files override earlier keys, like the game."""
-    files = sorted(f for f in os.listdir(os.path.join(ROOT, "src")) if re.fullmatch(r"02l_.*\.js", f))
-    try:
-        html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-        order = [m.group(1) for m in re.finditer(r'src="src/(02l_[^"]+\.js)"', html)]
-    except OSError:
-        order = []
-    return [f for f in order if f in files]   # only files index.html really loads (02l_col / atolye / gokkusagi are old-game leftovers)
-
-
-def load_lines():
-    lines = None
-    for rel in ("index.html", os.path.join("src", "02_audio.js")):
-        path = os.path.join(ROOT, rel)
-        if not os.path.exists(path):
-            continue
-        m = re.search(r"/\*SESLER\*/(.*?)/\*SESLER-SON\*/", open(path, encoding="utf-8").read(), re.S)
-        if m:
-            print(f"lines from {rel}")
-            lines = json.loads(m.group(1))
-            break
-    if lines is None:
-        sys.exit("LINES block (/*SESLER*/ ... /*SESLER-SON*/) not found in index.html or src/02_audio.js")
-    # Every agent's own file: Object.assign(AUD.LINES, { key: 'Türkçe cümle', ... })
-    for f in _extra_files():
-        src = open(os.path.join(ROOT, "src", f), encoding="utf-8").read()
-        n = 0
-        for m in re.finditer(r"Object\.assign\(\s*AUD\.LINES\s*,\s*\{", src):
-            try:
-                d, _ = _js_object(src, m.end() - 1)
-            except (ValueError, IndexError) as e:
-                sys.exit(f"src/{f}: cannot read the AUD.LINES object ({e})")
-            for k, v in d.items():
-                if k in lines and lines[k] != v:
-                    print(f"  note: src/{f} overrides {k}")
-                lines[k] = v
-            n += len(d)
-        print(f"lines from src/{f}: {n}")
-    for k in [k for k in lines if DEAD.match(k)]:   # old-game story lines nothing in this game plays
-        del lines[k]
-    bad = [k for k, v in lines.items() if re.search(r"(^|[\s,.!?])(Aa+|Oo+|Hi+|Ee+|Uu+|Ii+)([\s,.!?]|$)", v)]
-    if bad:
-        print("WARNING: 'Aa'/'Oo'/'Hi' may be read as an abbreviation:", ", ".join(bad))
-    old = [k for k, v in lines.items() if re.search(r"Aytuğ|[Pp]asta|kurabiye", v)]
-    if old:
-        print("WARNING: old-adventure word (Aytuğ / pasta) in:", ", ".join(old))
-    return lines
-
-
-def cache_path(key, text):
-    rate, pitch = STYLE[voice_of(key)]
-    h = hashlib.md5(f"{VOICE}|{rate}|{pitch}|{trim_chain(key)}|br26|{spoken(text)}".encode("utf-8")).hexdigest()
-    return os.path.join(CACHE, h + ".mp3")
-
-
-def duration(path):
-    if not FFPROBE:
-        try:
-            from mutagen.mp3 import MP3
-            return MP3(path).info.length
-        except Exception:
-            return 0.0
-    try:
-        r = subprocess.run([FFPROBE, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
-                           capture_output=True, text=True, timeout=20)
-        return float(r.stdout.strip())
-    except Exception:
-        return 0.0
-
-
-def trim(key, raw, final):
-    """Cut leading/trailing silence and re-encode as small mono mp3. Falls back to the raw file without ffmpeg."""
-    if not FFMPEG:
-        shutil.move(raw, final)
-        return
-    tmp = final + ".tmp.mp3"
-    r = subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", raw, "-af", trim_chain(key),
-                        "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "26k", tmp])
-    if r.returncode == 0 and os.path.exists(tmp) and os.path.getsize(tmp) > 800:
-        os.replace(tmp, final)
-        remove_temp(raw)
-    else:
-        if os.path.exists(tmp):
-            remove_temp(tmp)
-        shutil.move(raw, final)
-
-
-async def record(key, text, sem):
-    final = cache_path(key, text)
-    raw = final + ".raw.mp3"
-    rate, pitch = STYLE[voice_of(key)]
-    async with sem:
-        for attempt in range(6):
-            try:
-                await edge_tts.Communicate(spoken(text), VOICE, rate=rate, pitch=pitch).save(raw)
-                if os.path.getsize(raw) < 1000:
-                    raise RuntimeError("empty audio")
-                trim(key, raw, final)
-                return True
-            except Exception as e:  # network hiccup / rate limit: back off and retry
-                if os.path.exists(raw):
-                    remove_temp(raw)
-                if "403" in str(e) and attempt % 2 == 0:
-                    _use_host(_host["i"] + 1)
-                if attempt == 5:
-                    print(f"  FAILED {key}: {e}")
-                    return False
-                await asyncio.sleep(1.5 * (attempt + 1))
-
-
-async def main():
-    os.makedirs(CACHE, exist_ok=True)
-    lines = load_lines()
-    if "--liste" in sys.argv:   # only list (no recording, no network): key, cached?, text
-        for k, t in lines.items():
-            print(f"  {'ok ' if os.path.exists(cache_path(k, t)) else 'NEW'} {k:26s} {voice_of(k)[0].upper()} {t}")
-        print(f"{len(lines)} lines, {sum(not os.path.exists(cache_path(k, t)) for k, t in lines.items())} not recorded yet")
-        return
-    if "--hepsi" in sys.argv:
-        for k, t in lines.items():
-            if os.path.exists(cache_path(k, t)):
-                os.remove(cache_path(k, t))
-    todo = [(k, t) for k, t in lines.items() if not os.path.exists(cache_path(k, t))]
-    print(f"{len(lines)} lines, {len(todo)} to record ({VOICE}; narrator {STYLE['anlatici']}, Feza {STYLE['feza']})")
-    sem = asyncio.Semaphore(4)
-    await asyncio.gather(*(record(k, t, sem) for k, t in todo))
-
-    mp3, dur, missing = {}, {}, []
-    for k, t in lines.items():
-        p = cache_path(k, t)
-        d = duration(p) if os.path.exists(p) else 0.0
-        if d < 0.25:
-            missing.append(k)
-            continue
-        mp3[k] = base64.b64encode(open(p, "rb").read()).decode("ascii")
-        dur[k] = round(d, 3)
-        cps = len(t) / max(0.2, d - 0.2)   # minus the kept head/tail padding
-        flag = "   <-- check (unusual speed: maybe read as an abbreviation?)" if cps < 9.5 or cps > 21 else ""
-        print(f"  {k:16s} {d:5.2f} s  {cps:4.1f} chr/s{flag}")
-
-    with open(OUT + ".tmp", "w", encoding="utf-8", newline="\n") as f:   # written aside, then swapped: a reload never sees half a file   # LF also on Windows (the Mac commits it)
-        f.write("// Feza ile Pırıl: Kayıp Ejderha Işıkları – anlatıcı (pr_) ve Pırıl (pp_) sesleri, Emel (tr-TR-EmelNeural), trimmed mono mp3 as base64.\n"
-                "// Bu dosya gen_voice.py ile üretildi; elle değiştirmeyin. Keys: AUD.LINES (02_audio.js) + src/02l_*.js.\n")
-        f.write("window.VOICE_MP3 = {\n")
-        f.write(",\n".join(f" {json.dumps(k)}: \"{v}\"" for k, v in mp3.items()))
-        f.write("\n};\n")
-        f.write("window.VOICE_DUR = " + json.dumps(dur, ensure_ascii=False) + ";\n")
-    os.replace(OUT + ".tmp", OUT)
-    keep = {os.path.basename(cache_path(k, t)) for k, t in lines.items()}
-    for f in os.listdir(CACHE):  # drop recordings of lines that no longer exist and temp leftovers
-        if f.endswith(".mp3") and f not in keep:
-            remove_temp(os.path.join(CACHE, f))
-
-    size = os.path.getsize(OUT) / 1024
-    print(f"wrote sesler.js: {len(mp3)} lines, {sum(dur.values()):.1f} s audio, {size:.0f} KB")
-    if missing:
-        print("MISSING (subtitle only in the game):", ", ".join(missing))
-        sys.exit(1)
-
-
-asyncio.run(main())
+if __name__ == "__main__":
+    A = sys.argv[1:]; P = oku(); L = [k for k in SOZ if P.get(k, {}).get("m") != SOZ[k]]
+    if "--liste" in A:
+        for k, v in SOZ.items(): print("YENİ" if k in L else "    ", f"{k:14} {v}")
+        sys.exit()
+    if not os.environ.get("PIRIL_ORTAM"):   # kendi ortamı varsa onu, yoksa hazır ComfyUI Python'u + ek/ klasörünü kullanır
+        aday = [os.path.join(ATOLYE, "ortam", "Scripts", "python.exe"), os.path.join(ATOLYE, "ortam", "bin", "python"),
+                os.path.join(os.path.dirname(ATOLYE), "araclar", "comfy", "ComfyUI_windows_portable", "python_embeded", "python.exe")]
+        py = next((p for p in aday if os.path.exists(p)), sys.executable)
+        sys.exit(subprocess.run([py, "-B", os.path.abspath(__file__), *A], env={**os.environ, "PIRIL_ORTAM": "1", "PYTHONUTF8": "1", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+                                "HF_HUB_DISABLE_TELEMETRY": "1", "NUMBA_CACHE_DIR": os.path.join(HAM, "nb")}).returncode)
+    ek = os.path.join(ATOLYE, "ek")
+    if "python_embeded" in sys.executable and os.path.isdir(ek): sys.path.insert(0, ek)
+    if "--denetle" in A: denetle(); sys.exit()
+    for a in A:
+        if a.startswith("--yalniz="): L = [k for k in a[9:].split(",") if k in SOZ]
+    if "--paketle" in A: L = []
+    k = kaydet(L) if L else []; yaz(oku())
+    print("DİKKAT, doğru okunmadı, kaydedilmedi:" if k else "tamam", *k)

@@ -1,26 +1,18 @@
 .DS_Store
-.claude/
+Thumbs.db
+desktop.ini
 __pycache__/
-.ses_onbellek/
-tools/*
-.tools-python/
-test/
-
-
-# Geçici dosyalar ve test çıktıları
-*.py[cod]
+*.pyc
+*.log
 *.tmp
 *.bak
 *~
-Thumbs.db
-/test-results/
-/playwright-report/
-/blob-report/
-
-# Calisma dosyalari (Dropbox yeterli, GitHub icin cok buyuk)
-_calisma/
-ss/
-istek/
-ilerleme/
-test_*.html
-ESKI_*.md
+*.yeni
+.claude/
+araclar/
+gecici/
+# deneme sayfaları, ses/müzik üretim malzemesi, çalışma notları: oyun bunlar olmadan çalışır, yalnız Dropbox'ta durur
+deneme/
+uretim/
+.anlatici_ornek.flac
+HAZIR_*.md
