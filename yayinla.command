@@ -2,7 +2,7 @@
 # Çift tıkla: bu klasördeki oyunu olduğu gibi GitHub'a gönderir (Dropbox'taki hâli = GitHub'daki hâli).
 # Bütün oyunlarda aynı dosyadır; yalnız aşağıdaki üç satır oyuna göre değişir. Gönderilmeyecek dosyalar .gitignore'da yazar.
 DEPO='goktugkarpat/feza-kayip-isiklar'
-AD='Feza ve Pırıl: Kayıp Işıklar'
+AD='Kayıp Işıklar: Şafak Yolculuğu'
 ON_ADIM='python3 tools/sw_uret.py'
 
 cd "$(dirname "$0")" || exit 1

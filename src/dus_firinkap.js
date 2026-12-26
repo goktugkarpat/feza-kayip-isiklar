@@ -1,4 +1,4 @@
-/* Fırın Kaplumbağa: kabuğu soba, üstünde çaydanlık (Kor Dağı, yakın, orta). Kabuğa girip döner, üç kez seker; sonunda ters döner, bacakları havada kalır. Sahibi: dusman3. */
+/* Fırın Kaplumbağa: kabuğu soba, üstünde çaydanlık (Ejderha Vadisi, yakın, orta). Kabuğa girip döner, üç kez seker; sonunda ters döner, bacakları havada kalır. Sahibi: dusman3. */
 (function () {
   'use strict';
   const sn = Math.sin, cs = Math.cos, PI = Math.PI, kis = MV.kis, S = SEKIL, P = { x: 0, y: 0, z: 0 };
@@ -25,35 +25,39 @@
   function sek(d, ilk) { // yeni yön: Feza'nın o anki yeri; kısa durup yeniden fırlar
     d.kx3 = 0; d.no3++; if (!ilk) { d.yn3 = d.hedef.yon + (d.rnd() - .5) * .25; d.ez3 = 1; P.x = d.x; P.y = d.y + .3; P.z = d.z; if (window.EFEKT) { EFEKT.kivilcim(P, { boy: .55, n: 8, renk: '#ffb52e' }); EFEKT.toz(P, { n: 6, boy: .3 }); } SAVAS.ses('sek', { guc: .8, hiz: .8 + .12 * d.no3 }); d.vurdu = false; }
   }
+  /* unutma sisi: ayaktan yükselen mor pus + yanıp sönen küçük yıldızlar; yenilince (kendini hatırlayınca) dağılır */
+  const SIS = 'float bs=smoothstep(0.62,.0,p.y+gr(vec2(p.x*3.+p.z*2.,p.y*2.-uBt))*.36)*uBuyu; c=mix(c,mix(c*vec3(.70,.56,1.)+vec3(.08,.02,.16),vec3(.36,.20,.74),.45),bs*.75); { vec2 sg=vec2(p.x+p.z*.7,p.y-uBt*.10)*8., sh=floor(sg), sf=fract(sg)-.5; float sr=hs(sh), st=max(0.,sin(uBt*7.+sr*40.)), sy=(1.-ks(0.,abs(sf.x)*abs(sf.y)*16.+length(sf)*.8-.44*st))*step(.66,sr)*uBuyu*smoothstep(1.15,0.35,p.y); c=mix(c,vec3(.95,.84,1.),sy); duz=max(duz,sy); }', SP = { x: 0, y: 0, z: 0 };
+  const sisU = u => Object.assign(u || {}, { uBuyu: { value: 1 }, uBt: { value: 0 } });
+  function sis(d, dt) { const u = d.kk.u, yen = d.durum === 'yenildi'; u.uBt.value = (u.uBt.value + dt * .5) % 50; u.uBuyu.value += ((yen ? 0 : 1) - u.uBuyu.value) * (1 - Math.exp(-6 * dt)); if (!yen && window.EFEKT && EFEKT.kivilcim && (d.sisT = (d.sisT || .6) - dt) < 0) { d.sisT = .9 + d.rnd() * .9; const a = d.rnd() * 6.28, r = d.r * d.olcek; SP.x = d.x + Math.sin(a) * r; SP.z = d.z + Math.cos(a) * r; SP.y = (d.y || 0) + d.boy * d.olcek * (.3 + d.rnd() * .6); EFEKT.kivilcim(SP, { n: 1, boy: .2, renk: '#c79bff' }); } }
   DUSMAN.tanim('firinkap', {
-    can: 145, hiz: 1.7, r: .72, boy: 1.4, agir: .55, sinif: 'yakin', mesafe: 1.9, renkPuf: '#ffd0a0', tacY: 1.0, ses: 'vurTas',
+    can: 145, hiz: 1.7, r: .72, boy: 1.4, agir: .55, sinif: 'yakin', mesafe: 1.9, renkPuf: '#c39bff', tacY: 1.0, ses: 'vurTas',
     kapali(d) { return d.durum === 'saldiri' && d.s && d.s.ad === 'don'; },
     kur(d) {
-      const u = { uKor: { value: 0 } };
-      d.kk = KUKLA.kur({ ad: 'firinkap', kontur: 3.2, isl: .5, u, nefesKemik: 'bas', parcalar, desen: 'if(id>1.5&&id<2.5){ c=mix(c*vec3(.78,.62,.70),min(c*1.25+vec3(.16,.13,.05),1.),uKor); }',
-        yuz: { ust: 'bas', goz: [[.165, .835, 1.105], .150], egim: .40, acik: .28, ag: [0, .590, 1.315], agEn: .17, tur: 'uykulu', iris: '#c8641e', ten: '#8fdc78', kasRenk: '#2b6a46', kasKalin: 1.3, yanak: [[.28, .64, 1.10], .10], gulus: .3 } });
+      const u = sisU({ uKor: { value: 0 } });
+      d.kk = KUKLA.kur({ ad: 'firinkap', kontur: 3.2, isl: .5, u, nefesKemik: 'bas', parcalar, desen: 'if(id>1.5&&id<2.5){ c=mix(c*vec3(.78,.62,.70),min(c*1.25+vec3(.16,.13,.05),1.),uKor); }' + SIS,
+        yuz: { ust: 'bas', goz: [[.165, .835, 1.105], .170], egim: .40, acik: .28, ag: [0, .590, 1.315], agEn: .17, tur: 'saf', iris: '#c8641e', ten: '#8fdc78', kas: false, kasRenk: '#3f8a56', kasEn: .74, kasYuk: .22, kasKalin: .95, yanak: [[.28, .64, 1.10], .11], gulus: .7 } });
       d.u3 = u; d.grup.add(d.kk.grup);
     },
     basla(d) { d.kk.sifirla(); d.f3 = d.rnd() * 6; d.ic3 = 0; d.sp3 = 0; d.ters3 = 0; d.ez3 = 0; d.no3 = 0; d.kor3 = .2; d.dum3 = .5; },
     canlan(d, dt) {
-      const k = d.kk, p = k.p, y = k.yuz, a = 1 - Math.exp(-15 * dt), h = d.hizO || 0, dr = d.durum, q = d.p, ad = d.s && d.s.ad; d.f3 += dt * (2.4 + 8 * h); const f = d.f3, s = sn(f);
-      let ic = 0, sp = 0, ters = 0, bx = -.14 + .03 * s, by = 0, bz = 0, gx = 0, gz = 0, gy = 0, bzl = 0, ay = 0, sal = 0, kor = .25 + .15 * sn(d.f3 * .8), kp = .015 + .02 * Math.max(0, s), li = 0;
+      sis(d, dt); const k = d.kk, p = k.p, y = k.yuz, a = 1 - Math.exp(-15 * dt), h = d.hizO || 0, dr = d.durum, q = d.p, ad = d.s && d.s.ad; d.f3 += dt * (2.4 + 8 * h); const f = d.f3, s = sn(f);
+      let ic = 0, sp = 0, ters = 0, bx = -.14 + .03 * s, by = 0, bz = 0, gx = 0, gz = 0, gy = 0, bzl = 0, ay = 0, sal = 0, kor = .25 + .15 * sn(d.f3 * .8), kp = .015 + .02 * Math.max(0, s), li = 0, sel = 0;
       if (h > .1) { bx = -.18; ay = .65 * s * h; gz = .085 * s * h; gy = .04 * Math.abs(cs(f)) * h; bz = -.06 * s; bzl = .05 * cs(f); }
-      if (dr === 'uyari' && ad === 'don') { kor = .3 + .7 * q; ic = kis((q - .18) * 3, 0, 1); gz = .06 * sn(d.t * 40) * q; gy = -.12 * ic; sp = q > .55 ? (q - .55) * 22 : 0; kp = .05 + .16 * q * Math.abs(sn(d.t * 30)); y.hal(q < .3 ? 'hinzir' : 'kizgin'); }
+      if (dr === 'uyari' && ad === 'don') { kor = .3 + .7 * q; ic = kis((q - .18) * 3, 0, 1); gz = .06 * sn(d.t * 40) * q; gy = -.12 * ic; sp = q > .55 ? (q - .55) * 22 : 0; kp = .05 + .16 * q * Math.abs(sn(d.t * 30)); if (q < .3) y.hal('mutlu').agiz(.35); else y.hal('saskin'); }
       else if (dr === 'saldiri' && ad === 'don') { kor = 1; ic = 1; gy = -.10; sp = 21; kp = .12 * Math.abs(sn(d.t * 34)); gz = .05 * sn(d.t * 21); }
-      else if (dr === 'uyari') { gx = -.38 * q; gy = .18 * q; li = -1.0 * q; bx = -.3 * q; kor = .3 + .4 * q; y.hal('hinzir'); } // ön ayaklarını kaldırıp şahlanır
-      else if (dr === 'saldiri') { const v = Math.min(1, q * 3); gx = MV.kar(-.38, .16, v) * (1 - Math.max(0, q - .6) * 2); gy = .3 * sn(PI * Math.min(1, q * 1.6)); li = .4 * v; y.hal('bagir'); }
+      else if (dr === 'uyari') { gx = -.38 * q; gy = .18 * q; li = -1.0 * q; bx = -.3 * q; kor = .3 + .4 * q; y.hal('mutlu').agiz(.35); } // ön ayaklarını kaldırıp şahlanır
+      else if (dr === 'saldiri') { const v = Math.min(1, q * 3); gx = MV.kar(-.38, .16, v) * (1 - Math.max(0, q - .6) * 2); gy = .3 * sn(PI * Math.min(1, q * 1.6)); li = .4 * v; y.hal('mutlu').kas(.7).agiz(.95); }
       else if (dr === 'acik' && ad === 'don') { ters = q < .90 ? 1 : 0; ic = 0; sal = 1; kor = .1; y.hal('sersem'); y.agiz(.5 + .3 * sn(d.t * 10)); bx = 1.15 + .1 * sn(d.t * 8); bz = .3 * sn(d.t * 6); }
       else if (dr === 'acik') { bx = .02 + .06 * sn(d.t * 9); y.hal('yorgun'); kp = .1 * Math.abs(sn(d.t * 9)); }
       else if (dr === 'sersem') { ic = q < .25 && d.sersemSn < .4 ? .6 : 0; bz = .3 * sn(d.t * 8); y.hal('sersem'); }
-      else if (dr === 'yenildi') { y.hal(d.puf ? 'sevinc' : 'saskin'); li = d.puf ? -.7 * Math.abs(sn(d.t * 14)) : 0; kp = .12; bx = -.3; }
-      else { y.hal('dur'); const w = SAVAS.sar(d.hedef.yon - d.yon); by = kis(w, -.7, .7) * .7; y.bak(kis(w, -1, 1) * .7, .1); }
+      else if (dr === 'yenildi') { y.hal(d.puf ? 'sevinc' : 'saskin'); sel = d.puf ? 1 : 0; gx = -.22 * sel; kp = .06 + .06 * sn(d.t * 14); bx = -.2; bz = .10 * sn(d.t * 7.5); }
+      else { y.hal('dur').kas(.45); const w = SAVAS.sar(d.hedef.yon - d.yon); by = kis(w, -.7, .7) * .7; y.bak(kis(w, -1, 1) * .7, .1); }
       d.ic3 += (ic - d.ic3) * Math.min(1, dt * (ic ? 20 : 11)); const i = d.ic3; if (d.ters3 !== ters && Math.abs(d.ters3 - ters) < .02) d.ters3 = ters; d.ters3 += (ters - d.ters3) * Math.min(1, dt * 10); const tt = d.ters3, bom = sn(PI * tt); d.ez3 = Math.max(0, d.ez3 - dt * 5);
       if (sp) d.sp3 += sp * dt; else { d.sp3 = SAVAS.sar(d.sp3); d.sp3 += -d.sp3 * Math.min(1, dt * 7); }
       p.govde.rotation.set(p.govde.rotation.x + (gx - p.govde.rotation.x) * a, d.sp3, tt * PI + gz + sal * tt * .22 * sn(d.t * 5.5), 'ZXY');
       yer(p.govde, 0, gy + bom * .55, 0, a * (bom > .05 ? .9 : 1)); p.govde.scale.set(1 + .16 * d.ez3, 1 - .22 * d.ez3, 1 + .16 * d.ez3);
       yer(p.bas, 0, bzl - .05 * i, -.34 * i, 1); boy(p.bas, 1 - .72 * i, 1); don(p.bas, bx, by, bz, a);
-      ['onL', 'onR', 'arkaL', 'arkaR'].forEach((n, j) => { const b = p[n], c = j === 0 || j === 3 ? 1 : -1, yn = j % 2 ? -1 : 1, t = tt > .5 ? sn(d.t * 13 + j * 1.7) * .75 : 0; yer(b, -.20 * i * yn, .05 * i, (j < 2 ? -.18 : .18) * i, 1); boy(b, 1 - .75 * i, 1); don(b, ay * c + (j < 2 ? li : 0) + t, 0, tt > .5 ? t * .5 * yn : 0, a); });
+      ['onL', 'onR', 'arkaL', 'arkaR'].forEach((n, j) => { const b = p[n], c = j === 0 || j === 3 ? 1 : -1, yn = j % 2 ? -1 : 1, t = tt > .5 ? sn(d.t * 13 + j * 1.7) * .75 : 0; yer(b, -.20 * i * yn, .05 * i, (j < 2 ? -.18 : .18) * i, 1); boy(b, 1 - .75 * i, 1); if (sel && j === 1) don(b, -1.5, 0, -.5 - .55 * sn(d.t * 15), a); else don(b, ay * c + (j < 2 ? li : 0) + t, 0, tt > .5 ? t * .5 * yn : 0, a); }); // sel: sağ ön ayağıyla el sallar
       /* çaydanlık: ters dönünce yuvarlanıp karnının üstüne konar */
       const c = p.cay; if (tt > .5) { c.position.set(0, -.36, 0); c.rotation.z = PI; } else { c.position.copy(c.userData.ilk); c.rotation.z = 0; } p.kapak.position.y = p.kapak.userData.ilk.y + kp + .25 * bom; p.kapak.rotation.z = kp * 1.4 * sn(d.t * 27);
       d.kor3 += (kor - d.kor3) * Math.min(1, dt * 9); d.u3.uKor.value = d.kor3;
@@ -67,6 +71,6 @@
     { ad: 'kut', menzil: [0, 2.2], uyari: .85, sure: .45, acik: 1.3, bekle: 2.6, isaret: { tur: 'daire', r: 1.6 }, // ön ayaklarıyla yere kütler
       yap(d, p) { if (!d.vurdu && p > .32) { d.vurdu = true; const o = d.olcek; d.vurKutu({ bicim: { tur: 'daire', x: d.x, z: d.z, r: 1.6 * (o > 1 ? 1.2 : 1) }, itme: 1.2 }); P.x = d.x + sn(d.yon) * .6; P.y = d.y + .1; P.z = d.z + cs(d.yon) * .6; if (window.EFEKT) { EFEKT.halka(P, { boy: 1.5 * o, renk: '#ffd0a0', yatik: true }); EFEKT.toz(P, { n: 9, boy: .4 }); } SAVAS.ses('vurAgir', { guc: .7 }); if (window.KAMERA && KAMERA.it) KAMERA.it(3, .12); } } }],
     vuruldu(d) { if (d.ters3 > .5) d.sal3 = 1; },
-    dost: { hal: 'ziplar' }
+    dost: { hal: 'el' }, el() { }
   });
 })();

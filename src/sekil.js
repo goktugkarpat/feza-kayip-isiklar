@@ -13,14 +13,14 @@
       const b = x + y * sy + z * sz; let px = 0, py = 0, pz = 0, s = 0;
       for (let q = 0; q < 12; q++) { const ek = q >> 2, u = q & 1, v = (q >> 1) & 1, ax = ek === 0 ? 0 : u, ay = ek === 1 ? 0 : ek === 0 ? u : v, az = ek === 2 ? 0 : v, j = b + ax + ay * sy + az * sz, a = D[j], c = D[j + (ek === 0 ? 1 : ek === 1 ? sy : sz)]; if ((a < 0) === (c < 0)) continue; const t = a / (a - c); px += ax + (ek === 0 ? t : 0); py += ay + (ek === 1 ? t : 0); pz += az + (ek === 2 ? t : 0); s++; }
       if (!s) continue; px = k[0] + (x + px / s) * h; py = k[1] + (y + py / s) * h; pz = k[2] + (z + pz / s) * h; let gx, gy, gz;
-      for (let q = 0; q < 3; q++) { gx = f(px + e, py, pz) - f(px - e, py, pz); gy = f(px, py + e, pz) - f(px, py - e, pz); gz = f(px, py, pz + e) - f(px, py, pz - e); const l = Math.hypot(gx, gy, gz) || 1; gx /= l; gy /= l; gz /= l; if (q < 2) { const t = kis(f(px, py, pz) / Math.max(l / (2 * e), .3), -h * .6, h * .6); px -= gx * t; py -= gy * t; pz -= gz * t; } }
+      for (let q = 0; q < 3; q++) { gx = f(px + e, py, pz) - f(px - e, py, pz); gy = f(px, py + e, pz) - f(px, py - e, pz); gz = f(px, py, pz + e) - f(px, py, pz - e); const l = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1; gx /= l; gy /= l; gz /= l; if (q < 2) { const t = kis(f(px, py, pz) / Math.max(l / (2 * e), .3), -h * .6, h * .6); px -= gx * t; py -= gy * t; pz -= gz * t; } }
       no[b] = P.length / 3; P.push(px, py, pz); N.push(gx, gy, gz);
     }
-    const u = (m, n) => Math.hypot(P[m * 3] - P[n * 3], P[m * 3 + 1] - P[n * 3 + 1], P[m * 3 + 2] - P[n * 3 + 2]), dort = (a, b, c, d, t) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; if (t) { const q = b; b = d; d = q; } if (u(a, c) < u(b, d)) I.push(a, b, c, a, c, d); else I.push(b, c, d, b, d, a); };
+    const u = (m, n) => { const a = P[m * 3] - P[n * 3], b = P[m * 3 + 1] - P[n * 3 + 1], c = P[m * 3 + 2] - P[n * 3 + 2]; return Math.sqrt(a * a + b * b + c * c); }, dort = (a, b, c, d, t) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; if (t) { const q = b; b = d; d = q; } if (u(a, c) < u(b, d)) I.push(a, b, c, a, c, d); else I.push(b, c, d, b, d, a); };
     for (let z = 1; z < Z - 1; z++) for (let y = 1; y < Y - 1; y++) for (let x = 1; x < X - 1; x++) { const i = x + y * sy + z * sz, ic = D[i] < 0; if (ic !== D[i + 1] < 0) dort(no[i - sy - sz], no[i - sz], no[i], no[i - sy], !ic); if (ic !== D[i + sy] < 0) dort(no[i - 1 - sz], no[i - 1], no[i], no[i - sz], !ic); if (ic !== D[i + sz] < 0) dort(no[i - 1 - sy], no[i - sy], no[i], no[i - 1], !ic); }
     return yeni(P, N, null, I);
   }
-  const birles = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
+  const birles = (a, b, k) => { const d = a - b, m = d < 0 ? a : b, h = k - (d < 0 ? -d : d); return h > 0 ? m - h * h / k * .25 : m; };
   /* ---------- hamur: topak ve kapsülleri tek yumuşak bedende eritir; renk ve kemik ağırlığı da yumuşak geçer ----------
      L: [{top:[x,y,z], r:sayı|[rx,ry,rz], don:[x,y,z]} | {kap:[[x,y,z],[x,y,z]], r0, r1} , + renk, kemik:'ad', cift:true (x'te aynalı, kemik adına L/R eklenir), oy:true (oyar), boya:true (yalnız boyar), k (bu topağın erime payı), sert:0..1 (boya kenarı)]
      o: {k:.18 erime, n:20 incelik, gecis:.5 renk geçişi (0 keskin … 1 yumuşak), golge:1 kıvrım gölgesi} */
@@ -28,10 +28,11 @@
     const T = [], q = new THREE.Quaternion(), ad = [], kn = a => { let i = ad.indexOf(a); if (i < 0) i = ad.push(a) - 1; return i; };
     L.forEach(p => (p.cift ? [1, -1] : [0]).forEach(s => {
       const m = v => s < 0 ? [-v[0], v[1], v[2]] : v, t = { renk: p.renk ? C(p.renk) : null, kem: p.kemik ? kn(p.kemik + (p.cift && !p.tekKemik ? (s > 0 ? 'L' : 'R') : '')) : -1, oy: p.oy, boya: p.boya, k: p.k || o.k || .18, sert: p.sert ?? .6 };
-      if (p.kap) { const a = m(p.kap[0]), b = m(p.kap[1]), r0 = p.r0 ?? p.r, r1 = p.r1 ?? r0, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], uu = ux * ux + uy * uy + uz * uz || 1e-6; t.f = (x, y, z) => { const px = x - a[0], py = y - a[1], pz = z - a[2], t = kis((px * ux + py * uy + pz * uz) / uu, 0, 1); return Math.hypot(px - ux * t, py - uy * t, pz - uz * t) - (r0 + (r1 - r0) * t); }; t.b = [0, 1, 2].map(i => [Math.min(a[i] - r0, b[i] - r1), Math.max(a[i] + r0, b[i] + r1)]); }
+      if (p.kap) { const a = m(p.kap[0]), b = m(p.kap[1]), r0 = p.r0 ?? p.r, r1 = p.r1 ?? r0, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], uu = ux * ux + uy * uy + uz * uz || 1e-6, a0 = a[0], a1 = a[1], a2 = a[2]; t.f = (x, y, z) => { const px = x - a0, py = y - a1, pz = z - a2; let t = (px * ux + py * uy + pz * uz) / uu; t = t < 0 ? 0 : t > 1 ? 1 : t; const qx = px - ux * t, qy = py - uy * t, qz = pz - uz * t; return Math.sqrt(qx * qx + qy * qy + qz * qz) - (r0 + (r1 - r0) * t); }; t.b = [0, 1, 2].map(i => [Math.min(a[i] - r0, b[i] - r1), Math.max(a[i] + r0, b[i] + r1)]); }
       else {
         const c = m(p.top || p.boya), r = Array.isArray(p.r) ? p.r : [p.r, p.r, p.r], d = p.don ? [p.don[0], p.don[1] * (s || 1), p.don[2] * (s || 1)] : null; let M = null; if (d) M = new THREE.Matrix4().makeRotationFromQuaternion(q.setFromEuler(new THREE.Euler(...d))).transpose().elements.slice(); const R = Math.max(...r);
-        t.f = (x, y, z) => { x -= c[0]; y -= c[1]; z -= c[2]; if (M) { const a = M[0] * x + M[4] * y + M[8] * z, b = M[1] * x + M[5] * y + M[9] * z; z = M[2] * x + M[6] * y + M[10] * z; x = a; y = b; } const a = x / r[0], b = y / r[1], e = z / r[2], k0 = Math.sqrt(a * a + b * b + e * e), g = Math.hypot(a / r[0], b / r[1], e / r[2]); return k0 < 1e-4 ? -Math.min(r[0], r[1], r[2]) : k0 * (k0 - 1) / g; }; const w = d ? [R, R, R] : r; t.b = [0, 1, 2].map(i => [c[i] - w[i], c[i] + w[i]]);
+        const c0 = c[0], c1 = c[1], c2 = c[2], q0 = r[0], q1 = r[1], q2 = r[2], ic = -Math.min(q0, q1, q2), [m0, m1, m2, , m4, m5, m6, , m8, m9, m10] = M || [], dn = !!M;
+        t.f = (x, y, z) => { x -= c0; y -= c1; z -= c2; if (dn) { const a = m0 * x + m4 * y + m8 * z, b = m1 * x + m5 * y + m9 * z; z = m2 * x + m6 * y + m10 * z; x = a; y = b; } const a = x / q0, b = y / q1, e = z / q2, k0 = Math.sqrt(a * a + b * b + e * e); if (k0 < 1e-4) return ic; const u = a / q0, v = b / q1, w = e / q2; return k0 * (k0 - 1) / Math.sqrt(u * u + v * v + w * w); }; const w = d ? [R, R, R] : r; t.b = [0, 1, 2].map(i => [c[i] - w[i], c[i] + w[i]]);
       }
       T.push(t);
     }));

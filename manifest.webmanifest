@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Feza ve Pırıl: Kayıp Işıklar",
+  "name": "Kayıp Işıklar: Şafak Yolculuğu",
   "short_name": "Kayıp Işıklar",
-  "description": "Feza süslü tahta kılıcıyla altı büyülü diyarı gezer, komik devleri dost yapar, kayıp ışıkları bulur",
+  "description": "Feza tahta kılıcı ve son kıvılcımla on büyülü diyarı gezer, uyuyan koruyuculara kim olduklarını hatırlatır",
   "lang": "tr",
   "start_url": "./index.html",
   "scope": "./",

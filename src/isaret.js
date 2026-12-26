@@ -1,4 +1,4 @@
-/* Yer işaretleri: zemine yapışık boyalı tehlike/hedef işaretleri. Bütün işaretler tek ağ, 1 çizim, en çok 24. Sahibi: efekt. Anlatım: K/HAZIR_efekt.md
+/* Yer işaretleri: zemine yapışık boyalı tehlike/hedef işaretleri. Bütün işaretler tek ağ, 1 çizim, en çok 24. Sahibi: yetenek.
    ISARET.goster({tur:'daire'|'cizgi'|'yay'|'halka'|'yol', x,z, r, boy, en, yon, aci(tam açı, radyan), anlam:'kac'|'git'|'deger'|'dost', sure, dolar}) → {x,z,yon,r,boy,en,aci,p, bitir()} */
 (function () {
   'use strict';
@@ -8,12 +8,12 @@
   void main(){ int i=int(no+.5); a=uA[i]; b=uB[i]; c=uC[i]; q=yer; vec4 m=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; vec4 z=projectionMatrix*vec4(m.xy,m.z+.10,1.); gl_Position.z=z.z/z.w*gl_Position.w; if(b.y<=0.) gl_Position=vec4(2.,2.,2.,1.); }`;
   /* a: tur, r|boy, en, açı/2 · b: p, görünürlük, süre, anlam · c: çözülme 0..1 (vurunca), dolar, ŞİMDİ parıltısı 0..1, önem .5..1
      Işık ve sulu boya: içi zemini gösteren hafif mercan ışıltı, kenarı ince ışık tozu + dışında yumuşak koyu gölge (açık kumda da, lavda da seçilsin). Düz dolgu ve kalın kontur yok. */
-  const BOYA = `precision highp float; out vec4 cikis; in vec2 q; flat in vec4 a,b,c; uniform float uDiy;
+  const BOYA = `precision highp float; out vec4 cikis; in vec2 q; flat in vec4 a,b,c; uniform float uDiy,uKoyu;
   float yil(vec2 p,float r){ const vec2 k=vec2(.809017,-.587785),l=vec2(-.809017,-.587785); p.x=abs(p.x); p-=2.*max(dot(k,p),0.)*k; p-=2.*max(dot(l,p),0.)*l; p.x=abs(p.x); p.y-=r; vec2 e=.5*vec2(-k.y,k.x)-vec2(0.,1.); float h=clamp(dot(p,e)/dot(e,e),0.,r); return length(p-e*h)*sign(p.y*e.x-p.x*e.y); }
   float kalp(vec2 p){ p.x=abs(p.x); if(p.y+p.x>1.) return length(p-vec2(.25,.75))-.35355; vec2 e=p-vec2(0.,1.),f=p-.5*max(p.x+p.y,0.); return sqrt(min(dot(e,e),dot(f,f)))*sign(p.x-p.y); }
   float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*4375.85); }
   float gr(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
-  /* diyarın süsü: 0 yaprak · 1 köpük · 2 kristal · 3 tüy · 4 köz · 5 yıldız */
+  /* diyarın süsü: 0 yaprak · 1 köpük · 2 kristal · 3 tüy · 4 köz · 5 yıldız (DIYAR.isaret'ten gelir) */
   float sus(vec2 p,float s){ if(uDiy>4.5) return yil(p,s*1.15); if(uDiy>3.5) return length(p)-s*.62; float c1=.8,s1=.6; if(uDiy>2.5){ p=mat2(c1,-s1,s1,c1)*p; float x=p.x/(s*1.7); return abs(x)>1.?1.:abs(p.y+.12*s*x)-s*.42*(1.-x*x)*(.8+.3*x); } if(uDiy>1.5) return (abs(p.x)*1.75+abs(p.y)-s*1.25)*.5; if(uDiy>.5) return min(abs(length(p)-s*.75)-s*.16,length(p-vec2(s*1.25,s*.5))-s*.3); p=mat2(c1,-s1,s1,c1)*p; float x=p.x/(s*1.4); return abs(x)>1.?1.:max(abs(p.y)-s*.68*(1.-x*x),s*.07-abs(p.y)); }
   void main(){ float u=max(length(dFdx(q)),length(dFdy(q)))*.8+1e-4,t=b.z,p=b.x,tur=a.x,an=b.w,l=length(q),R=a.y,d,dol,ok=1e3;   // d: kenara uzaklık (içeride eksi) · dol: 0..1 ışığın yayıldığı yer
   #define K(x) clamp(.5-(x)/u,0.,1.)
@@ -23,29 +23,29 @@
     else if(duz){ vec2 h=vec2(a.z*.5,R*.5),e=abs(q-vec2(0.,h.y))-h; yv=min(.45,h.x*.7); e+=yv; d=length(max(e,0.))+min(max(e.x,e.y),0.)-yv; dol=q.y/R; pay=h.x; float s=a.z*.62,w=q.y-t*1.2+abs(q.x)*.9; ok=abs(mod(w,s*1.7)-s*.5)-s*.20; ok=max(ok,abs(q.x)-h.x*.56); }
     else if(tur<2.5){ float f=abs(ac),A=a.w; d=max(l-R,f<A?-l*sin(min(A-f,1.5708)):l*sin(min(f-A,1.5708))); if(A>3.1) d=l-R; dol=l/R; pay=R*.6; }
     else { float y=a.z*.5; d=abs(l-(R-y))-y; dol=(l-R+a.z)/a.z; pay=y; }
-    if(duz){ float n=floor(max(1.,R/1.1)),g=R/n; mp=vec2(abs(q.x)-a.z*.5+.05,mod(q.y-t*.35,g)-g*.5); if(q.y<.25||q.y>R-.25) mp=vec2(9.); }
-    else { float n=max(4.,floor(6.28318*R/1.15)),g=6.28318/n,f=mod(ac+t*.30/max(R,.8),g)-g*.5; mp=vec2(sin(f)*l,cos(f)*l-R+.05); if(tur>1.5&&tur<2.5&&abs(ac)>a.w-.12/R) mp=vec2(9.); }
+    if(duz){ float n=floor(max(1.,R/1.6)),g=R/n; mp=vec2(abs(q.x)-a.z*.5+.05,mod(q.y-t*.35,g)-g*.5); if(q.y<.25||q.y>R-.25) mp=vec2(9.); }
+    else { float n=max(4.,floor(6.28318*R/1.7)),g=6.28318/n,f=mod(ac+t*.30/max(R,.8),g)-g*.5; mp=vec2(sin(f)*l,cos(f)*l-R+.05); if(tur>1.5&&tur<2.5&&abs(ac)>a.w-.12/R) mp=vec2(9.); }
     float g1=gr(q*2.3+7.),g2=gr(q*7.+t*.5); d+=(g1-.5)*.07;                                    // elle sürülmüş gibi hafif dalgalı kenar
     float son=c.x,simdi=c.z,on=c.w; vec3 r; float A,k; vec3 T=vec3(0.); float Y=0.;                 // T: önceden çarpılmış renk, Y: örtme
     if(d>.30+son*.2) discard;
     #define KAT(cc,aa) { float al=clamp(aa,0.,1.); T=T*(1.-al)+(cc)*al; Y=Y*(1.-al)+al; }
     float ic=smoothstep(.02,-.10,d);
     if(an<.5){ // KAÇ
-      vec3 mer=vec3(1.,.36,.27),kiz=vec3(1.,.24,.22),kre=vec3(1.,.95,.84); float sc=smoothstep(3.4,3.6,uDiy),kl=step(4.5,uDiy); mer=mix(mer,vec3(1.,.40,.30),kl); kiz=mix(kiz,vec3(1.,.27,.22),kl); kre=mix(kre,vec3(1.,.95,.80),kl);   // sc: kor ve kale: kızıl/mor zemin, çizgi daha açık, gölge daha koyu
-      KAT(vec3(.24,.07,.20),(mix(.34,.56,sc)+.12*kl)*mix(.75,1.,on)*smoothstep(.30,.0,abs(d+.02)))                                 // yumuşak koyu gölge: her zeminde ayırır
+      vec3 mer=vec3(1.,.50,.36),kiz=vec3(1.,.40,.32),kre=vec3(1.,.95,.84); float sc=uKoyu,kl=step(1.5,uKoyu); sc=min(sc,1.); mer=mix(mer,vec3(1.,.40,.30),kl); kiz=mix(kiz,vec3(1.,.27,.22),kl); kre=mix(kre,vec3(1.,.95,.80),kl);   // sc: kızıl ya da mor zeminli diyar: çizgi daha açık, gölge daha koyu
+      KAT(vec3(.24,.07,.20),(mix(.34,.56,sc)+.12*kl)*mix(.75,1.,on)*smoothstep(.26,.0,abs(d+.02))*.85)                                 // yumuşak koyu gölge: her zeminde ayırır
       float dolu=c.y>.5?smoothstep(p+.02,p-.30,dol)*smoothstep(0.,.06,p):.35+.15*sin(t*4.);
       A=.15+.035*on+.05*g1+.13*exp(d/max(pay*.22,.10)); A+=dolu*.13; A*=ic; KAT(mix(kiz,mer,g1),A*mix(.62,1.,on)) // iç ışıltı, kenara doğru artar
       if(duz) KAT(vec3(1.,.70,.55),ic*.17*on*smoothstep(.07,-.05,ok))
       if(c.y>.5&&p<1.){ float w=max(.10,min(.30,pay*.28)),x=(dol-p)*(tur<2.5||duz?R:a.z); KAT(vec3(1.,.80,.58),ic*.46*mix(.6,1.,on)*exp(-x*x/(w*w))*smoothstep(.0,.08,p)*(.75+.4*g2)) } // yayılan yumuşak ışık
-      KAT(kiz,mix(.74,.56,sc)*mix(.42,1.,on)*G(d+.12,.12))                                                      // kenarın mercan suluboyası
-      KAT(kre,mix(.18,1.,on)*(.80+.32*g2)*G(d+.045,.040+.012*sc+.012*kl+u*.8)) if(kl>.5) KAT(vec3(1.,.62,.46),.30*mix(.4,1.,on)*G(d+.16,.13))                                     // ince ışık tozu çizgisi
-      k=sus(mp,.165); KAT(vec3(.36,.08,.20),.35*on*smoothstep(.06,.0,k)) KAT(mix(kre,vec3(1.,.78,.55),.35),.92*mix(.45,1.,on)*K(k))
+      KAT(kiz,mix(.74,.56,sc)*mix(.42,1.,on)*.72*G(d+.11,.11))                                                      // kenarın mercan suluboyası
+      KAT(kre,mix(.18,1.,on)*(.80+.32*g2)*G(d+.045,.026+.010*sc+.008*kl+u*.7)) if(kl>.5) KAT(vec3(1.,.62,.46),.30*mix(.4,1.,on)*G(d+.16,.13))                                     // ince ışık tozu çizgisi
+      k=sus(mp,.115); KAT(vec3(.36,.08,.20),.25*on*smoothstep(.06,.0,k)) KAT(mix(kre,vec3(1.,.78,.55),.35),.85*mix(.45,1.,on)*K(k))
       float pr=simdi*simdi*(3.-2.*simdi); KAT(vec3(1.,.80,.62),pr*ic*.38) KAT(vec3(1.,.99,.92),pr*.95*G(d+.06,.10)) // ŞİMDİ!
       if(son>0.){ float er=smoothstep(son*1.15-.15,son*1.15+.10,g1*.6+g2*.4); KAT(vec3(1.,.95,.84),(1.-son)*ic*.42) T*=er; Y*=er; }
     } else { // GİT / DEĞER / DOST: ortası açık, sıcak altın ışık halkası
       vec3 an1=an<1.5?vec3(1.,.84,.30):an<2.5?vec3(1.,.90,.52):vec3(1.,.56,.74),an2=an<2.5?vec3(1.,.66,.16):vec3(.95,.34,.62),ak=vec3(1.,.98,.86); float n=.5+.5*sin(t*4.4);
       if(tur>3.5||duz){ float uc=smoothstep(0.,.8,q.y)*smoothstep(R,R-.8,q.y); KAT(vec3(.24,.10,.18),.28*uc*smoothstep(.16,.0,ok)) KAT(an1,ic*.10*uc) KAT(mix(an1,ak,.35),.78*uc*smoothstep(.05,-.04,ok)) }
-      else { KAT(vec3(.22,.10,.16),.30*smoothstep(.26,.0,abs(d+.03))) KAT(an1,ic*(.07+.05*n+.16*exp(d/.22))) KAT(an2,.55*G(d+.12,.13)) KAT(ak,(.80+.15*n)*(.80+.25*g2)*G(d+.07,.042+u*.8))
+      else { KAT(vec3(.22,.10,.16),.30*smoothstep(.26,.0,abs(d+.03))) KAT(an1,ic*(.07+.05*n+.16*exp(d/.22))) KAT(an2,.55*G(d+.12,.13)) KAT(ak,(.80+.15*n)*(.80+.25*g2)*G(d+.07,.032+u*.7))
         float f=6.28318/(an>2.5?3.:4.),g=mod(ac+t*.6,f)-f*.5; vec2 s=vec2(sin(g),cos(g))*l-vec2(0.,R-.08); float b2=clamp(R*.17,.13,.26),e=an>2.5?kalp(s/(b2*1.8)+vec2(0.,.55))*b2*1.8:yil(s,b2); KAT(vec3(.40,.18,.10),.42*smoothstep(.09,.0,e)) KAT(mix(ak,an1,smoothstep(-b2*.5,.0,e)),.96*K(e)) }
       if(son>0.){ T*=1.-son; Y*=1.-son; }
     }
@@ -58,7 +58,7 @@
     const g = new THREE.BufferGeometry(), no = new Float32Array(N * KV), ix = []; konum = new THREE.BufferAttribute(new Float32Array(N * KV * 3), 3); yer = new THREE.BufferAttribute(new Float32Array(N * KV * 2), 2);
     for (let i = 0; i < N; i++) { for (let k = 0; k < KV; k++) no[i * KV + k] = i; for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) { const a = i * KV + y * (B + 1) + x; ix.push(a, a + B + 1, a + 1, a + 1, a + B + 1, a + B + 2); } }
     g.setAttribute('position', konum); g.setAttribute('yer', yer); g.setAttribute('no', new THREE.BufferAttribute(no, 1)); g.setIndex(ix); konum.setUsage(THREE.DynamicDrawUsage); yer.setUsage(THREE.DynamicDrawUsage);
-    const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: TEPE, fragmentShader: BOYA, uniforms: { uA: { value: uA }, uB: { value: uB }, uC: { value: uC }, uDiy: { value: 0 } }, transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide }); m.toneMapped = false;
+    const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: TEPE, fragmentShader: BOYA, uniforms: { uA: { value: uA }, uB: { value: uB }, uC: { value: uC }, uDiy: { value: 0 }, uKoyu: { value: 0 } }, transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide }); m.toneMapped = false;
     ag = new THREE.Mesh(g, m); ag.name = 'isaret'; ag.renderOrder = 6; ag.frustumCulled = false; ag.visible = false;
   }
   function yerlestir(s, i) {
@@ -68,7 +68,7 @@
     for (let b = 0, k = i * KV; b <= B; b++) for (let a = 0; a <= B; a++, k++) { const u = x0 + (x1 - x0) * a / B, v = y0 + (y1 - y0) * b / B, x = s.x + sn * v + cs * u, z = s.z + cs * v - sn * u; Q[k * 2] = u; Q[k * 2 + 1] = v; P[k * 3] = x; P[k * 3 + 1] = (disari(x, z) ? m : yuk(x, z, m, 2.5)) + .035; P[k * 3 + 2] = z; }
     konum.needsUpdate = yer.needsUpdate = true;
   }
-  let sira = 0; const SON = .34, SIMDI = .25, DIYAR = { orman: 0, koy: 1, ocak: 2, gok: 3, kor: 4, kale: 5 };
+  let sira = 0; const SON = .34, SIMDI = .25, SUS = { yaprak: 0, dalga: 1, bulut: 1, dag: 2, kar: 2, ruzgar: 3, tuy: 3, alev: 4, goz: 5, yildiz: 5 }, KOYU = { alev: 1, dag: 1, yildiz: 2 };   // işaret şekli → süs ve zemin karşıtlığı
   /* Feza'nın işarete uzaklığı (içindeyse 0) */
   function uzak(s, O) { const sn = Math.sin(s.yon), cs = Math.cos(s.yon), dx = O.x - s.x, dz = O.z - s.z, f = dx * sn + dz * cs, u = dx * cs - dz * sn; if (s.tur === 1 || s.tur === 4) return Math.hypot(Math.max(0, Math.abs(u) - s.en / 2), Math.max(0, -f, f - s.boy)); const l = Math.hypot(u, f); if (s.tur === 2 && s.aci < 6) { const g = Math.abs(Math.atan2(u, f)) - s.aci / 2; if (g > 0) return Math.max(l - s.r, l * Math.sin(Math.min(g, 1.57))); } return Math.max(0, l - s.r); }
   /* en yakın (ve üstünde durulan) işaretler belirgin, ötekiler sönük */
@@ -80,7 +80,7 @@
   function yaz() {
     if (!ag) return; let son = -1; for (let i = 0; i < N; i++) { const s = yuva[i]; if (!s) { uB[i].y = 0; continue; } son = i; yerlestir(s, i); const x = Math.min(1, s.t / .2), gir = s.anlam === 0 ? .25 + .75 * x * (2 - x) : x * (2 - x), er = s.son < 0 ? 0 : Math.min(1, s.son / (s.iptal ? .2 : SON)), kal = s.hz > 0 ? (1 - s.p) / s.hz : 9;
       uA[i].set(s.tur, s.tur === 1 || s.tur === 4 ? s.boy : s.r, s.en, s.aci / 2); uB[i].set(s.p, gir * (1 - er * er), s.t, s.anlam); uC[i].set(er, s.dolar ? 1 : 0, s.dolar && !s.iptal && kal < SIMDI ? (s.son < 0 ? 1 - kal / SIMDI : 1 - er) : 0, s.on); }
-    const B0 = window.BOLUM && BOLUM.simdi, D0 = B0 && DIYAR[B0.tanim ? B0.tanim.ad : B0.ad]; if (D0 !== undefined) ag.material.uniforms.uDiy.value = D0;
+    const B0 = window.BOLUM && BOLUM.simdi, D0 = B0 && window.DIYAR && DIYAR[B0.tanim ? B0.tanim.ad : B0.ad]; if (D0) { ag.material.uniforms.uDiy.value = SUS[D0.isaret] || 0; ag.material.uniforms.uKoyu.value = KOYU[D0.isaret] || 0; }
     ag.visible = son >= 0; ag.geometry.setDrawRange(0, (son + 1) * B * B * 6);
   }
   /* gösteren el: 'vur' = (x,z)'ye dokunur, 'yuru' = (x,z)'den hedef'e kayar; bitir()'e dek döner. EFEKT ağında çizilir */

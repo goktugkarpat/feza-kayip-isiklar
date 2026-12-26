@@ -132,7 +132,7 @@
   /* ══════════ DONANIM YUVALARI ve KOLAY ARAYÜZ (anlatım: K/oyun/HAZIR_feza.md) ══════════
      bas/govde/sirt/boyun yuvalarının içi MODEL ölçüsünde (ayak tabanı 0,0,0 · tepe y=1.0 · +z ön · Feza T duruşu): parçayı dinlenen gövdenin üstüne yerleştir, kemiğe kendisi oturur.
      el/sol yuvalarının içi METRE (oyun birimi): sap 0,0,0'da, uç +y. */
-  const YUVA_KEMIK = { bas: 'kafa', govde: 'gogus', boyun: 'gogus', sirt: 'gogus', kemer: 'govde', omuzL: 'kol_L', omuzR: 'kol_R', onkolL: 'kol_alt_L', onkolR: 'kol_alt_R', ayakL: 'ayak_L', ayakR: 'ayak_R' }, ES_AD = { silah: 'el', baslik: 'bas', zirh: 'govde', pelerin: 'sirt', tilsim: 'boyun' };
+  const YUVA_KEMIK = { bas: 'kafa', govde: 'gogus', boyun: 'gogus', sirt: 'gogus', kemer: 'govde', omuzL: 'kol_L', omuzR: 'kol_R', onkolL: 'kol_alt_L', onkolR: 'kol_alt_R', ayakL: 'ayak_L', ayakR: 'ayak_R' }, ES_AD = { silah: 'el', baslik: 'bas', zirh: 'govde', pelerin: 'sirt' };
   function yuvala(k) {
     k.yuva = {}; k.elYuva = { L: new THREE.Group(), R: new THREE.Group() }; k.ic.add(k.elYuva.L, k.elYuva.R); k.yuva.el = k.elYuva.R; k.yuva.sol = k.elYuva.L;
     for (const y in YUVA_KEMIK) { const g = k.yuva[y] = new THREE.Group(), d = k.kalip.din[YUVA_KEMIK[y]]; g.name = 'yuva_' + y; g.quaternion.copy(d.q).invert(); g.position.copy(d.p).negate().applyQuaternion(g.quaternion); k.kemik[YUVA_KEMIK[y]].add(g); }
@@ -180,7 +180,7 @@
     k.guncelle = function (dt, hx, hz) { zs += dt; // hx,hz verilmezse hareketHizi (u/sn) baktığı yöne uygulanır
       if (hx === undefined) { const y = k.grup.rotation.y; hx = Math.sin(y) * k.hareketHizi; hz = Math.cos(y) * k.hareketHizi; } const h = Math.hypot(hx, hz || 0); k.oyunHizi = h; const ad = k.sabitDongu && h < .3 ? k.sabitDongu : h < .25 ? TAM('dur') : h < (k.animAd === TAM('kos') ? 2.2 : 2.7) ? TAM('yuru') : TAM('kos'); if (k.animAd !== ad) k.anim(ad);
       g0.call(k, dt, hx, hz || 0); for (const y in DON) if (DON[y] && DON[y].guncelle && !DON[y].pelerin) DON[y].guncelle(dt, h); };
-    /* tak('el', Object3D ya da {grup, …}) · tak('el', null) çıkarır. Yuva adları: el sol bas govde boyun sirt kemer omuzL omuzR onkolL onkolR ayakL ayakR (silah/baslik/zirh/pelerin/tilsim de olur) */
+    /* tak('el', Object3D ya da {grup, …}) · tak('el', null) çıkarır. Yuva adları: el sol bas govde boyun sirt kemer omuzL omuzR onkolL onkolR ayakL ayakR (silah/baslik/zirh/pelerin de olur) */
     k.tak = (y, n) => { y = ES_AD[y] || y; const Y = k.yuva[y]; if (!Y) return k; while (Y.children.length) Y.remove(Y.children[0]); DON[y] = n || null; if (y === 'sirt') k._pel = n && n.pelerin ? n : null; if (n) Y.add(n.grup || n); if (y === 'el') k.silahBoy = n ? n.boy || boyu(n.grup || n) : 0; return k; };
     k.takili = y => DON[ES_AD[y] || y] || null;
     k.silahUcu = v => { const Y = k.yuva.el; Y.updateWorldMatrix(true, false); return v.set(0, k.silahBoy || .5, 0).applyMatrix4(Y.matrixWorld); }; k.silahDibi = v => { const Y = k.yuva.el; Y.updateWorldMatrix(true, false); return v.set(0, (k.silahBoy || .5) * .3, 0).applyMatrix4(Y.matrixWorld); };

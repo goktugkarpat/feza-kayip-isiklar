@@ -1,66 +1,77 @@
-# Feza ve Pırıl: Kayıp Işıklar
+# Kayıp Işıklar: Şafak Yolculuğu
 
-5 yaşındaki Feza için yapılmış, tahta kılıçlı ve büyülü bir macera oyunu.
-Pırıl'ın kardeşi yumurtasından çıkmak üzeredir. Tam o sırada sakar Büyücü Hokus yumurtanın altı ışığını şapkasıyla çalar.
-Ama şapkası deliktir: ışıklar altı büyülü diyara saçılır, her birini bir kral yutar ve şişip huysuz bir deve dönüşür.
-Feza savaşçı kıyafetini giyer, dostlarıyla yola çıkar ve ışıkları tek tek geri getirir. Peki, yumurtanın içinde kim var?
+5 yaşındaki Feza için yapılmış, tahta kılıçlı bir masal ve macera oyunu.
 
-Korkutucu hiçbir şey yoktur: yaratıklar yalnızca büyülenmiştir. Yenilince büyü çözülür ve sevimli hâllerine dönerler; devler de dost olur.
-Feza okuma bilmediği için ekranda yazı yoktur; her şey anlatıcının sesiyle, resimlerle ve ışıklarla anlatılır.
+Bir varmış, bir yokmuş. Ulu Ejderha dünyanın tepesinde Şafak Ateşi'ni yakmış, bütün diyarlar onunla parlarmış.
+Sonra ejderha çok yorulmuş, derin bir uykuya dalmış. Ateş sönmeye başlamış, diyarlara mor pırıltılı bir **Unutma Sisi** yayılmış.
+Sis kimseye zarar vermez, yalnız kim olduğunu unutturur. Diyarların Kadim Koruyucuları da görevlerini unutup yolları kapatmış.
+Geriye tek bir kıvılcım kalmış: kralların elinde sönmüş, Feza'nın elinde parlamış!
+Feza tahta kılıcını alır, kıvılcımı fenerine koyar ve minik ejderha Pırıl'la yola çıkar.
+
+Korkutucu hiçbir şey yoktur: yaramazlar ve koruyucular yalnızca şaşkın ve uykuludur. Sis dağılınca kendilerini hatırlar, dost olurlar.
+Feza okuma bilmediği için oynarken yazı yoktur; hikâyeyi sıcak sesli bir anlatıcı ve canlanan resimler anlatır.
 
 **Oyna:** https://goktugkarpat.github.io/feza-kayip-isiklar/
 
 ![Giriş](ekran/giris.jpg)
 
-![Işıkları çalınan yumurta](ekran/yumurta.jpg)
+| | |
+|---|---|
+| ![Işıklı masal kitabı](ekran/masal.jpg) | ![Dünya haritası](ekran/harita.jpg) |
+| ![Fısıldayan Orman](ekran/orman.jpg) | ![Kızıl ejderha Alaz](ekran/koruyucu.jpg) |
 
-## Savaşçı Feza ve üç yeteneği
+## On diyar, on koruyucu
 
-Feza güçlü bir savaşçıdır; tahta kılıçlar, sopalar ve çekiçlerle yakından vurur. Seçim ekranı yoktur: Oyna'ya basınca macera başlar.
+Her diyarda bir yol arkadaşı gelir ve sonunda kocaman bir koruyucu bekler. Her koruyucunun oyunu bambaşkadır.
+Yol arkadaşı yardım eder ama işi hep Feza bitirir.
 
-- **Ejder Hamlesi:** altın ejderhayla ileri atılır.
-- **Kılıç Kasırgası:** yapraklı hortum gibi döner.
-- **Dağ Atlayışı** (en büyüğü): göğe zıplar, yere inince ışık dalgası yayılır.
+| | Diyar | Koruyucu | Nasıl uyanır? | Yol arkadaşı |
+|---|---|---|---|---|
+| 1 | **Fısıldayan Orman** | Dev ağaç **Koca Meşe** | Köklerinden kaç, dallarındaki sis düğümlerini çöz | Pırıl |
+| 2 | **Batık Krallık** | Sırtında şehir taşıyan kaplumbağa **Adakabuk** | Dalga gelince yükseğe çık, çanlarını çal | Bilbo |
+| 3 | **Altın Bozkır** | Rüzgâr yeleli at **Yelhan** | Hortumlardan sıyrıl, durunca yetiş | Kartal |
+| 4 | **Dağaltı Şehri** | Taş dev **Gümgüm** | Yumruğu yere saplanınca koluna tırman | Baba |
+| 5 | **Buz Geçidi** | Mamut **Karhan** | Koşarken buz sütununa çarptır | Hala |
+| 6 | **Bulut Kaleleri** | Gök balinası **Vuu** | Alçalınca sırtına atla, sis kristallerini kır | Kartal |
+| 7 | **Kayıp Kütüphane** | Taş aslan **Bilge Yele** | Üç heykelden gerçeğini bul | Bilbo |
+| 8 | **Ejderha Vadisi** | Kızıl ejderha **Alaz** | Işık toplarını ona geri vur | Hala |
+| 9 | **Kaf Dağı** | **Zümrüdüanka** | Işık tüylerini kılıcına topla, hepsini birden geri ver | Baba |
+| 10 | **Dünyanın Tepesi** | Dağ kadar büyük **Ulu Ejderha** | Kanat rüzgârını aş; dokuz dost yardıma gelir | Pırıl |
 
-Yetenekler sırayla açılır ve Feza güçlendikçe kendiliğinden büyür. Puan dağıtmak, seçim yapmak gerekmez.
+Biten diyar yeniden oynanabilir. Harita eski bir macera haritası gibidir: parmakla kaydırılır, geçilen yerler sisten açılıp renklenir.
+
+## Büyüyen tahta kılıç
+
+Uyanan her koruyucu Feza'nın tahta kılıcına parlayan bir **işaret** kazır: yaprak, dalga, rüzgâr, dağ, kar, bulut, göz, alev, tüy, yıldız.
+Kılıç her işaretle büyür ve başka türlü vurur; onuncu işaretle **Şafak Kılıcı** olur.
+
+![Kılıca kazınan işaret](ekran/uyanis.jpg)
+
+Feza'nın üç yeteneği vardır; sırayla açılır, işaretler çoğaldıkça kendiliğinden büyür:
+
+- **Ejder Hamlesi:** ışıktan bir ejderhayla ileri atılır.
+- **Kılıç Kasırgası:** hortum gibi döner.
+- **Dağ Atlayışı:** göğe zıplar, yere inince ışık dalgası yayılır.
+
+## Üç gözlü çanta
+
+Çantada yalnız üç göz vardır: **başlık**, **zırh** ve **kılıç**. Pelerin zırhla birlikte gelir.
+Her diyarda tek bir yeni giysi bulunur; bulununca Feza hemen giyer ve üstünde görünür. Puan dağıtmak, seçim yapmak gerekmez.
 
 | | |
 |---|---|
-| ![Savaşçı, Kor Dağı](ekran/savasci.jpg) | ![Çanta](ekran/canta.jpg) |
-
-## Eşyalar
-
-Eşya az çıkar ama her biri fark ettirir: yeni kılıç başka vurur, başlık, zırh ve pelerin Feza'nın üstünde görünür ve bir iş yapar.
-Büyü taşı takınca üç yeteneğin de rengi ve gücü değişir: rüzgâr, köpük, buz, şimşek, ejder.
-Aynı eşya bir daha çıkmaz; onun yerine yıldız tozu gelir ve takılı eşyayı büyütür. Savaşçının bir de özel takımı vardır.
-
-## Altı diyar
-
-Her diyarda tek bir yol arkadaşı gelir ve sonunda bir dev bekler. Her devin oyunu bambaşkadır. Yol arkadaşı yardım eder ama işi hep Feza bitirir.
-
-| | Diyar | Yol arkadaşı | Dev |
-|---|---|---|---|
-| 1 | **Fısıltı Ormanı** | Pırıl | Kurbağa kral **Vırak**: dilini kütüğe yapıştır |
-| 2 | **Köpüklü Koy** | Bilbo | **Kaptan Kabuk**: fıçısını kır, puanlı donuyla kaçsın |
-| 3 | **Kristal Ocak** | Baba | **Kral Takır**: üst üste duran taş kafaları tek tek uçur |
-| 4 | **Rüzgâr Adaları** | Kartal | **Uçurtma Ejderha**: ipini yakala, yere indir |
-| 5 | **Kor Dağı** | Hala | **Ejderha Harlı**: attığı ateş topunu ona geri vur |
-| 6 | **Şapkalı Kale** | Pırıl | **Büyücü Hokus** ve dev şapkası: hangi şapkanın altında? |
-
-![Kral Vırak](ekran/dev.jpg)
-
-Biten diyar yeniden oynanabilir: önce gümüş, sonra altın olur; yaratıklar çoğalır, daha güzel eşyalar çıkar.
+| ![Çanta](ekran/canta.jpg) | ![Ejderha sırtında uçuş](ekran/ucus.jpg) |
 
 ## Nasıl oynanır
 
 - **Yürümek:** sol tarafa parmağını koy ve sürükle.
 - **Vurmak:** sağ alttaki en büyük düğmeye bas; basılı tutunca art arda vurur.
-- **Yetenekler:** büyük düğmenin çevresindeki resimli düğmelere bas. Dolunca parlar; hedefi kendisi bulur.
-- **Pembe şişe:** kalp eksilince çıkar, kalpleri doldurur.
-- **Çanta:** sağ üstteki çantaya dokun, eşyaya dokun, Feza hemen giysin.
-- **Mini harita:** sağ üstte. Yıldız gidilecek yeri, kırmızı noktalar yaramazları gösterir; dokununca büyür.
-- **İşaretler:** altın halka "buraya", yumuşak turuncu-kırmızı ışık "kaç", başının üstünde yıldızlar dönen dev "şimdi vur" demektir.
-- Kalpler biterse Feza ışıkla sarılır ve yakında yeniden kalkar; hiçbir şey kaybolmaz. Oyun, zorluğu Feza'ya göre kendisi ayarlar.
+- **Yetenekler:** büyük düğmenin çevresindeki resimli düğmelere bas. Dolunca parlar.
+- **Pembe şişe:** kalpleri doldurur.
+- **Çanta:** üstteki çantaya dokun, giysiye dokun, Feza hemen giysin.
+- **Mini harita:** sağ üstte. Yıldız gidilecek yeri gösterir; dokununca büyür.
+- **İşaretler:** altın halka "buraya", yumuşak turuncu-kırmızı ışık "kaç" demektir.
+- Kalpler biterse Feza yakında yeniden kalkar; hiçbir şey kaybolmaz. Oyun zorluğu Feza'ya göre kendisi ayarlar.
 
 ## Nasıl açılır
 
@@ -69,15 +80,15 @@ Biten diyar yeniden oynanabilir: önce gümüş, sonra altın olur; yaratıklar 
   2. **Paylaş** düğmesine dokun (kutudan yukarı çıkan ok).
   3. **Ana Ekrana Ekle**'yi seç, sonra **Ekle**'ye dokun.
   4. Oyunu ana ekrandaki simgesinden aç.
-  5. İlk açılışta internet gerekir (yaklaşık 28 MB). Oyun bir iki dakika açık kaldıktan sonra **internetsiz de çalışır**.
+  5. İlk açılışta internet gerekir (yaklaşık 50 MB). Oyun birkaç dakika açık kaldıktan sonra **internetsiz de çalışır**.
 - **Bilgisayarda:** klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez.
-- **Eski oyun iPad'de yüklüyse:** silmeye gerek yok; internet varken aç, yenisi gelir. Yeni oyun baştan başlar. Ana ekrandaki resim eski kalırsa simgeyi silip yeniden ekle.
+- **Eski oyun iPad'de yüklüyse:** silmeye gerek yok; internet varken aç, yenisi gelir. Yeni hikâye baştan başlar. Ana ekrandaki resim eski kalırsa simgeyi silip yeniden ekle.
 - **Yeni sürüm gelince:** internet varken aç, birkaç dakika sonra kapatıp yeniden aç.
 
 ## Ebeveyn için
 
 - **Sessiz açmak:** adresin sonuna `?sessiz` ekle (bu açılışta ilerleme kaydedilmez).
-- **Doğrudan bir diyar:** `?bolum=orman&atla` (diğerleri: koy, ocak, gok, kor, kale). Deve gitmek için `&dev`, bütün diyarları açmak için `?acikhepsi` ekle.
+- **Doğrudan bir diyar:** `?bolum=orman&atla` (diğerleri: batik, bozkir, dagalti, buz, bulut, kitap, vadi, kaf, tepe). Koruyucuya gitmek için `&dev`, bütün diyarları açmak için `?acikhepsi` ekle.
 - **Kayıt:** ilerleme o cihazda saklanır.
 - **Göndermek:** `yayinla.command` dosyasına çift tıkla.
 

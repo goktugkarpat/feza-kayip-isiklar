@@ -1,13 +1,20 @@
 /* Bütün efektler ve ses yolu. Sahibi: ses. Müzik: muzik.js. Anlatıcı kaydı: anlatici.js (ses yolunu buradan alır).
    SES.cal(ad,{guc:1, hiz:1, x:dünya x'i (sağdan/soldan ve uzaktan duyulur), nota:i, gecik:sn, pan:-1..1, ara:sn, sabit:true})   bilinmeyen ad sessiz geçer; çeşitleri kendisi değiştirir
      nota:i → o anki müziğin dizisinden i. basamak (para kalp tik nota tak buz için); SES.nota(i,{guc}) yumuşak çan
-   SES.surekli(ad,{guc,hiz}) → HER KAREDE çağırılan sürekli ses: 'ates' 'ruzgar' 'yuvarlan' 'isin'. Çağırmayı bırakınca .2 sn'de susar.
+   SES.surekli(ad,{guc,hiz}) → HER KAREDE çağırılan sürekli ses: 'ates' 'ruzgar' 'yuvarlan' 'isin' 'hortum' 'kay' (buzda) 'selale' 'ucus' 'cizgi' (kalem ışığı) 'nal' (dört nala) 'dolu' (ışık dolmuş kılıç). Çağırmayı bırakınca .2 sn'de susar.
    SES.ganimet(nadir 0..4) → beyazdan altına yükselen ödül sesi ('ganimet' olayında kendiliğinden: esya/esyaNadir'in yerine geçer)
-   Kılıç: savur vurAhsap vurYumusak vurTas vurMetal vurAgir sek kirik puf duman · Ödül: para kalp iksir esya esyaNadir tak sandik kapi isik seviye sihir yumurta catlak
-   Hareket: adim (bölümüne göre toprak/kum/taş) zipla dusus kalkis · Büyü: buyu ates buz simsek ruzgar su dalga lav lavFokurda · İşaret: uyari sersem
-   Dev: dev_gelis dev_zayif dev_evre dev_bitis homur vrak kiskac kukre tasgul hokusgul emme yut hik hapsu boing kagit duste hop konfeti sis nefes · Küçük düşman: minik · Arayüz: tik dugme ac kapat nota alkis
-   Karakter: gulme feza_guc feza_ay feza_sevin piril_sevin bilbo_hav bilbo_sevin kartal
-   Kendiliğinden: bölümün ortam sesi (kuş, dalga, damla, rüzgâr, kor, tıkırtı), Feza'nın vuruş nefesi ve 'ay' sesi; büyük seslerde müzik yer açar.
+   Kılıç: savur vurAhsap vurYumusak vurTas vurMetal vurAgir sek kirik puf duman · Ödül: para kalp iksir ganimet_a..e tak sandik kapi isik seviye sihir
+   Hareket: adim (diyarına göre toprak/taş/ot/kar/bulut/ahşap) zipla dusus kalkis · Doğa: ates buz simsek ruzgar su dalga · İşaret: uyari sersem hazir
+   Masal kitabı: kivilcim (uçar) kivilcimKon kivilcimSon (pof, söner) kivilcimParla (büyük altın akor) cizgi (ışıktan kalem) sayfa kitapAc katman duzelt (düş toplanır) dusDagil esneme
+   Sis: sisTozu (yaramaz çözülünce) sisAc sisYut sisAltin (sis altına döner, 5 sn) dugum (düğüm açılır)
+   Uyanış: ahsapKaz (oyma; nota:i verilirse perdesi yükselir) kilicBuyu egil renkDalga dostGeldi yildizYan kalpAt ulukalp gunDogar (6 sn) kanatAc (ışıktan kanat) gokkusagi tuy kuculme dogus (Anka yeniden doğar)
+   Karşılaşma: can1 can2 can3 (tiz, orta, kalın; nota:i olur) nal gumm buzKir sutun baloncuk fiskiye balinaDal kanat (dev kanat) topGel topGeri (nota:i) kursu tasCatla pati supur tirman kaydirak
+   Diyar: kristalSes (nota:i) isikKopru devKapi zipBulut devSayfa altinUyari altinFis hoppa · Harita: haritaAc diyarAc
+   Koruyucu (sözsüz): s_<dev> mırıltı · s_<dev>_saskin _guc (hamle) _gulme _uyan (4-7 sn) · s_ulu_esne      dev: mese ada yelhan gumgum karhan vuu yele alaz anka ulu
+   Yaramaz: y_<ad> yirmi yeni türün kendi sesi (y_kozalak…) · y_selam y_gulme y_saskin hepsine uyar · minik · Dev hareketi: dev_gelis dev_zayif dev_evre dev_bitis homur boing duste hop konfeti nefes kagit
+   Karakter: gulme feza_guc feza_ay feza_sevin piril_sevin bilbo_hav bilbo_sevin kartal · Arayüz: tik dugme ac kapat nota alkis
+   Bellek: kısa sesler hep hazır; koruyucu, yaramaz, ortam ve sahne sesleri gerekince çözülür (ilk çalışta ~20-60 ms), eski diyarınki bırakılır. SES.hazirla('s_ulu_uyan sisAltin …' | diyar adı) önceden hazırlar.
+   Kendiliğinden: on diyarın ortam sesi; koruyucunun gelişte, evrede, zayıf anda ve arada mırıltısı, uyanış/eğilme sesleri; çözülen yaramazın selamı ('dev', 'uyanis', 'dusmanYenildi' olayları), Feza'nın vuruş nefesi ve 'ay' sesi; büyük seslerde müzik yer açar.
    Anlatıcı için: SES.baglam() → AudioContext|null · SES.sozCal(AudioBuffer) → Promise (true/false) · SES.sozSus() · SES.coz(base64, hz) → AudioBuffer · SES.betik(yol); söz çalarken müzik ve efekt kısılır.
    ?sessiz: ses bağlamı hiç açılmaz, ses dosyası yüklenmez.  ?sessiz&seskayit: hoparlöre BAĞLANMADAN çalışır; SES.kaydet(true)…SES.kaydet() çıkan sesi, SES.olaylar çalınanları verir. */
 (function () {
@@ -15,11 +22,13 @@
   var MV = window.MV || {}, Q = MV.q || new URLSearchParams(location.search), sessiz = Q.has('sessiz'), KAYIT = Q.has('seskayit'), AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, KAPALI = sessiz && !KAYIT || !AC || !OAC;
   var c = null, N = {}, T = {}, bas = {}, canli = [], sonCal = {}, sonSec = {}, az = {}, gizli = document.hidden, acikMi = true, takili = 0, sur = {}, kisSon = 0, soz = null, dizi = { n: 0, t: -9 };
   /* notalı seslerin kendi perdesi (Do'ya göre yarım ses): kayıt Do ise 0 */
-  var PERDE = {}, SUREKLI = { ates: 'd_ates', ruzgar: 'd_ruzgar', yuvarlan: 'd_yuvarlan', isin: 'd_isin' }; 'orman koy ocak gok kor kale'.split(' ').forEach(function (a) { SUREKLI['hava_' + a] = 'd_' + a; });
+  var PERDE = {}, SUREKLI = { ates: 'd_ates', ruzgar: 'd_ruzgar', yuvarlan: 'd_yuvarlan', isin: 'd_isin', hortum: 'd_hortum', kay: 'd_kay', selale: 'd_selale', ucus: 'd_ucus', cizgi: 'd_cizgi', nal: 'd_nal', dolu: 'd_dolu' }, HAM = {}, KUL = {}, COZ = {}, ADET = {}, bol = null; function diyar(ad) { return ad && window.DIYAR && DIYAR[ad] && DIYAR[ad].dev ? DIYAR[ad] : null; } PERDE.can2 = -12; PERDE.can3 = -24;
   var BASKA = { hav: 'bilbo_hav', havla: 'bilbo_hav', kahkaha: 'gulme', gidik: 'gulme', sevin: 'feza_sevin', carp: 'vurAhsap', patla: 'puf', devril: 'kirik', fuu: 'ruzgar', firlat: 'ruzgar', inis: 'duman', popo: 'dusus', topla: 'para', yildiz: 'sihir', kuyruklu: 'sihir', kademe: 'seviye', kutla: 'dev_bitis', parca: 'isik',
-    yukselen: 'kalkis', ding: 'kalp', kristal: 'buz', pitir: 'minik', kilic: 'tak', silah: 'tak', zirh: 'tak', baslik: 'tak', pelerin: 'tak', tilsim: 'tak', besli: 'yut', vur: 'vurYumusak', metal: 'vurMetal', cikar: 'kapat' };   // başka adla istenenler
+    yukselen: 'kalkis', ding: 'kalp', kristal: 'buz', pitir: 'minik', kilic: 'tak', silah: 'tak', zirh: 'tak', baslik: 'tak', pelerin: 'tak', besli: 'yut', vur: 'vurYumusak', metal: 'vurMetal', cikar: 'kapat', hatirla: 'kivilcimKon', kirilma: 'kirik', kisne: 's_yelhan', mamut: 's_karhan_guc', balina: 's_vuu', murr: 's_yele', catla: 'catlak', kitap: 'kagit', sisAcil: 'sisAc', ruya: 'duzelt' };   // başka adla istenenler
   /* büyük an: [müzik ne kadar kalsın, sn] */
-  var BUYUK = { dev_gelis: [.25, 2.6], dev_evre: [.4, 1.6], dev_zayif: [.55, .9], dev_bitis: [.12, 4.2], seviye: [.35, 1.8], isik: [.3, 2.8], ganimet_d: [.55, 1.2], ganimet_e: [.25, 2.4], esyaNadir: [.55, 1.2], sandik: [.7, 1], dusus: [.5, 1.2], yet_atlayis_vur: [.35, 1], yet_yildiz_vur: [.35, 1.2], yet_muhur: [.35, 1.6] }, ZEMIN = { koy: 'adimKum', ocak: 'adimTas', kor: 'adimTas', kale: 'adimTas' };
+  var BUYUK = { dev_gelis: [.25, 2.6], dev_evre: [.4, 1.6], dev_zayif: [.55, .9], dev_bitis: [.12, 4.2], seviye: [.35, 1.8], isik: [.3, 2.8], ganimet_d: [.55, 1.2], ganimet_e: [.25, 2.4], esyaNadir: [.55, 1.2], sandik: [.7, 1], dusus: [.5, 1.2], yet_atlayis_vur: [.35, 1], kitapAc: [.6, 1.4], kivilcimParla: [.45, 2], kilicBuyu: [.35, 2.6], sisAltin: [.35, 3], gunDogar: [.4, 3.6], dogus: [.2, 3.4], gokkusagi: [.35, 1.8], kanatAc: [.4, 2.2], dostGeldi: [.4, 1.4], devKapi: [.5, 2], can3: [.6, 1], uyan: [.35, 2.6] }, ZEMIN = { batik: 'adimTas', bozkir: 'adimOt', dagalti: 'adimTas', buz: 'adimKar', bulut: 'adimBulut', kitap: 'adimAhsap', vadi: 'adimKum', kaf: 'adimOt', tepe: 'adimTas' };
+  /* akorlu büyük sesler DO'dadır: çalan müziğin sesleriyle en çok örtüşen yakın perdeye kayar */
+  var TON = /^(isik|seviye|kitapAc|duzelt|dusDagil|sisAc|sisAltin|kivilcimParla|kilicBuyu|egil|dostGeldi|yildizYan|renkDalga|gunDogar|gokkusagi|kanatAc|dugum|dogus|kuculme|isikKopru|haritaAc|diyarAc|devKapi|topGeri|tuy|kalkis|sihir|ganimet_.)$/;
   function kis(x, a, b) { return x < a ? a : x > b ? b : x; } function simdi() { return performance.now() / 1000; } function bekle(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function hata(yer, e) { if (MV.hata) MV.hata(e, 'ses.' + yer); else console.error(yer, e); }
 
@@ -29,14 +38,30 @@
   async function bayt(b) { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b).buffer; if (MV.b64) return (await MV.b64(b)).buffer; var i = atob(b), u = new Uint8Array(i.length); for (var k = 0; k < u.length; k++) u[k] = i.charCodeAt(k); return u.buffer; }
   async function coz(b64, hz) { if (!b64 || !OAC) return null; hz = hz || 44100; try { await nefes(); var o = az[hz] || (az[hz] = new OAC(1, 1, hz)), y = await bayt(b64); return await new Promise(function (r) { var p = o.decodeAudioData(y, r, function () { r(null); }); if (p && p.catch) p.catch(function () { r(null); }); }); } catch (e) { return null; } }
   function baslangic(b) { var x = b.getChannelData(0), n = Math.min(x.length, b.sampleRate * .12 | 0); for (var i = 0; i < n; i++) if (x[i] > .004 || x[i] < -.004) return Math.max(0, i / b.sampleRate - .001); return 0; } // mp3 başındaki boşluğu atla
-  var ONCE = /^(dugme|tik|savur|vur|puf|para|adim|sek|kirik)/, basladi = false;
+  var ONCE = /^(kivilcim|sisTozu|dugme|tik|savur|vur|puf|para|adim|sek|kirik)/, basladi = false;
   async function yukle() {
     if (KAPALI || basladi) return; basladi = true;
     for (var d = 0; !window.SES_EFEKT; d++) { await betik('muzik/efekt.js'); if (!window.SES_EFEKT) await bekle(Math.min(8000, 700 * (d + 1))); }
     var E = window.SES_EFEKT, L = Object.keys(E).sort(function (a, b) { return ONCE.test(b) - ONCE.test(a); });
     for (var i = 0; i < L.length; i += 4) await Promise.all(L.slice(i, i + 4).map(async function (k) { var h = k.slice(0, 2) === 'd_' ? 32000 : 44100, b = await coz(E[k], h) || await coz(E[k], h); E[k] = null; if (b) { bas[k] = baslangic(b); T[k] = b; } else hata('coz', k); }));
     SES.hazir = true;
+    for (d = 0; !window.SES_EFEKT2; d++) { await betik('muzik/efekt2.js'); if (!window.SES_EFEKT2) await bekle(Math.min(8000, 700 * (d + 1))); }
+    for (var a in SES_EFEKT2) { HAM[a] = SES_EFEKT2[a]; } window.SES_EFEKT2 = null; ADET = {}; SES.hazir2 = true; if (bol) hazirla(bol);
   }
+  /* gerekince çözülen sesler: en çok ~70 sn'lik ses çözülmüş durur (~25 MB), en eski bırakılır; çalan ses kendi kopyasını tutar */
+  function getir(a) {
+    if (T[a]) { KUL[a] = simdi(); return Promise.resolve(true); } if (!HAM[a]) return Promise.resolve(false); if (COZ[a]) return COZ[a];
+    return COZ[a] = coz(HAM[a], /^(s_|y_|d_)/.test(a) ? 32000 : 44100).then(function (b) { COZ[a] = null; if (!b) { hata('coz', a); return false; } bas[a] = baslangic(b); T[a] = b; KUL[a] = simdi(); buda(); return true; });
+  }
+  function buda() { var L = Object.keys(KUL).filter(function (a) { return T[a] && HAM[a]; }), sn = 0; L.forEach(function (a) { sn += T[a].duration; }); if (sn < 70) return; L.sort(function (a, b) { return KUL[a] - KUL[b]; }); for (var i = 0; i < L.length && sn > 55; i++) { var k = L[i]; if (simdi() - KUL[k] < 3 || bol && k === 'd_' + bol) continue; sn -= T[k].duration; delete T[k]; delete KUL[k]; } }
+  function adlar(ad) { return HAM[ad] || T[ad] ? [ad] : Array.apply(null, Array(adet(ad))).map(function (_, i) { return ad + (i + 1); }); }
+  /* diyar adı → koruyucusunun, yaramazlarının ve ortamının sesleri; ya da boşlukla ayrılmış ses adları */
+  function hazirla(ad) {
+    if (KAPALI || !ad) return Promise.resolve(false); var D = diyar(ad), L = [];
+    if (D) { ['d_' + ad].concat((D.dus || []).map(function (a) { return 'y_' + a; }), ['', '_saskin', '_guc', '_gulme'].map(function (e) { return 's_' + D.dev + e; })).forEach(function (a) { L = L.concat(adlar(a)); }); } else String(ad).split(' ').forEach(function (a) { L = L.concat(adlar(a)); });
+    return L.reduce(function (p, a) { return p.then(function () { return getir(a); }); }, Promise.resolve(true));
+  }
+  function birak(ad) { var D = diyar(ad); if (!D) return; Object.keys(T).forEach(function (k) { if (HAM[k] && (k === 'd_' + ad || k.indexOf('s_' + D.dev) === 0 || k.slice(0, 2) === 'y_' && (D.dus || []).indexOf(k.slice(2)) >= 0)) { delete T[k]; delete KUL[k]; } }); }
 
   /* ---------- ses yolu: efekt → sıkıştırıcı ┐  müzik (kısma) ┼→ tepe sınırlayıcı → çıkış  söz (netlik) ┘ ---------- */
   function K(g, h) { var n = c.createGain(); n.gain.value = g; if (h) n.connect(h); return n; }
@@ -54,27 +79,32 @@
   }
 
   /* ---------- tek seferlik sesler ---------- */
-  function cesit(ad) { if (T[ad]) return ad; var n = 0; while (T[ad + (n + 1)]) n++; if (!n) return null; var i = 1 + (Math.random() * n | 0); if (n > 1 && i === sonSec[ad]) i = i % n + 1; sonSec[ad] = i; return ad + i; }
+  function adet(ad) { var n = ADET[ad]; if (n === undefined) { n = 0; while (T[ad + (n + 1)] || HAM[ad + (n + 1)]) n++; if (SES.hazir2) ADET[ad] = n; } return n; }
+  function cesit(ad) { if (T[ad] || HAM[ad]) return ad; var n = adet(ad); if (!n) return null; var i = 1 + (Math.random() * n | 0); if (n > 1 && i === sonSec[ad]) i = i % n + 1; sonSec[ad] = i; return ad + i; }
   function calisir() { return c && c.state === 'running' && !gizli && acikMi; }
   /* ses dosyası henüz gelmediyse duyulur küçük bir yedek: oyun hiçbir zaman büsbütün sessiz kalmaz */
   function yedek(ad, o, t) { if (SES.hazir || !/^(tik|dugme|savur|vurAhsap|vurYumusak|para|zipla|puf)$/.test(ad)) return null; var s = c.createOscillator(), k = c.createGain(), f = 523 * Math.pow(2, (o.nota === undefined ? 0 : basamak(o.nota)) / 12); s.type = 'sine'; s.frequency.setValueAtTime(f, t); if (/zipla|savur|puf/.test(ad)) s.frequency.exponentialRampToValueAtTime(f * 1.8, t + .18); k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(.12, t + .006); k.gain.exponentialRampToValueAtTime(.001, t + .28); s.connect(k); k.connect(N.efekt); s.start(t); s.stop(t + .3); s.onended = function () { k.disconnect(); }; return { s: s, k: k, ad: ad }; }
   function basamak(i) { return window.MUZIK && MUZIK.basamak ? MUZIK.basamak(i) : [0, 2, 4, 7, 9][((i % 5) + 5) % 5] + 12 * Math.floor(i / 5); }
   var BOS = {}; function bolumAd() { var b = window.BOLUM && BOLUM.simdi; return b ? b.ad : null; }
   function cal(ad, o) {
-    if (KAPALI || !calisir()) return null; o = o || BOS; if (ad === 'adim') { var bl = bolumAd(); if (bl && ZEMIN[bl] && T[ZEMIN[bl] + 1]) ad = ZEMIN[bl]; } var t = c.currentTime + Math.max(0, o.gecik || 0), ara = o.ara === undefined ? .028 : o.ara; if (Math.abs(t - (sonCal[ad] === undefined ? -9 : sonCal[ad])) < ara) return null;
-    var a = cesit(ad) || BASKA[ad] && cesit(BASKA[ad]), nt = typeof o.nota === 'number'; if (!a) return yedek(ad, o, t); sonCal[ad] = t; var ayni = 0, e = null, i; for (i = 0; i < canli.length; i++) if (canli[i].ad === ad) { ayni++; e = e || canli[i]; }
+    if (KAPALI || !calisir()) return null; o = o || BOS; if (ad === 'adim') { var bl = bolumAd(); if (bl && ZEMIN[bl] && T[ZEMIN[bl] + 1]) ad = ZEMIN[bl]; } var t = c.currentTime + Math.max(0, o.gecik || 0), kor = ad.charAt(0) === 's' && ad.charAt(1) === '_', ara = o.ara === undefined ? kor ? .8 : BUYUK[ad] ? .4 : .028 : o.ara; if (Math.abs(t - (sonCal[ad] === undefined ? -9 : sonCal[ad])) < ara) return null;
+    var a = o._a || cesit(ad) || BASKA[ad] && cesit(BASKA[ad]), nt = typeof o.nota === 'number'; if (!a) return yedek(ad, o, t);
+    if (!T[a]) { var ist = c.currentTime, oo = Object.assign({}, o); sonCal[ad] = t; getir(a).then(function (v) { if (!v || !calisir()) return; var g = c.currentTime - ist; if (g > .7) return; oo.gecik = Math.max(0, (oo.gecik || 0) - g); oo.ara = 0; oo._a = a; cal(ad, oo); }); return null; }
+    KUL[a] = simdi(); sonCal[ad] = t; var ayni = 0, e = null, i; for (i = 0; i < canli.length; i++) if (canli[i].ad === ad) { ayni++; e = e || canli[i]; }
     if (ayni < 6) e = canli.length > 26 ? canli[0] : null; if (e) { canli.splice(canli.indexOf(e), 1); try { e.k.gain.setTargetAtTime(0, c.currentTime, .012); e.s.stop(c.currentTime + .06); } catch (x) { } }
     var s = c.createBufferSource(), k = c.createGain(), son = k, h = +o.hiz || 1, g = o.guc === undefined ? 1 : kis(+o.guc || 0, 0, 1.6); s.buffer = T[a];
-    if (nt) h *= Math.pow(2, (basamak(kis(o.nota, -5, 14)) - (PERDE[ad] || 0)) / 12); else if (!o.sabit) h *= .96 + .08 * Math.random(); s.playbackRate.value = kis(h, .25, 4); k.gain.value = g; s.connect(k);
-    var p = 0; if (o.pan !== undefined) p = +o.pan; else if (o.x !== undefined && window.OYUNCU) { var ux = o.x - OYUNCU.x, au = Math.abs(ux); if (au < 80) { p = kis(ux / 11, -.6, .6); if (au > 9) k.gain.value = g * Math.max(.2, 1 - (au - 9) / 12); } } if (!o.sabit && !nt) k.gain.value *= .88 + .2 * Math.random(); if (BUYUK[ad] && g > .35) yerAc(BUYUK[ad][0], BUYUK[ad][1]); if (p && isFinite(p) && c.createStereoPanner) { var q = c.createStereoPanner(); q.pan.value = kis(p, -1, 1); k.connect(q); son = q; }
+    if (nt) h *= Math.pow(2, (basamak(kis(o.nota, -5, 14)) - (PERDE[ad] || 0)) / 12); else if (TON.test(ad)) h *= Math.pow(2, (window.MUZIK && MUZIK.uyum ? MUZIK.uyum() : 0) / 12); else if (!o.sabit) h *= .96 + .08 * Math.random(); s.playbackRate.value = kis(h, .25, 4); k.gain.value = g; s.connect(k);
+    var p = 0; if (o.pan !== undefined) p = +o.pan; else if (o.x !== undefined && window.OYUNCU) { var ux = o.x - OYUNCU.x, au = Math.abs(ux); if (au < 80) { p = kis(ux / 11, -.6, .6); if (au > 9) k.gain.value = g * Math.max(.2, 1 - (au - 9) / 12); } } if (!o.sabit && !nt) k.gain.value *= .88 + .2 * Math.random(); var by = BUYUK[ad] || kor && /_uyan$/.test(ad) && BUYUK.uyan; if (by && g > .35) yerAc(by[0], by[1]); if (kor) { korT = simdi(); korSus(ad); } if (p && isFinite(p) && c.createStereoPanner) { var q = c.createStereoPanner(); q.pan.value = kis(p, -1, 1); k.connect(q); son = q; }
     son.connect(N.efekt); s.start(t, bas[a] || 0); var z = { s: s, k: k, ad: ad }; canli.push(z); s.onended = function () { var i = canli.indexOf(z); if (i >= 0) canli.splice(i, 1); son.disconnect(); };
     if (SES.olaylar) SES.olaylar.push([+t.toFixed(2), a, +g.toFixed(2), +s.playbackRate.value.toFixed(2)]); return z;
   }
+  /* aynı koruyucu üst üste konuşmaz: yenisi başlayınca eskisi yumuşakça çekilir */
+  var korT = -9; function korSus(ad) { var k = ad.split('_')[1]; canli.forEach(function (z) { if (z.ad.indexOf('s_' + k) === 0 && !z.sus) try { z.sus = 1; z.k.gain.setTargetAtTime(0, c.currentTime + .05, .12); z.s.stop(c.currentTime + .9); } catch (e) { } }); }
   function yerAc(v, sn) { if (!calisir()) return; var t = c.currentTime, g = N.mVur.gain; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, .03); g.setTargetAtTime(1, t + sn, .3); } // büyük sese müzikte yer açar
 
   /* ---------- sürekli sesler: her karede istenir, istenmeyince söner ---------- */
   function surekli(ad, o) {
-    if (KAPALI || !calisir()) return; var d = SUREKLI[ad]; if (!d || !T[d]) return; o = o || {}; var z = sur[ad], g = kis(o.guc === undefined ? 1 : +o.guc || 0, 0, 1.4), h = kis(+o.hiz || 1, .4, 2.5);
+    if (KAPALI || !calisir()) return; var d = SUREKLI[ad] || (ad.slice(0, 5) === 'hava_' ? 'd_' + ad.slice(5) : null); if (!d) return; if (!T[d]) { if (HAM[d]) getir(d); return; } if (HAM[d]) KUL[d] = simdi(); o = o || {}; var z = sur[ad], g = kis(o.guc === undefined ? 1 : +o.guc || 0, 0, 1.4), h = kis(+o.hiz || 1, .4, 2.5);
     if (!z) { if (g < .01) return; z = sur[ad] = { s: c.createBufferSource(), k: K(0, N.efekt), g: 0, h: h }; z.s.buffer = T[d]; z.s.loop = true; z.s.loopStart = .08; z.s.loopEnd = T[d].duration - .08; z.s.playbackRate.value = h; z.s.connect(z.k); z.s.start(0, .08); }
     z.son = simdi(); if (Math.abs(g - z.g) > .02) { z.g = g; yak(z.k.gain, g, .07); } if (Math.abs(h - z.h) > .012) { z.h = h; yak(z.s.playbackRate, h, .08); }
   }
@@ -112,8 +142,8 @@
   var SES = window.SES = {
     kapali: KAPALI, hazir: KAPALI ? undefined : false, sessiz: sessiz, ac: ac, acik: acik, ayarla: acik, cal: cal, surekli: surekli, nota: function (i, o) { o = o || {}; return cal('nota', { nota: i, guc: o.guc === undefined ? .8 : o.guc, gecik: o.gecik, pan: o.pan, x: o.x }); }, yerAc: yerAc,
     sustur: function (ad) { if (sur[ad]) sur[ad].son = -9; if (c) canli.forEach(function (z) { if (z.ad === ad) try { yak(z.k.gain, 0, .05); z.s.stop(c.currentTime + .35); } catch (e) { } }); },
-    baglam: function () { return calisir() ? c : null; }, muzikYolu: function () { return N.muzik; }, sozYolu: function () { return N.soz; }, sozCal: sozCal, sozSus: sozSus, coz: coz, betik: betik, kaydet: kaydet, olaylar: KAYIT ? [] : null, var: function (ad) { return !!(T[ad] || T[ad + 1]); },
-    get durumu() { return { baglam: c && c.state, hz: c && c.sampleRate, ses: canli.length, surekli: Object.keys(sur), tampon: Object.keys(T).length, soz: !!soz, kisik: ms.m, gizli: gizli, acik: acikMi, muzik: window.MUZIK && MUZIK.durumu }; }
+    baglam: function () { return calisir() ? c : null; }, muzikYolu: function () { return N.muzik; }, sozYolu: function () { return N.soz; }, sozCal: sozCal, sozSus: sozSus, coz: coz, betik: betik, kaydet: kaydet, olaylar: KAYIT ? [] : null, var: function (ad) { return !!(cesit(ad) || BASKA[ad] && cesit(BASKA[ad])); }, hazirla: hazirla, birak: birak,
+    get durumu() { return { baglam: c && c.state, hz: c && c.sampleRate, ses: canli.length, surekli: Object.keys(sur), tampon: Object.keys(T).length, cozulu: +Object.keys(T).reduce(function (s, a) { return s + T[a].duration; }, 0).toFixed(1), diyar: bol, soz: !!soz, kisik: ms.m, gizli: gizli, acik: acikMi, muzik: window.MUZIK && MUZIK.durumu }; }
   };
   if (KAPALI) return;
   document.addEventListener('visibilitychange', function () { gizle(document.hidden); }); addEventListener('pagehide', function () { gizle(true); }); addEventListener('pageshow', function () { gizle(document.hidden); });
@@ -130,7 +160,24 @@
   dinle('oyuncuVuruldu', function () { cal('feza_ay', { guc: .7, ara: 1.2 }); });
   if (window.OLAY) OLAY.on('soz', function (v) { kisSon = v && /bit|son|sus|kes/.test(v.evre || '') ? 0 : simdi() + 9; });
 
-  var havaO = { guc: 0 }; function hava() { var u = KAYIP.durumu, b = (u === 'oyun' || u === 'dev') && window.BOLUM && BOLUM.simdi; if (b && SUREKLI['hava_' + b.ad]) { havaO.guc = b.evre === 'gez' ? 1 : .45; surekli('hava_' + b.ad, havaO); } }
+  /* koruyucu ve yaramaz kendiliğinden ses verir; savaş ya da sahne dosyası aynı adı çalarsa ikinci kez duyulmaz */
+  var devAd = null, mirT = 0;
+  function devSes(ek, o) { if (devAd && simdi() - korT > .9) cal('s_' + devAd + ek, o); }
+  dinle('dev', function (v) {
+    var e = v.evre; if (v.ad) { var D = v.ad; devAd = window.DIYAR && DIYAR.devden && !DIYAR.devden(D) && DIYAR[D] ? DIYAR[D].dev : D; }
+    if (e === 'gelis') devSes('', { gecik: 1.1, guc: .9 }); else if (e === 2 || e === 3) devSes('_guc', { gecik: .5, guc: .75 }); else if (e === 'zayif') devSes('_saskin', { gecik: .25, guc: .8 }); else if (e === 'bitiris') hazirla('s_' + devAd + '_uyan renkDalga kilicBuyu egil duzelt'); mirT = simdi() + 9 + Math.random() * 5; if (e === 'son') { mirT = 1e12; }
+  });
+  dinle('uyanis', function (v) {
+    var D = diyar(v.diyar), e = v.evre; if (D) devAd = D.dev; mirT = 1e12; if (e === 'goz') devSes('_uyan', { guc: .9, ara: 3 }); else if (e === 'egil') { cal('egil', { guc: .9, ara: 3 }); cal('renkDalga', { gecik: .5, guc: .8, ara: 3 }); } else if (e === 'bitti') devSes('_gulme', { gecik: .3, guc: .7, ara: 3 });
+  });
+  dinle('isaret', function () { cal('kilicBuyu', { ara: 5 }); });
+  dinle('dusmanYenildi', function (v) { var x = v.d && v.d.x; cal('sisTozu', { x: x, guc: .75, ara: .09 }); cal('y_selam', { x: x, gecik: .75, guc: .5, ara: .8 }); });
+
+  var havaO = { guc: 0 }; function hava() {
+    var u = KAYIP.durumu, b = (u === 'oyun' || u === 'dev') && window.BOLUM && BOLUM.simdi; if (!b || !diyar(b.ad)) return;
+    if (b.ad !== bol) { if (bol) birak(bol); bol = b.ad; devAd = diyar(bol).dev; mirT = 1e12; if (SES.hazir2) hazirla(bol); } havaO.guc = b.evre === 'gez' ? 1 : .45; surekli('hava_' + b.ad, havaO);
+    if (u === 'dev' && simdi() > mirT) { mirT = simdi() + 10 + Math.random() * 6; if (!soz) devSes('', { guc: .45 }); }
+  }
   var gecen = 0;
   if (window.KAYIP && KAYIP.sistem) KAYIP.sistem('ses', { sira: 70, herKare: function (dt) { if (!basladi && (gecen += dt) > 2.5) git(); if (!calisir()) return; kisYuru(); hava(); surYuru(); if (window.MUZIK) MUZIK._yuru(dt); } });
 })();

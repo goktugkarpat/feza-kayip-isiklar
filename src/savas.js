@@ -1,8 +1,8 @@
-/* Savaş: varlıklar, vuruş biçimleri, vuruş hissi (donma, savrulma, parlama, saçılma, ses), mermiler, saldırı sırası (jeton). Sahibi: savas. Kullanım: K/HAZIR_savas.md */
+/* Savaş: varlıklar, vuruş biçimleri, vuruş hissi (savrulma, parlama, saçılma, ses; donma ve ağır çekim YOK), mermiler, saldırı sırası (jeton). Sahibi: savas. */
 (function () {
   'use strict';
   var PI = Math.PI, sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, kis = MV.kis;
-  var V = [], Y = [], no = 1, P = { x: 0, y: 0, z: 0 }, O = {}, EO = {}, sonDon = -9, cosku = 0, seri = 0, seriT = 0;
+  var V = [], Y = [], no = 1, P = { x: 0, y: 0, z: 0 }, O = {}, EO = {}, cosku = 0, seri = 0, seriT = 0;
   function sar(a) { a = (a + PI) % (2 * PI); return (a < 0 ? a + 2 * PI : a) - PI; }
   function yerY(x, z) { return window.DUNYA && DUNYA.y ? DUNYA.y(x, z) || 0 : 0; }
   function it(o, r) { return window.DUNYA && DUNYA.it ? DUNYA.it(o, r) : false; }
@@ -105,10 +105,10 @@
 
   /* ---------- tek hedefe vuruş: BÜTÜN his burada ---------- */
   function vurBir(v, w, yon, takim) {
-    var o = O; o.guc = w.guc === undefined ? 1 : w.guc; o.yoldas = !!w.yoldas; o.yon = yon; o.itme = w.itme === undefined ? .5 : min(w.itme, 3.2); o.sersem = w.sersem || 0; o.ozellik = w.ozellik || null; o.agir = !!w.agir; o.kaynak = w.kaynak || null; o.zincir = w.zincir || 1; o.geriVurus = !!w.geriVurus; o.buyu = !!w.buyu; o.sekme = !!w.sekme; o.zayif = false;
+    var o = O; o.guc = w.guc === undefined ? 1 : w.guc; o.yoldas = !!w.yoldas; o.yon = yon; o.itme = w.itme === undefined ? .5 : min(w.itme, 3.2); o.sersem = w.sersem || 0; o.ozellik = w.ozellik || null; o.agir = !!w.agir; o.kaynak = w.kaynak || null; o.zincir = w.zincir || 1; o.geriVurus = !!w.geriVurus; o.buyu = !!w.buyu; o.zayif = false;
     var benim = w.kaynak && w.kaynak === window.OYUNCU; var yk = v.devMi ? .85 : .3; P.x = v.x - sin(yon) * v.r * yk; P.z = v.z - cos(yon) * v.r * yk; P.y = v.y + min(v.boy * .6, 1.6);
     if (takim === 'dusman') { return v.vurul(o) !== false; }
-    var el = benim_(w) && w.buyu && !w.sekme && window.SINIF ? SINIF.element() : null; if (el === 'ruzgar') o.itme = min(3.2, o.itme + 1.3); else if (el === 'ejder') o.ozellik = 'ates';
+   
     if (v.kapali && (v.kapali === true || v.kapali(o))) {
       if (window.EFEKT) { EO.yon = undefined; if (EFEKT.tink) EFEKT.tink(P, op(.65, '#ffe58a')); else EFEKT.kivilcim(P, op(.4, '#cfe9ff', 5)); } ses('sek', { guc: .8, ara: .08, x: undefined }); if (benim) { if (OYUNCU.geri) OYUNCU.geri(yon + PI, 4); } if (v.sekti) v.sekti(o); parlat(v, .35); return false;
     }
@@ -116,7 +116,7 @@
     /* savrulma */
     var ag = v.seckin ? 0 : 1 - (v.agir || 0), h = o.itme * 7.5 * ag * (bitti ? 1.5 : agir ? 1 : .6);   // itme: kaç u savrulsun (sönme 7.5/sn)
     v.ix = sin(yon) * h; v.iz = cos(yon) * h; v.ezik = bitti ? 1 : agir ? .85 : .55; v.ezikYon = yon; if (h > 8) v.savruk = .35;
-    if (o.ozellik === 'ates' && !bitti && v.takim === 'dusman' && !v.devMi) { v.yanik = 3; v.yanikG = o.guc * .4 / 6; v.yanikV = .5; } if (o.ozellik === 'buz') v.buzlu = max(o.sersem, .5); if (el && !bitti) elementIsi(el, v, o); else if (el === 'simsek') elementIsi(el, v, o);
+    if (o.ozellik === 'ates' && !bitti && v.takim === 'dusman' && !v.devMi) { v.yanik = 3; v.yanikG = o.guc * .4 / 6; v.yanikV = .5; } if (o.ozellik === 'buz') v.buzlu = max(o.sersem, .5);
     parlat(v, 1); v.titre = agir ? .16 : .09;
     var E = window.EFEKT, renk = zayif ? '#ffd23a' : v.renkVur || '#ffe58a';
     if (E) {
@@ -132,18 +132,6 @@
     EV.v = v; EV.o = o; OLAY.emit('vurus', EV); return true;
   }
   var EV = {}, YO = { guc: 1, yon: 0, itme: 0, sersem: 0, ozellik: null, agir: false, kaynak: null, zincir: 1, yoldas: false, geriVurus: false, yanik: true };
-
-  /* takılı büyü taşının yeteneklere eklediği iş (rüzgâr ve ejder vurBir'in başında) */
-  var SEK = [], SW = { kaynak: null, guc: 0, itme: .3, sersem: .3, ozellik: null, agir: false, buyu: true, sekme: true }; function benim_(w) { return w.kaynak && w.kaynak === window.OYUNCU; }
-  function elementIsi(el, v, o) {
-    if (el === 'buz') v.buzlu = max(v.buzlu || 0, v.devMi ? .8 : 2.6);
-    else if (el === 'kopuk') { if (v.takim === 'dusman' && !v.devMi && !(v.havaT > 0) && v.sersemlet) { v.havaT = v.havaS = v.seckin ? .7 : 1.2; v.sersemlet(v.seckin ? 1.2 : 1.25); if (window.EFEKT) { P.x = v.x; P.y = v.y + .5; P.z = v.z; EFEKT.halka(P, op(1.2, '#bfeaff', 1)); } } }
-    else if (el === 'simsek' && !(v.sekT > ZAMAN.t) && SEK.length < 6) { v.sekT = ZAMAN.t + .5; var L = S.yakin(v.x, v.z, 3.6, 'dusman'); for (var i = 0; i < L.length; i++) if (L[i] !== v && !L[i].dokunulmaz && !(L[i].sekT > ZAMAN.t)) { L[i].sekT = ZAMAN.t + .5; SEK.push({ v: L[i], x: v.x, y: v.y + v.boy * .6, z: v.z, guc: o.guc * .4, t: .07 }); break; } }
-  }
-  function sekAdim(dt) {
-    for (var i = SEK.length - 1; i >= 0; i--) { var s = SEK[i]; if ((s.t -= dt) > 0) continue; SEK.splice(i, 1); var v = s.v; if (v.can <= 0 || v.dokunulmaz) continue; var dx = v.x - s.x, dz = v.z - s.z, dy = v.y + v.boy * .6 - s.y;
-      if (window.EFEKT) for (var j = 1; j < 6; j++) { P.x = s.x + dx * j / 6 + (MV.rnd() - .5) * .3; P.y = s.y + dy * j / 6 + (MV.rnd() - .5) * .3; P.z = s.z + dz * j / 6; EFEKT.kivilcim(P, op(.32, '#fff07a', 2)); } SW.kaynak = window.OYUNCU; SW.guc = s.guc; ses('simsek', { guc: .35, hiz: 1.4, ara: .08 }); vurBir(v, SW, Math.atan2(dx, dz), 'dost'); }
-  }
 
   /* ---------- jeton ---------- */
   var J = { yakin: [], uzak: [] }, sonJ = -9;
@@ -178,18 +166,19 @@
     mermiler: M,
     jeton: function (d, tur) { tur = tur === 'uzak' || tur === 'ucan' ? 'uzak' : 'yakin'; var L = J[tur]; if (L.indexOf(d) >= 0) return true; if (L.length >= (window.ZORLUK ? ZORLUK.jeton(tur) : 2) || ZAMAN.t - sonJ < (window.ZORLUK ? ZORLUK.ara() : .5) || window.DEV && DEV.simdi && J.yakin.length + J.uzak.length > 0) return false; L.push(d); sonJ = ZAMAN.t; return true; },
     jetonBirak: function (d) { for (var t in J) { var i = J[t].indexOf(d); if (i >= 0) J[t].splice(i, 1); } },
-    don: function (sn) { var t = ZAMAN.gercekT; if (t - sonDon < .11 && sn < .07) return; sonDon = t; ZAMAN.don(sn); },
+    don: function () { },   // ebeveyn kararı: vuruşta donma yok
+   
     cosku: function (sn) { if (sn === undefined) return cosku; cosku = max(cosku, sn); }, get seri() { return ZAMAN.t - seriT < 1.4 ? seri : 0; },
     sonuncu: function () { for (var i = 0; i < V.length; i++) if (V[i].takim === 'dusman' && V[i].can > 0) return false; return true; },
     /* kılıç hilali: yon ortası, aci toplam, ters ±1 süpürme yönü */
     hilal: function (o) { if (!HIL.length) hilKur(); var a = HIL[hilI = (hilI + 1) % HIL.length], u = a.material.uniforms; a.t = 0; a.sure = o.sure || .24; a.visible = true; a.bagli = o.bagli || null; a.position.set(o.x, (o.y || 0) + (o.h || .8), o.z); a.rotation.y = o.yon; u.r.value = o.r; u.ic.value = o.ic === undefined ? .4 : o.ic; u.aci.value = o.aci; u.ters.value = o.ters || 1; u.egim.value = o.egim || 0; u.renk.value.set(o.renk || '#ffd75a'); u.guc.value = o.guc || 0; u.p.value = 0; return a; },
     parlat: parlat,
-    temizle: function () { for (var i = V.length - 1; i >= 0; i--) if (V[i] !== window.OYUNCU) V.splice(i, 1); while (M.length) merCik(M.pop()); J.yakin.length = J.uzak.length = 0; PAR.length = SEK.length = 0; cosku = 0; HIL.forEach(function (h) { h.visible = false; }); }
+    temizle: function () { for (var i = V.length - 1; i >= 0; i--) if (V[i] !== window.OYUNCU) V.splice(i, 1); while (M.length) merCik(M.pop()); J.yakin.length = J.uzak.length = 0; PAR.length = 0; cosku = 0; HIL.forEach(function (h) { h.visible = false; }); }
   };
   var MR = { x: 0, z: 0, r: 0 };
 
   KAYIP.sistem('savas', { sira: 30, kur: function () { hilKur(); cubKur(); }, guncelle: function (dt) {
-    if (cosku > 0) cosku -= dt; merAdim(dt); if (SEK.length) sekAdim(dt);
+    if (cosku > 0) cosku -= dt; merAdim(dt);
     for (var i = V.length - 1; i >= 0; i--) { var v = V[i]; if (!v) continue;
       if (v.havaT > 0) { v.havaT -= dt; if (v.durum === 'sersem' && v.can > 0) { v.ucusY = v.havaT > 0 ? 1.25 * Math.pow(sin(PI * min(1, max(0, v.havaT) / v.havaS)), .6) : 0; } else v.havaT = 0; }
       if (v.buzlu > 0 && (v.buzlu -= dt) <= 0) parYaz(v, 0);

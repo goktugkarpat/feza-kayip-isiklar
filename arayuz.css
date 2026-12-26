@@ -1,6 +1,6 @@
 /* Göstergeler ve harita. Sahibi: arayuz. Bütün çerçeve ve resimler IKON'dan (3B çizim); burada yalnız yer ve canlandırma var. */
 #ar,#hr{--k:clamp(108px,17.2vmin,176px);--yb:clamp(78px,12.1vmin,124px);--y:clamp(74px,11.33vmin,116px);--y3:clamp(82px,13.7vmin,140px);--i:clamp(66px,9.4vmin,96px);--mk:1.35;--mp:min(340px,calc(80px + 25vmin));--cw:clamp(62px,8.2vmin,84px);--mw:clamp(52px,6.3vmin,64px);--msag:0px;--kalp:clamp(27px,4.3vmin,44px);--ust:44px;--alt:70px;--yan:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));position:fixed;inset:0;pointer-events:none;z-index:20;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#ar{transition:opacity .3s}#ar.gizli{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+#ar{transition:opacity .3s}#ar.sahnede{opacity:0;pointer-events:none}#ar.sahnede *{pointer-events:none!important}#ar.gizli{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
 .ar-d{position:absolute;pointer-events:auto;touch-action:none;transition:transform .09s ease-out;-webkit-tap-highlight-color:transparent;border:0;background:none;padding:0;cursor:pointer}
 .ar-d.bas{transform:scale(.92)}.ar-d>canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 4px 3px #1a082c66)}
 /* sol üst: yüz, kalpler, seviye */
@@ -16,9 +16,7 @@
 .ar-xp i{position:absolute;inset:0;background:linear-gradient(#fff6a8,#ffd23a 45%,#f09a1c);transform-origin:0 50%;transform:scaleX(0);transition:transform .5s cubic-bezier(.3,1.3,.5,1);border-radius:6px}
 /* sağ üst */
 .ar-canta{width:clamp(62px,8.2vmin,84px);height:clamp(62px,8.2vmin,84px);right:var(--yan);top:var(--ust)}.ar-mola{width:clamp(52px,6.3vmin,64px);height:clamp(52px,6.3vmin,64px);right:calc(var(--yan) + clamp(62px,8.2vmin,84px) + 14px);top:calc(var(--ust) + 6px)}
-.ar-canta .ok{inset:auto;left:-16%;bottom:-8%;width:46%;height:46%;display:none}.ar-canta.yeni .ok{display:block;animation:arZip .8s infinite}
 #ar .nokta::before,#hr .nokta::before{content:"";position:absolute;right:-2%;top:-2%;width:30%;height:30%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbd0,#ffd23a 45%,#ee8f14);border:3px solid #2b1540;box-sizing:border-box;z-index:2;animation:arNabiz .9s infinite}
-@keyframes arZip{0%,100%{transform:none}40%{transform:translateY(-22%) scale(1.08)}}
 /* sağ alt */
 .ar-kilic{width:var(--k);height:var(--k);right:calc(var(--yan) + 26px);bottom:var(--alt)}.ar-kilic .silah{inset:-9%;width:118%;height:118%;transform-origin:42% 58%;transition:transform .12s}.ar-kilic.bas .silah{transform:rotate(38deg) scale(1.05)}
 .ar-kilic::before{content:"";position:absolute;inset:-4%;border-radius:50%;background:radial-gradient(#8affc044 55%,#8affc000 72%)}
@@ -28,7 +26,6 @@
 /* dolum halkası: çerçevenin üstünde sınıf rengiyle dolar */
 .ar-y .dolum{inset:1%;border-radius:50%;background:conic-gradient(from 0deg,var(--r1),#fff6c8 calc(var(--p,1)*1turn),#2b1540d9 0);-webkit-mask:radial-gradient(closest-side,#0000 81%,#000 82.5%,#000 97%,#0000 98.5%);mask:radial-gradient(closest-side,#0000 81%,#000 82.5%,#000 97%,#0000 98.5%);opacity:0;transition:opacity .15s}.ar-y.bekler .dolum{opacity:1}
 .ar-y .res{inset:14%;transition:opacity .15s}.ar-y .res canvas{animation:arNefes 2.2s infinite ease-in-out}.ar-y .ort{inset:15%;border-radius:50%;background:conic-gradient(#0000 calc(var(--p,1)*1turn),#1c0c36a8 0);opacity:0}.ar-y.bekler .ort{opacity:1}.ar-y.bekler .res canvas{animation:none;opacity:.8}
-.ar-y .tas{inset:auto;right:-3%;top:-3%;width:36%;height:36%;display:none;border-radius:50%;background:radial-gradient(#fffbe0,#ffd84a88 60%,#0000 70%)}.ar-y .tas.var{display:block}
 @keyframes arNefes{0%,100%{transform:none}50%{transform:translateY(-4%) scale(1.05)}}
 /* basış: ezilir; atış: resim yeteneğe göre canlanır, halka ve kıvılcım fışkırır */
 .ar-y.bas{transform:scale(.9)}.ar-y.bas .res{transform:scale(1.08)}
@@ -37,9 +34,9 @@
 .ar-y.ates{z-index:3}.ar-y.ates .patla,.ar-y.pit .patla{opacity:1}.ar-y.ates .patla b{animation:arFis .5s both ease-out}.ar-y.ates .patla b+b{animation-delay:.08s}.ar-y.ates .patla i{animation:arKiv .55s both ease-out}
 @keyframes arFis{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.55);opacity:0}}@keyframes arKiv{0%{transform:rotate(var(--a)) translateX(150%) scale(1.3);opacity:1}100%{transform:rotate(var(--a)) translateX(720%) scale(.2);opacity:0}}
 .ar-y.ates .res canvas{animation:arAt .5s ease-out!important;opacity:1}@keyframes arAt{0%{transform:scale(1.35)}40%{transform:scale(1.2) rotate(-14deg)}70%{transform:rotate(8deg)}100%{transform:none}}
-.ar-y.ates[y=hamle] .res canvas,.ar-y.ates[y=hilal] .res canvas,.ar-y.ates[y=oklar] .res canvas{animation-name:arFirla!important}@keyframes arFirla{0%{transform:translateX(-14%) scale(1.1)}35%{transform:translateX(46%) scale(1.3)}36%{transform:translateX(-50%) scale(.6)}100%{transform:none}}
-.ar-y.ates[y=kasirga] .res canvas,.ar-y.ates[y=bag] .res canvas,.ar-y.ates[y=cicek] .res canvas{animation-name:arDon!important}@keyframes arDon{0%{transform:scale(1.25)}100%{transform:rotate(720deg)}}
-.ar-y.ates[y=atlayis] .res canvas,.ar-y.ates[y=yildiz] .res canvas,.ar-y.ates[y=muhur] .res canvas{animation-name:arZipla!important}@keyframes arZipla{0%{transform:scale(1.2,.8)}35%{transform:translateY(-46%) scale(1.25)}65%{transform:translateY(10%) scale(1.25,.75)}100%{transform:none}}
+.ar-y.ates[y=hamle] .res canvas{animation-name:arFirla!important}@keyframes arFirla{0%{transform:translateX(-14%) scale(1.1)}35%{transform:translateX(46%) scale(1.3)}36%{transform:translateX(-50%) scale(.6)}100%{transform:none}}
+.ar-y.ates[y=kasirga] .res canvas{animation-name:arDon!important}@keyframes arDon{0%{transform:scale(1.25)}100%{transform:rotate(720deg)}}
+.ar-y.ates[y=atlayis] .res canvas{animation-name:arZipla!important}@keyframes arZipla{0%{transform:scale(1.2,.8)}35%{transform:translateY(-46%) scale(1.25)}65%{transform:translateY(10%) scale(1.25,.75)}100%{transform:none}}
 /* doldu: "pıt" */
 .ar-y.pit{animation:arPit .5s ease-out}.ar-y.pit .patla b{animation:arFis .55s both ease-out}.ar-y.pit .patla i{opacity:0}@keyframes arPit{0%{transform:scale(.86)}35%{transform:scale(1.2) translateY(-7%)}65%{transform:scale(.95)}100%{transform:none}}
 /* daha dolmadı: jöle gibi sallanır */
@@ -54,18 +51,19 @@
 .ar-d.parla::after{content:"";position:absolute;inset:-14%;border-radius:50%;border:7px solid #ffd23a;box-shadow:0 0 0 3px #2b1540,inset 0 0 0 3px #2b1540,0 0 26px 8px #ffd23a99;animation:arHalka .75s infinite alternate ease-in-out;pointer-events:none}.ar-d.parla{z-index:4}
 @keyframes arHalka{0%{transform:scale(.94);opacity:.75}100%{transform:scale(1.09);opacity:1}}
 .ar-el{position:absolute;width:62%;right:-18%;top:52%;z-index:5;animation:arEl .75s infinite alternate ease-in-out;pointer-events:none;filter:drop-shadow(0 4px 4px #0006)}@keyframes arEl{0%{transform:translate(20%,24%) rotate(-14deg)}100%{transform:translate(-14%,-14%) rotate(-14deg) scale(.94)}}
-/* dev rakibin can çubuğu */
-.ar-dev{position:absolute;left:50%;top:calc(var(--ust) + 4px);width:min(43vw,540px);transform:translateX(-43%) translateY(0);transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s}.ar-dev.yok{transform:translateX(-43%) translateY(-160%);opacity:0}
-.ar-dev>canvas{filter:drop-shadow(0 4px 3px #1a082c66)}.ar-dev .oluk{position:absolute;left:4.2%;right:4.4%;top:30%;bottom:30%;overflow:hidden;border-radius:4px}.ar-dev .oluk i{position:absolute;inset:0;transform-origin:0 50%}
-.ar-dev .iz{background:#fff3c0}.ar-dev .can{background:linear-gradient(#ffb0d8,#f04a9a 40%,#b81f78);transition:background .3s}.ar-dev[e="2"] .can{background:linear-gradient(#ffe08a,#ff9422 40%,#d9560c)}.ar-dev[e="3"] .can{background:linear-gradient(#ffa08a,#f0342e 40%,#a81230)}
-.ar-dev .cent{position:absolute;top:24%;bottom:24%;width:7px;margin-left:-3px;border-radius:4px;background:linear-gradient(#ffe98a,#e8941c);box-shadow:0 0 0 2px #2b1540}
-.ar-dev .yuz{position:absolute;left:-7%;top:50%;width:14.5%;aspect-ratio:1;transform:translateY(-50%)}.ar-dev .yuz canvas{position:absolute;inset:0;width:100%;height:100%}.ar-dev .yuz canvas+canvas{inset:-2%;width:104%;height:104%}
-.ar-dev .yuz.vur{animation:arSars .3s}.ar-dev .yuz.don{animation:arKalp .6s}@keyframes arSars{25%{transform:translateY(-50%) rotate(-12deg) scale(1.1)}70%{transform:translateY(-50%) rotate(9deg)}}
-@media (orientation:portrait){.ar-dev{top:calc(var(--ust) + var(--kalp)*2 + 26px);width:min(64vw,560px)}}@media (max-height:500px){.ar-dev{width:36vw;left:50%;top:44px}}
+/* sis çubuğu: mor pırıltılı sis üç lokmada çözülür, altından altın ışık çıkar; yüz de sisten açılır */
+.ar-dev{position:absolute;aspect-ratio:8;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s}.ar-dev.yok{opacity:0}
+.ar-dev>canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 4px 3px #1a082c66)}.ar-dev .oluk{position:absolute;left:4%;right:4%;top:23%;bottom:23%;overflow:hidden;border-radius:99px;background:linear-gradient(#fffbd8,#ffdf5a 38%,#f7a823)}.ar-dev .oluk i{position:absolute;inset:0;transform-origin:0 50%}
+.ar-dev .iz{background:#fffdf0}.ar-dev .can{background:radial-gradient(circle at 12px 30%,#fff 0 1.6px,#0000 2.6px) 0 0/58px 100%,radial-gradient(circle at 38px 66%,#ffe0ff 0 2px,#0000 3px) 0 0/74px 100%,radial-gradient(ellipse at 50% 20%,#e3c4ff 0,#e3c4ff00 62%) 0 0/92px 100%,linear-gradient(#c79bff,#9a62ec 48%,#6f3cc4);animation:arSis 7s linear infinite}@keyframes arSis{to{background-position:58px 0,-74px 0,92px 0,0 0}}
+.ar-dev .cent{position:absolute;top:50%;width:8.4%;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);z-index:1}.ar-dev .cent canvas{position:absolute;inset:0;width:100%;height:100%}.ar-dev .cent canvas+canvas{opacity:0}.ar-dev .cent.yan canvas+canvas{opacity:1}.ar-dev .cent.yan{animation:arYan .6s ease-out}@keyframes arYan{0%{transform:translate(-50%,-50%) scale(.6)}45%{transform:translate(-50%,-50%) scale(1.8) rotate(40deg)}100%{transform:translate(-50%,-50%)}}
+.ar-dev .yuz{position:absolute;left:-10%;top:50%;width:23%;margin-top:-11.5%;aspect-ratio:1;z-index:2;--s:.6}.ar-dev .yuz canvas{position:absolute;inset:0;width:100%;height:100%}.ar-dev .yuz .kyuz{inset:3%;width:94%;height:94%;filter:drop-shadow(0 3px 2px #1a082c66)}
+.ar-dev .tul{position:absolute;inset:4%;border-radius:50%;opacity:var(--s);background:radial-gradient(circle at 30% 74%,#e6ccff 0,#c79bffcc 24%,#c79bff00 50%),radial-gradient(circle at 78% 70%,#d9b8ff 0,#b07cf0cc 26%,#b07cf000 54%),radial-gradient(circle at 60% 20%,#e6ccffaa 0,#c79bff00 40%);animation:arTul 3.4s infinite alternate ease-in-out}@keyframes arTul{to{transform:rotate(14deg) scale(1.07)}}
+.ar-dev.altin{filter:drop-shadow(0 0 12px #ffe27a) drop-shadow(0 0 26px #ffcf4a)}.ar-dev.altin .yuz{animation:arMut .5s infinite alternate ease-in-out}@keyframes arMut{to{transform:translateY(-8%) scale(1.14) rotate(5deg)}}
+.ar-dev .yuz.vur{animation:arSars .3s}.ar-dev .yuz.don{animation:arKalp .6s}@keyframes arSars{25%{transform:rotate(-12deg) scale(1.1)}70%{transform:rotate(9deg)}}
 /* eşya geldi */
 .ar-esya{position:absolute;left:50%;top:clamp(92px,17vh,190px);width:clamp(170px,27vmin,270px);margin-left:calc(clamp(170px,27vmin,270px)/-2);will-change:transform;animation:arGel .38s cubic-bezier(.3,1.6,.5,1)}
 .ar-esya .isin{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;border-radius:50%;animation:arDon 9s linear infinite;-webkit-mask:radial-gradient(#000 20%,#0000 69%);mask:radial-gradient(#000 20%,#0000 69%)}@keyframes arDon{to{transform:rotate(1turn)}}
-.ar-esya>canvas{position:relative}.ar-esya .es{position:absolute;left:21%;top:-24%;width:58%}.ar-esya .es canvas{filter:drop-shadow(0 5px 4px #1a082c77)}.ar-esya .yukari{position:absolute;right:3%;top:-10%;width:25%;animation:arZip .6s infinite}
+.ar-esya>canvas{position:relative}.ar-esya .es{position:absolute;left:21%;top:-24%;width:58%}.ar-esya .es canvas{filter:drop-shadow(0 5px 4px #1a082c77)}
 .ar-esya.git{transition:transform .42s cubic-bezier(.5,-.3,.9,.6),opacity .42s ease-in}@keyframes arGel{0%{transform:scale(.2) rotate(-12deg)}100%{transform:none}}
 /* mola */
 .ar-mol{position:absolute;inset:0;pointer-events:auto;background:radial-gradient(#2a124faa,#160830e6);display:none;z-index:9;touch-action:none}.ar-mol.acik{display:block}
@@ -100,12 +98,18 @@
 .ar-y3 .ar-el{right:auto;left:-14%;animation-name:arElS}.ar-y3 .dr-el{right:auto;left:-20%;transform:scaleX(-1)}@keyframes arElS{0%{transform:translate(-20%,24%) scaleX(-1) rotate(-14deg)}100%{transform:translate(14%,-14%) scaleX(-1) rotate(-14deg) scale(.94)}}
 /* ---------- sağ üst: mini harita; çanta ve mola onun solunda ---------- */
 .ar-mini{width:var(--mp);height:var(--mp);right:calc(var(--yan) + var(--msag));top:var(--ust);z-index:2;transition:width .24s cubic-bezier(.3,1.4,.5,1),height .24s cubic-bezier(.3,1.4,.5,1),transform .09s}.ar-mini.yok{visibility:hidden}.ar-mini.buyuk{width:calc(var(--mp)*var(--mk));height:calc(var(--mp)*var(--mk))}.ar-mini.bas{transform:scale(.96)}
-.ar-mini .mh{inset:5.5%;width:89%;height:89%;border-radius:50%;filter:none}.ar-mini::before{content:"";position:absolute;inset:5.5%;border-radius:50%;z-index:1;box-shadow:inset 0 0 calc(var(--mp)*.05) calc(var(--mp)*.012) #4a244088;pointer-events:none}.ar-mini .ik3{z-index:2}
+.ar-mini .mh{inset:5.5%;width:89%;height:89%;border-radius:50%;filter:none}.ar-mini::before{content:"";position:absolute;inset:5.5%;border-radius:50%;z-index:1;box-shadow:inset 0 0 calc(var(--mp)*.05) calc(var(--mp)*.012) #4a244088;pointer-events:none}.ar-mini .ik3{z-index:2}.ar-mini .muh{inset:auto;left:40.5%;top:auto;bottom:-6%;width:19%;height:19%;z-index:3}
 .ar-canta{right:calc(var(--yan) + var(--msag) + var(--mp) + 12px);transition:right .24s,transform .09s}.ar-mola{right:calc(var(--yan) + var(--msag) + var(--mp) + var(--cw) + 24px);transition:right .24s,transform .09s}
 .mbuyuk .ar-canta{right:calc(var(--yan) + var(--msag) + var(--mp)*var(--mk) + 12px)}.mbuyuk .ar-mola{right:calc(var(--yan) + var(--msag) + var(--mp)*var(--mk) + var(--cw) + 24px)}
 .ar-mini.parla::after{inset:-3%}.ar-mini .dr-el{right:auto;left:26%;top:72%;width:46%}.ar-mini .dr-el b{display:none}.ar-mini .dr-el.guclu{width:58%;right:auto}
 /* dev çubuğu: kalplerle mola düğmesinin arasına sığar */
-.ar-dev,.ar-dev.yok{left:calc(var(--yan) + var(--kalp)*9.3 + 34px);width:min(540px,calc(100vw - var(--yan)*2 - var(--msag) - var(--kalp)*9.3 - var(--mp) - var(--cw) - var(--mw) - 84px))}.ar-dev{transform:none}.ar-dev.yok{transform:translateY(-160%)}
-@media (orientation:portrait){.ar-dev,.ar-dev.yok{left:calc(var(--yan) + 7%);width:min(540px,calc(100vw - var(--yan)*2 - var(--mp) - 7% - 24px))}}
-@media (max-height:500px){#ar{--mk:1.25;--mp:130px;--msag:calc(52px + var(--k)/2 + var(--y3)/2 + 30px)}.ar-dev,.ar-dev.yok{top:44px}}
-@media (max-height:500px){#ar.mbuyuk{--msag:calc(98px + var(--k)/2 + var(--y3)/2)}.ar-mini{transition:width .24s,height .24s,right .24s,transform .09s}.ar-mola{right:calc(var(--yan) + var(--msag) + var(--mp) + 17px);top:calc(var(--ust) + var(--cw) + 8px)}.mbuyuk .ar-mola{right:calc(var(--yan) + var(--msag) + var(--mp)*var(--mk) + 17px)}.ar-dev,.ar-dev.yok{width:calc(100vw - var(--yan)*2 - var(--msag) - var(--kalp)*9.3 - var(--mp) - var(--cw) - 64px)}}
+.ar-dev,.ar-dev.yok{top:calc(var(--ust) + 8px);left:calc(var(--yan) + var(--kalp)*9.3 + 34px);width:min(540px,calc(100vw - var(--yan)*2 - var(--msag) - var(--kalp)*9.3 - var(--mp) - var(--cw) - var(--mw) - 84px))}.ar-dev{transform:none}.ar-dev.yok{transform:translateY(-160%)}
+/* dik iPad: üst sıra kalpler + çanta + mola, altında ince sis çubuğu; harita küçülür ki koruyucunun yüzü açıkta kalsın */
+@media (orientation:portrait){#ar{--mp:210px}.ar-dev,.ar-dev.yok{top:calc(var(--ust) + var(--kalp)*2.6 + 6px);left:calc(var(--yan) + 5%);width:min(430px,calc(100vw - var(--yan)*2 - var(--mp) - 5% - 30px))}}
+.ar-dev,.ar-dev.yok{margin-left:14px}
+/* telefon: sis çubuğu en üstte ince, çanta ve mola solda kalplerin altında, harita yeteneklerin hemen solunda; ekranın ortası (koruyucunun yüzü) boş */
+@media (max-height:500px){#ar{--mk:1.25;--mp:112px;--msag:calc(var(--k)/2 + var(--y3)/2 + 16px)}#ar.mbuyuk{--msag:calc(98px + var(--k)/2 + var(--y3)/2)}
+.ar-dev,.ar-dev.yok{top:15px;left:calc(50% + 12px);margin-left:0;width:min(264px,calc(100vw - var(--yan)*2 - var(--msag)*2 - var(--mp)*2 - 40px));transform:translateX(-50%)}.ar-dev.yok{transform:translate(-50%,-160%)}
+.ar-mini{transition:width .24s,height .24s,right .24s,transform .09s}
+.ar-canta,.mbuyuk .ar-canta{right:auto;left:var(--yan);top:calc(var(--ust) + var(--kalp)*2.6 + 8px)}.ar-mola,.mbuyuk .ar-mola{right:auto;left:calc(var(--yan) + var(--cw) + 12px);top:calc(var(--ust) + var(--kalp)*2.6 + 13px)}
+.ar-mol .bastan{left:112%;top:36%}}

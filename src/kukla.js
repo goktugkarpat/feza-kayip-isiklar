@@ -57,6 +57,8 @@
   }
   const KUKLA = window.KUKLA = {
     CANLI, HAL,
+    /* unut('sandik_') ya da unut(ad => …): bu adla başlayan kuklaların saklanan biçimini bırakır (diyar kapanınca); sonra kur() yeniden yapar */
+    unut(f) { for (const k in ONBELLEK) if (typeof f === 'function' ? f(k) : k.startsWith(f)) { ONBELLEK[k].g.dispose(); ONBELLEK[k].cg.dispose(); delete ONBELLEK[k]; } },
     kur(o) {
       let b = o.ad && ONBELLEK[o.ad]; if (!b) {
         const L = ac(typeof o.parcalar === 'function' ? o.parcalar() : o.parcalar), no = {}, y = o.yuz; L.forEach((p, i) => { no[p.ad] = i; }); const S = L.map(p => ({ ad: p.ad, ust: p.ust, mil: V(...(p.mil || [0, 0, 0])), yay: p.yay }));
@@ -88,7 +90,7 @@
           son = KUKLA.kare; const h = don ? 0 : dt; t += h; u.uDon.value = yak(u.uDon.value, don ? 1 : 0, 9, dt); if (!dt) return;
           if (nef && gov && gov.ekS) { const s = Math.sin(t * 2.3) * .022 * nef; gov.ekS.set(1 - s * .55, 1 + s, 1 - s * .55); }
           if (y) { kt -= h; if (kt < 0) { kf = .001; kt = 1.6 + Math.random() * 3.2; if (Math.random() < .2) kt = .22; } if (kf) { kf += h / .17; if (kf >= 1) kf = 0; } const oto = kf ? Math.sin(Math.PI * kf) : 0;
-            const Y = (a, h, z) => { u[a].value = yak(u[a].value, h, z, h || dt ? dt : 0); }; if (!don) { u.uBak.value.x = yak(u.uBak.value.x, H.bx, 14, dt); u.uBak.value.y = yak(u.uBak.value.y, H.by, 14, dt); Y('uKas', kis(YT.kas + H.kas, -1, 1), 16); Y('uAgz', H.agiz, 20); Y('uGul', H.gul, 14); Y('uSas', H.sas, 18); Y('uKap', kis(YT.kap * (1 - H.sas) + H.kap, 0, .9), 12); u.uKirp.value = Math.max(oto * (1 - H.sas), H.kirp); u.uMut.value = H.mut; u.uSer.value = H.ser; u.uSt.value = t; }
+            const Y = (a, h, z) => { u[a].value = yak(u[a].value, h, z, h || dt ? dt : 0); }; if (!don) { u.uBak.value.x = yak(u.uBak.value.x, H.ser ? Math.sin(t * 3.2) * .42 : H.bx, 14, dt); u.uBak.value.y = yak(u.uBak.value.y, H.ser ? .34 + Math.cos(t * 3.2) * .3 : H.by, 14, dt); /* sersem: sarmal göz YOK, gerçek göz tatlı tatlı döner */ Y('uKas', kis(YT.kas + H.kas, 0, 1) /* kaş hiç çatılmaz (ebeveyn) */, 16); Y('uAgz', H.agiz, 20); Y('uGul', H.gul, 14); Y('uSas', H.sas, 18); Y('uKap', kis(YT.kap * (1 - H.sas) + H.kap, 0, .9), 12); u.uKirp.value = Math.max(oto > .5 && !H.sas ? 1 : 0, H.kirp) /* yarı kapalı bakış yok */; u.uMut.value = H.mut; u.uSer.value = 0; u.uSt.value = t; }
             const ks = u.uKas.value, ss = u.uSas.value; for (let i = 0; i < G.length; i++) { const z = G[i], k = p['kas' + i], g = p['goz' + i], a = 1 + .16 * ss; g.ekS.set(a, a, a); k.ekP.copy(z.u).multiplyScalar(z.r * (ks > 0 ? ks * .26 : ks * .24) + z.r * .22 * ss - z.r * .16 * u.uKirp.value).addScaledVector(z.x, (z.s || 0) * z.r * (ks < 0 ? ks * .10 : 0)); k.ekQ.setFromAxisAngle(z.z, (z.s || 0) * (ks < 0 ? -ks * .48 : -ks * .30)); } }
           for (const a of YL) a.f(h);
         } };

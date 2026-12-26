@@ -1,142 +1,170 @@
-/* 1. diyar: FISILTI ORMANI. Yerleşim, boya, dekor, ışık, alanlar, pofmantarlar, ilk karşılaşma dersleri. Sahibi: b_orman. Nesneler: src/dekor_orman.js */
+/* 1. diyar: FISILDAYAN ORMAN. Dev ağaçların arasında, sis denizinin üstünde yürünen orman sekileri. Yerleşim, boya, ışık, dalgalar, sis düğümleri, pofmantarlar, sis tülleri. Sahibi: b_orman. Nesneler: dekor_orman.js */
 (function () {
   'use strict';
   var PI = Math.PI, sin = Math.sin, cos = Math.cos;
   /* ---------- yer ---------- */
-  var ALAN = [
-    { ad: 'a0', tur: 'elips', x: 0, z: 0, rx: 5.6, rz: 4.6, y: 0, dalga: .35 }, { ad: 'a1', tur: 'elips', x: 0, z: -14, rx: 7.2, rz: 6, y: 0, dalga: .35 }, { ad: 'a2', tur: 'elips', x: 13, z: -27, rx: 7.2, rz: 6, y: .8, dalga: .35 }, { ad: 'a3', tur: 'elips', x: -3, z: -41, rx: 8, rz: 6, y: .8, dalga: .35 },
-    { ad: 'g1', tur: 'elips', x: -19, z: -37, rx: 4, rz: 3.8, y: .8, dalga: .3 }, { ad: 'a4', tur: 'elips', x: 14, z: -53, rx: 8.2, rz: 7, y: 1.6, dalga: .35 }, { ad: 'fn', tur: 'elips', x: 28, z: -61, rx: 4.4, rz: 4, y: 1.6, dalga: .3 }, { ad: 'a5', tur: 'elips', x: 12, z: -72, rx: 8.2, rz: 6.4, y: 2.2, dalga: .35 },
-    { ad: 'a6', tur: 'elips', x: -7, z: -83, rx: 7.6, rz: 6.4, y: 2.2, dalga: .3 }, { ad: 'g2', tur: 'elips', x: -22, z: -87, rx: 3.4, rz: 3.2, y: 2.2, dalga: .3 }, { ad: 'dev', tur: 'elips', x: 10, z: -103, rx: 8.4, rz: 8, y: 2.2, dalga: .12 }
-  ];
-  var DV = { x: 10, z: -103, r: 7 };
-  function halka(a0, a1, R, n) { var L = []; for (var i = 0; i <= n; i++) { var a = (a0 + (a1 - a0) * i / n) * PI / 180; L.push([DV.x + sin(a) * R, DV.z + cos(a) * R]); } return L; } // açı 0 = güney
-  var KOY = [], ISIK = [];
-  function alan(ad) { for (var i = 0; i < ALAN.length; i++) if (ALAN[i].ad === ad) return ALAN[i]; }
-  /* k(tür, alan, saat yönünde derece (0 = kuzey, 90 = doğu), kenardan dışarı u, seçenek) */
-  function k(tur, ad, der, d, o) { var a = alan(ad), q = der * PI / 180, s = sin(q), c = cos(q), R = 1 / Math.hypot(s / a.rx, c / a.rz) + d; KOY.push([tur, a.x + s * R, a.z - c * R, Object.assign({ yon: -q * .75 * (c > -.2 ? 1 : -1) }, o)]); }
-  function i(x, z, r, renk, guc, tur, o) { ISIK.push(Object.assign({ x: x, z: z, r: r, renk: renk, guc: (guc || .8) * (renk === GUN ? .5 : .62) }, tur ? { tur: tur } : null, o)); }
-  var SIC = '#ffc46a', PEM = '#ff9ab8', YES = '#8ff0b8', GUN = '#ffe9a8';
-
-  /* a0: açıklık. Evler, fenerler: "burası büyülü" */
-  k('o_ev', 'a0', -52, 1.6, { no: 0, yon: .55, boy: .76 }); k('o_devagac', 'a0', 52, 2.6, { no: 0, yon: -.5, boy: .95 }); k('o_kemer', 'a0', 0, -1.7, { yon: 0, boy: .92 }); k('o_sofra', 'a0', -98, .1, { yon: .3, boy: .9 }); k('o_fenerdal', 'a0', 84, .55, { no: 0, yon: .15 }); k('o_cancicek', 'a0', 112, .1, { no: 0 }); k('o_kivrik', 'a0', -78, 1.5, { no: 1 }); k('o_yaprakyigin', 'a0', 128, .1); k('o_irimantar', 'a0', -122, 1.6, { no: 1, boy: .8 });
-  i(-3.6, -2.2, 4.2, SIC, .75); i(5.2, -.6, 4, SIC, .7); i(0, -.4, 5, GUN, .35);
-  /* a1: mantarcıkların meydanı */
-  k('o_devagac', 'a1', -58, 2.4, { no: 1, yon: .5, boy: 1.05 }); k('o_irimantar', 'a1', -24, 1.0, { no: 0, boy: 1.15 }); k('o_irimantar', 'a1', 62, 1.3, { no: 1, boy: 1.3 }); k('o_heykel', 'a1', 14, 1.5, { yon: -.15, boy: 1.0 }); k('o_kutuk', 'a1', -88, .8, { yon: 1.25 }); k('o_fenerdal', 'a1', -40, .5, { no: 0, yon: .2 }); k('o_kovuk', 'a1', 104, .7, { no: 0, yon: -.7 }); k('o_cancicek', 'a1', -8, .3, { no: 1 }); k('o_cancicek', 'a1', 84, .2, { no: 0 }); k('o_sarmasik', 'a1', -112, .5, { no: 0, yon: .4 }); k('o_yuva', 'a1', 78, .6); k('o_kivrik', 'a1', -2, .8, { no: 0 });
-  i(-5.2, -18.4, 4.6, SIC, .75); i(4.8, -19.6, 3.6, YES, .5); i(.5, -14, 6, GUN, .35); i(1.5, -20.6, 3.6, PEM, .55);
-  /* a2: dereli açıklık; fener ipi */
-  k('o_fenerip', 'a2', 6, .9, { yon: 0, boy: 1.0 }); k('o_devagac', 'a2', 62, 2.6, { no: 0, yon: -.6, boy: 1.0 }); k('o_ev', 'a2', 32, 2.6, { no: 1, yon: -.5, boy: .95 }); k('o_fisiltitas', 'a2', -18, 1.0, { no: 0, yon: .3 }); k('o_irimantar', 'a2', 92, 1.0, { no: 2, boy: 1.1 }); k('o_kutuk', 'a2', 118, .7, { yon: -.9, boy: .9 }); k('o_cancicek', 'a2', 24, .3, { no: 0 }); k('o_kivrik', 'a2', 78, .5, { no: 1 }); k('o_yaprakyigin', 'a2', -96, .2); k('o_kovuk', 'a2', -112, .9, { no: 1, yon: .8 });
-  i(11, -33, 4, SIC, .7); i(15.5, -33, 4, SIC, .7); i(19.6, -27, 3.6, PEM, .55); i(13, -27, 6, GUN, .35); i(8.4, -32.2, 3, YES, .5);
-  /* dere kıyısı: değirmen */
-  KOY.push(['o_degirmen', 10.6, -38.6, { yon: -.35, boy: 1.0, kati: 1 }], ['o_saz', 2.2, -31.4, { no: 0 }], ['o_saz', 7.6, -36.4, { no: 1, boy: .9 }], ['o_saz', -2.6, -27.4, { no: 1 }], ['o_fenerdal', 2.0, -32.8, { no: 1, yon: 0, boy: .85 }], ['o_kivrik', -4, -30.6, { no: 1, boy: 1.2 }], ['o_irimantar', -7.5, -29, { no: 1, boy: 1.2 }]); i(9.8, -36.8, 3.6, SIC, .7); i(2.2, -32.2, 3, SIC, .6);
-  /* a3: gömülü ejderha başı; solda çatlak kütük duvarı ve gizli köşe */
-  k('o_ejderbas', 'a3', 14, 1.3, { yon: -.15, boy: 1.05 }); k('o_devagac', 'a3', -44, 2.3, { no: 1, yon: .4, boy: 1.05 }); k('o_fisiltitas', 'a3', -16, .8, { no: 1, yon: .2 }); k('o_fisiltitas', 'a3', 38, .8, { no: 0, yon: -.3 }); k('o_irimantar', 'a3', 94, 1.4, { no: 0, boy: 1.3 }); k('o_fenerdal', 'a3', -64, .4, { no: 0, yon: .3 }); k('o_cancicek', 'a3', -30, .3, { no: 1 }); k('o_cancicek', 'a3', 50, .2, { no: 0 }); k('o_sarmasik', 'a3', -136, .4, { no: 1 }); k('o_kivrik', 'a3', -2, .6, { no: 0 }); k('o_yuva', 'a3', -118, .7);
-  i(-1, -46.4, 4.4, YES, .65); i(-9.4, -44, 3.8, SIC, .7); i(-3, -41, 6, GUN, .35); i(3.6, -45, 3, PEM, .5);
-  /* g1: gizli köşe (ışıldayan çiçek çemberi) */
-  k('o_heykel', 'g1', 0, 1.1, { yon: 0, boy: .85 }); k('o_cancicek', 'g1', -55, .1, { no: 0 }); k('o_cancicek', 'g1', 55, .1, { no: 1 }); k('o_irimantar', 'g1', -88, .9, { no: 2 }); k('o_devagac', 'g1', -36, 3, { no: 0, boy: .95 }); k('o_kivrik', 'g1', 100, .7, { no: 1 }); i(-19, -38.4, 4.6, '#c89aff', .9); i(-19, -36, 3.4, YES, .5);
-  /* a4: pofmantar tarlası */
-  k('o_irimantar', 'a4', -10, 1.2, { no: 0, boy: 1.35 }); k('o_irimantar', 'a4', 14, 1.6, { no: 1, boy: 1.15 }); k('o_ev', 'a4', -44, 2.0, { no: 0, yon: .5, boy: 1.0 }); k('o_devagac', 'a4', 42, 2.4, { no: 1, yon: -.4 }); k('o_fenerdal', 'a4', -26, .4, { no: 1, yon: .1 }); k('o_kutuk', 'a4', -98, .8, { yon: 1.4 }); k('o_kovuk', 'a4', -70, .8, { no: 0, yon: .9 }); k('o_cancicek', 'a4', 26, .2, { no: 0 }); k('o_yaprakyigin', 'a4', 132, .2); k('o_sarmasik', 'a4', 70, .4, { no: 1 }); k('o_kivrik', 'a4', 2, .4, { no: 1 });
-  i(11, -59.4, 4, SIC, .7); i(16.6, -60.4, 4, PEM, .6); i(14, -53, 6.5, GUN, .35); i(7.4, -57.6, 3.6, SIC, .6);
-  /* fn: dinlenme feneri */
-  k('o_devagac', 'fn', 60, 2.0, { no: 0, yon: -.5, boy: 1.05 }); k('o_heykel', 'fn', 8, 1.5, { yon: -.1, boy: .8 }); k('o_sofra', 'fn', 98, .3, { boy: .95 }); k('o_yuva', 'fn', 30, .4); k('o_cancicek', 'fn', -24, .2, { no: 1 }); k('o_fenerdal', 'fn', 122, .4, { no: 1 }); i(28, -61, 5, SIC, .8); i(31, -63, 3, PEM, .5);
-  /* a5: kök kemerleri, taş çember */
-  k('o_fisiltitas', 'a5', -22, .7, { no: 0 }); k('o_fisiltitas', 'a5', 0, .8, { no: 1 }); k('o_fisiltitas', 'a5', 22, .7, { no: 0 }); k('o_ejderbas', 'a5', 46, 1.6, { yon: -.6, boy: .95 }); k('o_devagac', 'a5', 74, 2.6, { no: 1, yon: -.8 }); k('o_devagac', 'a5', -6, 4.2, { no: 0, boy: 1.15 }); k('o_irimantar', 'a5', -40, 1.2, { no: 2, boy: 1.25 }); k('o_kutuk', 'a5', 100, .7, { yon: -1.2 }); k('o_fenerdal', 'a5', 34, .4, { no: 0 }); k('o_cancicek', 'a5', -12, .2, { no: 1 }); k('o_cancicek', 'a5', 12, .2, { no: 0 }); k('o_sarmasik', 'a5', -120, .4); k('o_kivrik', 'a5', -56, .5, { no: 1 });
-  i(12, -78, 4.6, YES, .7); i(17, -77, 3.6, SIC, .7); i(12, -72, 6.5, GUN, .35);
-  /* a6: seçkinin tahtı */
-  k('o_ev', 'a6', -34, 2.0, { no: 1, yon: .4, boy: 1.1 }); k('o_irimantar', 'a6', -8, 1.2, { no: 0, boy: 1.5 }); k('o_heykel', 'a6', 8, 1.6, { yon: -.15, boy: 1 }); k('o_fenerdal', 'a6', -56, .4, { no: 0 }); k('o_fenerdal', 'a6', 23, .5, { no: 1 }); k('o_cancicek', 'a6', 4, .2, { no: 0 }); k('o_kovuk', 'a6', -112, .8, { no: 1, yon: 1 }); k('o_yaprakyigin', 'a6', 112, .3); k('o_kivrik', 'a6', -20, .5, { no: 1 });
-  i(-10.5, -88.4, 4, SIC, .75); i(-4, -89, 4, YES, .55); i(-7, -83, 6.5, GUN, .35);
-  k('o_heykel', 'g2', 10, 1.0, { boy: .8 }); k('o_cancicek', 'g2', -50, .1, { no: 1 }); k('o_irimantar', 'g2', -80, .8, { no: 1 }); i(-22, -88, 4, '#c89aff', .85);
-  /* dev: gölet sahnesi. Arkada yüksek siluetler, önde alçak kıyı */
-  [[-34, 13.4, 1.25, 0], [36, 13.6, 1.2, 1], [2, 15.2, 1.35, 1]].forEach(function (q) { var a = q[0] * PI / 180; KOY.push(['o_devagac', DV.x + sin(a) * q[1], DV.z - cos(a) * q[1], { no: q[3], yon: -a * .7, boy: q[2] }]); });
-  [[-16, 12.9], [18, 12.9]].forEach(function (q) { var a = q[0] * PI / 180; KOY.push(['o_heykel', DV.x + sin(a) * q[1], DV.z - cos(a) * q[1], { yon: -a, boy: 1.05 }]); });
-  [[-62, 13, 0], [60, 13, 2], [84, 13.2, 1], [-88, 13, 1]].forEach(function (q) { var a = q[0] * PI / 180; KOY.push(['o_irimantar', DV.x + sin(a) * q[1], DV.z - cos(a) * q[1], { no: q[2], boy: 1.35 }]); });
-  [-50, -28, -6, 10, 30, 52, 74, -76, 100, -104].forEach(function (d, n) { var a = d * PI / 180; KOY.push([n % 3 === 2 ? 'o_kivrik' : 'o_saz', DV.x + sin(a) * 12.1, DV.z - cos(a) * 12.1, { no: n % 2 }]); });
-  KOY.push(['o_fenerip', DV.x, DV.z - 12.2, { yon: 0, boy: 1.2 }]); i(DV.x - 4, DV.z - 10, 5, SIC, .7); i(DV.x + 4, DV.z - 10, 5, SIC, .7); i(DV.x, DV.z, 8.5, GUN, .45); i(DV.x - 10, DV.z, 4, PEM, .5); i(DV.x + 10, DV.z, 4, YES, .5);
-  /* yol boyları */
-  KOY.push(['o_kemer', 24.2, -56.4, { yon: -.95, boy: .85 }], ['o_kovuk', 9.6, -18.2, { no: 0, yon: -.3 }], ['o_cancicek', 4.2, -22.8, { no: 1 }], ['o_irimantar', 4.8, -48.6, { no: 1, boy: 1.0 }], ['o_kivrik', 8.6, -45.2, { no: 0 }], ['o_irimantar', 26.8, -69.6, { no: 0, boy: 1 }], ['o_fenerdal', .9, -76.0, { no: 0, boy: .95 }], ['o_cancicek', 2.4, -80.2, { no: 0 }], ['o_sarmasik', -3.1, -7.0, { no: 0 }], ['o_yaprakyigin', 2.6, -7.2, {}]); i(1, -77, 3.4, SIC, .65); i(24, -57, 3.4, SIC, .6); i(1.6, -90, 3.8, SIC, .75);
-
-  /* her alanın kendi ışık rengi (geniş, yumuşak, hâlesiz) */
-  [['a0', '#ffe2a0', .42], ['a1', '#ffd98a', .42], ['a2', '#ffc49a', .46], ['a3', '#8fe8d0', .42], ['g1', '#c8a8ff', .5], ['a4', '#ffa8c4', .48], ['fn', '#ffd08a', .5], ['a5', '#ffbe78', .5], ['a6', '#c4b0ff', .46], ['g2', '#a8c8ff', .5], ['dev', '#b4f0b8', .4]].forEach(function (q) { var a = alan(q[0]); ISIK.push({ x: a.x, z: a.z - 1.5, r: a.rx * 1.5, renk: q[1], guc: q[2], hale: 0 }); });
-  var HARITA = {
-    tema: 'orman', tohum: 11, sinir: [-27, -114, 34, 6], alanlar: ALAN.map(function (a) { return Object.assign({}, a, { ton: { a2: '#988e58', a3: '#6c9098', a4: '#a08664', fn: '#a48c58', a5: '#789884', a6: '#7c88a4', dev: '#74989c' }[a.ad] }); }),
-    yollar: [{ nok: [[0, 1], [.4, -5], [-.4, -9], [0, -14]], en: 3.3 }, { nok: [[0, -14], [4.6, -19.4], [8.4, -22.4], [13, -27]], en: 3.2 }, { nok: [[13, -27], [7.4, -32.4], [2.4, -36.4], [-3, -41]], en: 3.2 }, { nok: [[-3, -41], [5.2, -45.4], [9, -48.6], [14, -53]], en: 3.2 },
-      { nok: [[-3, -41], [-11, -39.6], [-15.5, -38], [-19, -37]], en: 2.4, iz: 0 }, { nok: [[14, -53], [21, -56], [24.6, -58], [28, -61]], en: 3.1 }, { nok: [[28, -61], [24.4, -66.2], [19, -70], [12, -72]], en: 3.1 }, { nok: [[12, -72], [4, -76.6], [0, -79.6], [-7, -83]], en: 3.2 }, { nok: [[-7, -83], [-14.5, -85.4], [-18, -86.4], [-22, -87]], en: 1.9, iz: 0 }, { nok: [[-7, -83], [-1.4, -88.6], [3.4, -93.4], [10, -103]], en: 3.4 }],
-    delik: [{ nok: [[-20, -21], [-11, -24.5], [-3, -28.5], [3.6, -32.2], [6.6, -36.6], [12, -41], [20, -42.4], [32, -40]], en: 2.3, tur: 'su' }, { nok: [[-15.4, -76], [-16.4, -82], [-16.2, -88], [-15, -95]], en: 2.0, tur: 'su' }, { nok: halka(-10, 306, 10.4, 26), en: 3.2, tur: 'su', dalga: .3 }, { x: -4.6, z: -11.2, rx: 1.5, rz: 1.0, tur: 'su' }],
-    kopru: [{ nok: [[7.0, -32.8], [2.7, -36.2]], en: 2.6, kavis: .3 }, { nok: [[-14.4, -85.4], [-18.1, -86.4]], en: 1.5, kavis: 0, tahta: 0 }],
-    boya: { ana: ['#78a06a', '#5f8c62'], leke: '#94b673', yol: ['#d0ae7c', '#e2c794'], kenar: '#ece2a4', yamac: ['#4a3650', '#83596a'] }, dis: { tur: 'orman', yuk: 1.7, y: -3, renk: '#1f4a45' },
-    temaEk: { yerEk: window.ZEMIN && (g => `{ /* dere kıyısı: su yuvarlamış çakıllar */
-      float ky=smoothstep(2.3,1.1,sd+b*1.1)*smoothstep(.35,.7,sd+b*.3)*yo; if(ky>.01){ vec3 t=dTas(w*1.9+b*.2); vec3 k=mix(${g('#6f8494')},${g('#d6dccb')},t.y); k*=.88+.22*f2.g; k=mix(k,${g('#34525a')},smoothstep(.15,.05,t.x)); c=mix(c,k,ky*step(.22,t.y+ky*.6)*.92); }
-      vec2 q=w-vec2(-3.,-41.); if(length(q/vec2(8.6,6.6))<1.){ vec2 t=(q-vec2(-3.4,2.2))/vec2(2.7,1.7); float k=(1.-length(t)-b*.30)*yo; vec2 t2=(q-vec2(4.4,-1.6))/vec2(1.7,1.1); k=max(k,(1.-length(t2)-b*.30)*yo); vec4 z=dCicek(w,.56,.62*smoothstep(.45,.56,gur),${g('#9fd8ff')},${g('#ffffff')},${g('#ffd0e4')}); c=mix(c,z.rgb,z.a*yo*ic*step(k,-.12)); if(k>-.3){ c=dGolet(w,k*.75,c,uT); } }
-      q=w-vec2(-7.,-83.); float l=length(q*vec2(.88,1.)); if(l<7.4){ /* alacakaranlık: peri halkası, mor taç yaprakları, yerde ışık zerreleri */
-        vec4 z=dYaprak(w,.52,.62*smoothstep(.40,.56,gur),.15,${g('#b48af0')},${g('#f0a8e0')},${g('#7fb0f8')}); c=mix(c,mix(c*vec3(.66,.74,1.06),c,.45),ic); c=mix(c,z.rgb,z.a*yo*ic);
-        float r=l+b*.22; c=mix(c,${g('#7fe0c8')},smoothstep(.34,.0,abs(r-3.5))*.42*yo); float u=atan(q.y,q.x)*30./6.28318, id=floor(u); vec2 p=vec2((fract(u)-.5)*.733,l-3.5-(dh(vec2(id,3.))-.5)*.5); float R=.10+.09*dh(vec2(id,8.)); c=mix(c,c*.55,smoothstep(R+.06,R-.03,length(p-vec2(0.,.07)))*yo*.7); vec3 mk=mix(${g('#fff2ff')},${g('#c79cff')},smoothstep(R*.2,R,length(p))); c=mix(c,mk*1.25,smoothstep(R,R-.03,length(p))*yo);
-        vec2 i=floor(w/.8), f=fract(w/.8)-.5; float h1=dh(i+6.); f+=(vec2(h1,dh(i+2.))-.5)*.6; float pa=.55+.45*sin(uT*1.3+h1*40.); c+=${g('#8ff0e0')}*step(h1,.42)*ic*pa*(smoothstep(.06,.03,length(f))+.30*smoothstep(.24,.0,length(f))); } }`)(ZEMIN.g3), ort: '#dbe0ce', golge: '#48708c', golge2: '#6f86b0', sis: '#1f4a45', sis2: '#4f8f78', parla: '#fff2c0', murekkep: '#2b1540', isikRenk: '#ffc46a', isikGuc: .85, benek: .46, huzme: 0, huzmeRenk: '#fff0b4', huzmeGuc: .17, su: ['#6fdcd0', '#2f7fa0', '#f4fff4'],
-      p: { kaya1: '#6a5a78', kaya2: '#b7a6b4', kayaUst: '#5f9450', kayaUst2: '#b4d070', ot: ['#4d8a50', '#b8d96a'], egrelti: ['#3f8a5c', '#a8dc78'], govde1: '#5c3a4c', govde2: '#b8845e', yaprak: ['#3f8258', '#b6d766'], cicek: ['#ff9ac0', '#fff0c8', '#ffc85a'], mantar: [['#ff6d9a', '#ffe0b8', '#ffb0c4'], ['#ff8f2e', '#ffeab0', '#ffc764'], ['#ea4a68', '#ffd8b0', '#ff9a7a']], mantarSap: '#e2c8b4', mantarSap2: '#fff4e2', tas1: '#77809a', tas2: '#c8d2c8', altin: '#e8a840', yoltas1: '#b0988c', yoltas2: '#ecd9ba', yosun: '#568f4c', yosun2: '#a6cc62', dokuntu: ['#b89458', '#e4cc84', '#94688c', '#c8bc60'], meyve: '#ff5a7a' } },
-    acik: [[DV.x, DV.z, 7.6], [28, -61, 1.6]], isiklar: ISIK, koy: KOY,
-    leke: [{ tur: 'yosun', sik: .035, boy: [1.8, 2.8], yol: .3 }, { tur: 'yonca', sik: .11, boy: [.9, 1.5], yol: .3, oba: .5 }, { tur: 'yaprak', sik: .07, boy: [1.1, 1.8], oba: .48 }, { tur: 'otlar', sik: .20, boy: [.9, 1.5], yol: .3 }, { tur: 'cakil', sik: .02, boy: [.7, 1] }],
-    toz: [{ tur: 'isik', renk: '#fff3b0', renk2: '#c8ffc0', sayi: 46, boy: .06, hiz: [.1, .07, .04] }],
-    serp: [
-      { tur: 'yoltasi', sik: 1.3, d: [-99, -.5], yolda: .12, boy: [.6, .98], ara: .46, kati: 0, renk: ['#ffffff', '#fff0dc', '#f0ece4'], duz: .4 },
-      { tur: ['agac', 'agac', 'devmantar', 'agac'], sik: .20, d: [1.9, 7], boy: [.95, 1.45], ara: 1.2, alcak: 'o_cali', duz: 0, renk: ['#ffffff', '#ffe9c4', '#e0f4d8', '#ffd8c4'] },
-      { tur: ['kaya', 'o_cali', 'o_cali', 'o_cali'], sik: .7, d: [.15, 1.4], boy: [.55, 1.05], ara: .55, kati: 0, duz: 0 }, { tur: ['o_cali', 'egrelti', 'o_cali', 'o_kivrik'], sik: .42, d: [1.2, 6], boy: [.8, 1.3], ara: .65, kati: 0, duz: 0 },
-      { tur: ['mantar', 'egrelti', 'otuzun', 'mantar'], sik: .75, d: [-.4, .7], boy: [.7, 1.25], kati: 0, duz: 0, ara: .32 }, { tur: 'ot', sik: 1.2, d: [-1.1, .5], boy: [.7, 1.1], yol: .1 }, { tur: 'ot', sik: .4, d: [-99, -1], boy: [.4, .75], yol: .35, oba: .48 },
-      { tur: ['kaya', 'otuzun', 'mantar', 'otuzun'], sik: 1.7, kiyi: [.15, .75], boy: [.24, .55], ara: .4, duz: 0 }, { tur: 'cicek', sik: .5, d: [-2.6, -.2], boy: [.6, .95], yol: .3, oba: .58, renk: ['#ff9ac0', '#fff0c8', '#ffd05a', '#c8b0ff'] }, { tur: 'nilufer', sik: .32, su: [.7, 3], boy: [.9, 1.5], duz: 0 }]
+  function A(ad, x, z, rx, rz, y, ton, dalga) { return { ad: ad, tur: 'elips', x: x, z: z, rx: rx, rz: rz, y: y, dalga: dalga || .35, ton: ton }; }
+  var ALAN = [A('a0', 0, 0, 7, 6, 0, '#90885c'), A('a1', 0, -20, 9, 7.5, 0, '#8c8a5e'), A('a2', 19, -36, 9, 8, .8, '#9a8860'), A('a3', -3, -52, 9.5, 8, 1.2, '#6f9484'), A('g1', -26, -48, 5, 4.5, 1.2, '#8c84a8'), A('a4', 19, -70, 9.5, 8, 1.8, '#7a86a0'),
+    A('fn', 1, -83, 6, 5, 2.2, '#a08c5c'), A('a5', -16, -97, 9, 8, 2.6, '#84905e'), A('dev', 6, -121, 9, 9, 2.6, '#8c8a80', .12), A('beden', 6, -138.4, 14.5, 7.4, 2.4, '#8880a0', .5)];
+  var DV = { x: 6, z: -121, r: 8.5 }, KOY = [], ISIK = [], SIC = '#ffc46a', PEM = '#ff9ab8', YES = '#8ff0b8', GUN = '#ffe9a8', MOR = '#c8a0ff';
+  var YOL = {
+    a0a1: { nok: [[0, 1], [.9, -6], [-.6, -12], [0, -20]], en: 4.4 }, a1a2: { nok: [[0, -20], [6, -25.6], [11.4, -31], [19, -36]], en: 4.4 }, a2a3: { nok: [[19, -36], [12, -42.4], [5, -47], [-3, -52]], en: 4.4 }, a3g1: { nok: [[-3, -52], [-12, -51.4], [-19, -49], [-26, -48]], en: 3, iz: 0 },
+    a3a4: { nok: [[-3, -52], [4.6, -59], [11, -64.4], [19, -70]], en: 4.4 }, a4fn: { nok: [[19, -70], [12.6, -76.4], [7.4, -80.6], [1, -83]], en: 4.2 }, fna5: { nok: [[1, -83], [-4.4, -87.6], [-9.6, -91.4], [-16, -97]], en: 4.2 }, a5dev: { nok: [[-16, -97], [-10, -104], [-2.6, -110.4], [6, -121]], en: 4.6 }
   };
-  /* güneyde kalıp kuzeyindeki oynanan yeri kapatacak yüksek süs konmaz: dev ağaç kırık kütüğe döner, ötekiler atlanır */
-  var BOY = { o_devagac: [7.4, 2.4], o_kemer: [4.1, 1.2], o_ev: [3.8, 1.9], o_degirmen: [4.2, 1.6], o_irimantar: [2.7, 1.0], o_heykel: [3.7, 1.0], o_fenerip: [4, 3.2], o_ejderbas: [3, 1.3], o_fenerdal: [3, 1.2], o_kivrik: [2, .5], o_cancicek: [1.7, .6], o_kovuk: [1.8, .7], o_saz: [1.7, .3], o_fisiltitas: [2.4, .5], o_kutuk: [1.5, 1.6], o_devkutuk: [2.1, 1.2], o_yuva: [1.3, .4] };
-  function icer(x, z) { var j, m, a, N = HARITA.yollar; for (j = 0; j < ALAN.length; j++) { a = ALAN[j]; if (Math.hypot((x - a.x) / (a.rx - .3), (z - a.z) / (a.rz - .3)) < 1) return true; } for (j = 0; j < N.length; j++) for (m = 0; m + 1 < N[j].nok.length; m++) { var p = N[j].nok[m], q = N[j].nok[m + 1], vx = q[0] - p[0], vz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * vx + (z - p[1]) * vz) / (vx * vx + vz * vz))); if (Math.hypot(x - p[0] - vx * t, z - p[1] - vz * t) < N[j].en / 2 - .3) return true; } return false; }
-  function kapar(e) { var B = BOY[e[0]]; if (!B) return 0; var s = e[3] && e[3].boy || 1, H = (B[0] * s - .35) * 1.04, w = B[1] * s, d, n = 0; for (d = .3; d < H; d += .3) if (icer(e[1] - w, e[2] - d) || icer(e[1], e[2] - d) || icer(e[1] + w, e[2] - d)) n += .3; return n; }
-  /* en çok .6 u örtebilir (düşman da görünür kalsın); fazlası alçağıyla değişir */
-  var ATLA = []; HARITA.koy = []; KOY.forEach(function (e) {
-    if (e[0] === 'o_kemer' || kapar(e) <= .7) return HARITA.koy.push(e); ATLA.push(e[0] + ' ' + e[1].toFixed(0) + ',' + e[2].toFixed(0)); var o = e[3] || {};
-    if (e[0] === 'o_devagac') { e[0] = 'o_devkutuk'; o.yon = (o.yon || 0) * .5; if (kapar(e) <= 1.2) return HARITA.koy.push(e); }
-    var y = [/mantar|kovuk|ev|agac|devkutuk/.test(e[0]) ? 'mantar' : /cancicek|dal|heykel|yuva/.test(e[0]) ? 'cicek' : 'egrelti', e[1], e[2], { boy: .9, kati: 0, renk: null }]; HARITA.koy.push(y); });
-  /* dövüş alanlarının alt kıyısı: çalı yok, alçak çiçek ve ot kuşağı */
-  ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'dev'].forEach(function (ad, m) { var a = alan(ad); for (var d = 108, n = m; d <= 252; d += 11, n++) { var q = d * PI / 180, si = sin(q), c = cos(q), R = 1 / Math.hypot(si / a.rx, c / a.rz) + .9, x = a.x + si * R, z = a.z - c * R; if (icer(x, z)) continue; HARITA.acik.push([x, z, 1.05]);
-    [0, 1, 2].forEach(function (w) { var u = R - .75 + w * .75, v = q + (w - 1) * .05 + (n % 2) * .04; HARITA.koy.push([['cicek', 'ot', 'egrelti', 'ot', 'mantar', 'ot'][(n * 2 + w * 5) % 6], a.x + sin(v) * u, a.z - cos(v) * u, { boy: .62 + (n * 7 + w * 3) % 5 * .07, kati: 0 }]); }); } });
-  /* ışık huzmeleri: yalnız kuzey kenarların arkasından */
-  HARITA.huzme = []; [['a0', -30], ['a0', 40], ['a1', -36], ['a1', 26], ['a2', -20], ['a2', 40], ['a3', -40], ['a3', 28], ['g1', 0], ['a4', -30], ['a4', 24], ['fn', 20], ['a5', -30], ['a5', 30], ['a6', -20], ['a6', 26], ['g2', 0], ['dev', -40], ['dev', 0], ['dev', 40]].forEach(function (q, n) { var a = alan(q[0]), g = q[1] * PI / 180; HARITA.huzme.push([a.x + sin(g) * (a.rx + 1.6), a.z - cos(g) * (a.rz + (q[0] === 'dev' ? 4 : 1.6)), 1.3 + (n % 3) * .35, 7.5]); });
+  function alan(ad) { for (var i = 0; i < ALAN.length; i++) if (ALAN[i].ad === ad) return ALAN[i]; }
+  var eg = {}; function egri(ad) { return eg[ad] || (eg[ad] = new THREE.CatmullRomCurve3(YOL[ad].nok.map(function (p) { return new THREE.Vector3(p[0], 0, p[1]); }))); }
+  function yolda(ad, t) { var p = egri(ad).getPoint(t), d = egri(ad).getTangent(t); return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), yon: Math.atan2(d.x, d.z) }; }
+  /* yolun, verilen alandan çıktığı yer */
+  function cikis(ad, a, pay) { a = alan(a); for (var t = 0; t < 1; t += .01) { var p = yolda(ad, t); if (Math.hypot((p.x - a.x) / (a.rx + pay), (p.z - a.z) / (a.rz + pay)) > 1) return p; } return yolda(ad, .5); }
+  /* k(tür, alan, saat yönünde derece (0 = kuzey, 90 = doğu), kenardan dışarı u, seçenek) */
+  function k(tur, ad, der, d, o) { var a = alan(ad), q = der * PI / 180, s = sin(q), c = cos(q), R = 1 / Math.hypot(s / a.rx, c / a.rz) + d; KOY.push([tur, a.x + s * R, a.z - c * R, Object.assign({ yon: -q * .7 * (c > -.2 ? 1 : -1) }, o)]); }
+  function ay(x, z) { var e = 1e9, y = 0; ALAN.forEach(function (a) { var q = (Math.hypot((x - a.x) / a.rx, (z - a.z) / a.rz) - 1) * a.rz; if (q < e) { e = q; y = a.y; } }); return y; } // en yakın alanın yüksekliği
+  function i(x, z, r, renk, guc, o) { ISIK.push(Object.assign({ x: x, z: z, r: r, renk: renk, guc: (guc || .8) * (renk === GUN ? .5 : .6) }, o)); }
+
+  /* a0: ilk açıklık. Küçük ev, sofra, dev ağaç */
+  k('o_dev', 'a0', -46, 2.9, { no: 1, yon: .35 }); k('o_ev', 'a0', 50, 1.5, { no: 0, yon: -.5, boy: .82 }); k('o_sofra', 'a0', -92, .1, { yon: .3 }); k('o_fenerdal', 'a0', 88, .5, { no: 0, yon: .15 }); k('o_cancicek', 'a0', 22, .3, { no: 0 }); k('o_cancicek', 'a0', 116, .2, { no: 1 });
+  i(4.6, -3.4, 4.4, SIC, .75); i(-3.4, -3, 4.2, GUN, .7); i(0, .4, 5, GUN, .5);
+  /* a1: imza: kapılı, merdivenli dev ağaç */
+  k('o_dev', 'a1', -24, 2.6, { no: 0, yon: .18 }); k('o_irimantar', 'a1', 30, 1.0, { no: 0, boy: 1.2 }); k('o_irimantar', 'a1', 40, 1.2, { no: 2, boy: .8 }); k('o_yuzkutuk', 'a1', 62, .8, { no: 0, yon: -.6 }); k('o_fenerdal', 'a1', -62, .4, { no: 0, yon: .3 }); k('o_cancicek', 'a1', 8, .3, { no: 0 }); k('o_cancicek', 'a1', -84, .2, { no: 1 }); k('o_kutuk', 'a1', -108, .6, { yon: 1.9 });
+  i(-3.2, -26, 4.6, SIC, .9); i(4.6, -26, 3.6, PEM, .55); i(0, -19.6, 7, GUN, .6);
+  /* a2: imza: görkemli kök kemeri (yolun üstünde), fenerler */
+  k('o_dev', 'a2', 44, 2.8, { no: 2, yon: -.3 }); k('o_fenerip', 'a2', -8, 1.1, { yon: .06, boy: 1.1 }); k('o_irimantar', 'a2', 78, .9, { no: 1, boy: 1.15 }); k('o_cancicek', 'a2', 18, .3, { no: 1 }); k('o_cancicek', 'a2', 26, .5, { no: 0 }); k('o_kivrik', 'a2', 96, .5, { no: 1 }); k('o_kutuk', 'a2', 122, .5, { yon: -.9, boy: .9 });
+  (function () { var p = yolda('a1a2', .56); KOY.push(['o_kok', p.x, p.z, { yon: p.yon - PI, boy: 1.05 }]); i(p.x, p.z, 4.2, SIC, .8); })();
+  i(17.6, -42.6, 4.4, SIC, .75); i(23.4, -40.6, 3.6, YES, .5); i(19, -35.6, 7, GUN, .6);
+  /* a3: imza: dere, dal köprü, şelale */
+  k('o_dev', 'a3', -34, 2.9, { no: 1, yon: .3 }); k('o_ev', 'a3', 12, 1.6, { no: 1, yon: -.1, boy: .95 }); k('o_yuzkutuk', 'a3', -62, .7, { no: 1, yon: .6 }); k('o_fenerdal', 'a3', 36, .4, { no: 1, yon: -.2 }); k('o_cancicek', 'a3', -12, .3, { no: 1 }); k('o_cancicek', 'a3', -20, .5, { no: 0 }); k('o_irimantar', 'a3', -116, .7, { no: 2, boy: .8 });
+  KOY.push(['o_korkuluk', 1.35, -47.55, { yon: -.55, boy: .82, kati: 0 }], ['o_korkuluk', 3.25, -50.35, { yon: -.55, boy: .82, kati: 0 }]);
+  i(-1.4, -57.6, 4, SIC, .7); i(-8, -56, 4, GUN, .6); i(2.4, -48.8, 3.6, YES, .6); i(-4.6, -52, 7, GUN, .55);
+  /* g1: gizli köşe */
+  k('o_yavru', 'g1', -30, .4, { no: 2, yon: .4 }); k('o_isikmantar', 'g1', 14, .1, { no: 1, boy: 1.3 }); k('o_isikmantar', 'g1', 40, .0, { no: 0, boy: 1.2 }); k('o_isikmantar', 'g1', -62, .1, { no: 0, boy: 1.2 }); k('o_irimantar', 'g1', -4, 1.0, { no: 0, boy: 1.1 }); k('o_cancicek', 'g1', -88, .1, { no: 1 }); i(-26, -50, 5, MOR, .85); i(-26, -48, 4, YES, .5);
+  /* a4: imza: ışıklı mantar halkası */
+  (function () { var a = alan('a4'), n = 18, j; for (j = 0; j < n; j++) { var q = j / n * 2 * PI, x = a.x + sin(q) * (a.rx - .9), z = a.z - cos(q) * (a.rz - .9); KOY.push(['o_isikmantar', x, z, { no: j & 1, boy: .8 + (j % 3) * .15, kati: 0, yol: 1 }]); } })();
+  k('o_dev', 'a4', 38, 2.8, { no: 1, yon: -.3 }); k('o_irimantar', 'a4', -6, 1.2, { no: 0, boy: 1.5 }); k('o_irimantar', 'a4', 8, 1.2, { no: 1, boy: 1.05 }); k('o_irimantar', 'a4', 72, .9, { no: 2, boy: 1.1 }); k('o_ev', 'a4', -34, 1.7, { no: 1, yon: .4, boy: .9 }); k('o_cancicek', 'a4', 20, .5, { no: 0 }); k('o_fenerdal', 'a4', -78, .5, { no: 1, yon: .2 });
+  i(19, -70, 5.4, '#7ff0d0', .5); i(12.4, -75.6, 3.6, SIC, .7); i(19.4, -76.4, 4, PEM, .6); i(25.4, -72, 4, YES, .5);
+  /* fn: dinlenme feneri */
+  k('o_dev', 'fn', 20, 2.7, { no: 0, yon: -.12 }); k('o_sofra', 'fn', -86, .2, { yon: .5 }); k('o_yavru', 'fn', 62, .3, { no: 1, yon: -.5, boy: .85 }); k('o_cancicek', 'fn', -20, .3, { no: 0 }); k('o_cancicek', 'fn', -34, .4, { no: 1 }); i(1, -83.6, 5.4, SIC, .85); i(3, -87, 3.4, SIC, .6);
+  /* a5: imza: uyuyan ağaç yavruları */
+  k('o_yavru', 'a5', -8, .8, { no: 0, yon: .1, boy: 1.15 }); k('o_yavru', 'a5', 9, .7, { no: 1, yon: -.1, boy: .95 }); k('o_yavru', 'a5', -22, .8, { no: 2, yon: .3, boy: .85 }); k('o_dev', 'a5', -48, 2.9, { no: 2, yon: .45 }); k('o_fenerip', 'a5', 2, 2.0, { yon: 0, boy: 1.15 }); k('o_yuzkutuk', 'a5', 56, .8, { no: 1, yon: -.5 }); k('o_irimantar', 'a5', -78, .8, { no: 1, boy: 1.1 }); k('o_cancicek', 'a5', 24, .3, { no: 1 }); k('o_cancicek', 'a5', 32, .4, { no: 0 }); k('o_kutuk', 'a5', -112, .5, { yon: 1.9 });
+  i(-16, -103.4, 5, SIC, .8); i(-10.4, -101.4, 3.6, PEM, .5); i(-16, -96.8, 7, GUN, .55);
+  /* koruyucu alanı: yanlarda dev ağaçlar, kuzeyde boş beden yeri (su ve çiçekli alçak seki) */
+  KOY.push(['o_dev', -9.6, -124.6, { no: 2, yon: .7, boy: 1.0 }], ['o_dev', 21.6, -124.6, { no: 1, yon: -.7, boy: 1.0 }]); k('o_isikmantar', 'dev', -62, .1, { no: 0, boy: 1.3 }); k('o_isikmantar', 'dev', 62, .1, { no: 1, boy: 1.3 }); k('o_cancicek', 'dev', -72, .4, { no: 1 }); k('o_cancicek', 'dev', 72, .4, { no: 0 });
+  i(DV.x, DV.z, 9, GUN, .7); i(DV.x - 7, DV.z - 4, 4.4, MOR, .6); i(DV.x + 7, DV.z - 4, 4.4, MOR, .6); i(DV.x, DV.z - 14, 9, MOR, .5, { hale: 0 }); i(DV.x, DV.z + 7, 4, SIC, .6);
+  /* yol boyları */
+  (function () {
+    [['a0a1', .5, -1, 'o_fenerdal', 1], ['a2a3', .42, 1, 'o_irimantar', 0], ['a3a4', .46, -1, 'o_fenerdal', 0], ['a3a4', .56, 1, 'o_kivrik', 1], ['a4fn', .5, -1, 'o_irimantar', 2], ['fna5', .5, 1, 'o_cancicek', 0], ['a5dev', .5, -1, 'o_yuzkutuk', 1], ['a5dev', .42, 1, 'o_cancicek', 1]].forEach(function (q) { var p = yolda(q[0], q[1]), d = YOL[q[0]].en / 2 + .75; KOY.push([q[3], p.x + cos(p.yon) * d * q[2], p.z - sin(p.yon) * d * q[2], { no: q[4], boy: .85 }]); });
+    [['a0a1', .5], ['a3a4', .5], ['a4fn', .5], ['fna5', .5], ['a5dev', .42], ['a5dev', .68], ['a2a3', .4]].forEach(function (q, n) { var p = yolda(q[0], q[1]); i(p.x, p.z, 4.2, n > 3 && n < 6 ? MOR : GUN, .75); });
+  })();
+
+  var HARITA = {
+    tema: 'orman', tohum: 23, sinir: [-33, -147, 31, 7], alanlar: ALAN,
+    yollar: Object.keys(YOL).map(function (a) { return YOL[a]; }),
+    delik: [{ nok: [[7.3, -53.2], [4.6, -51.8], [1.9, -49], [-1.2, -45.8], [-2.6, -43.6]], en: 2.1, tur: 'su' }, { nok: [[-5, -128.6], [0, -130.9], [6, -131.6], [12, -130.9], [17, -128.6]], en: 2.6, tur: 'su' }],
+    kopru: [{ nok: [[4.35, -47.55], [.2, -50.25]], en: 3.1, kavis: .34 }],
+    boya: { ana: ['#80b070', '#639a66'], leke: '#a2c47a', yol: ['#dcc08c', '#ecd6a4'], kenar: '#f0e6ac', yamac: ['#7d6286', '#c9a0a8'] },
+    dis: { tur: 'bosluk', y: -8.5, dudak: 1.9, renk: '#3f8f7c', renk2: '#93d8a4' },
+    temaEk: { sisY: [-.5, -7.6], ort: '#e6ead4', golge: '#4a6f94', golge2: '#6a7eb4', sis: '#3f8f7c', sis2: '#93d8a4', parla: '#fff2c0', murekkep: '#2b1a48', isikRenk: '#ffc46a', isikGuc: .85, benek: .34, huzme: 0, huzmeRenk: '#ffe9a8', huzmeGuc: .19, su: ['#7fe4d4', '#3a93b0', '#f4fff4'],
+      yerEk: window.ZEMIN && (function (g) { return '' +
+        /* geniş ışık havuzu ve çiçek halıları */
+        'vec3 f4=texture2D(uFir,mat2(.7,.7,-.7,.7)*w*.0125+.21).rgb; float gz=f4.r*.62+f4.g*.38+b*.05; c=mix(c,c*vec3(.60,.76,.98),smoothstep(.485,.445,gz)*.62); c=mix(c,c*vec3(1.22,1.13,.80)+vec3(.02,.015,0.),smoothstep(.515,.56,gz)*.62);' +
+        /* kenarlarda alan alan dökülmüş taç yaprakları */
+        'float hx=smoothstep(.50,.60,gur+f4.g*.12-.06)*smoothstep(-4.6,-1.,dd+b)*yo; vec3 h1a=' + g('#ffc0d8') + ',h1b=' + g('#ff8fb4') + ',h1c=' + g('#fff0f0') + '; if(w.y<-27.&&w.y>-45.&&w.x>8.){ h1a=' + g('#ffd25a') + ';h1b=' + g('#ff9a4a') + ';h1c=' + g('#fff0a0') + '; } else if(w.y<-60.&&w.y>-79.){ h1a=' + g('#8fe8e0') + ';h1b=' + g('#a8a0ff') + ';h1c=' + g('#e8fff8') + '; } else if(w.y<-88.){ h1a=' + g('#c8a0ff') + ';h1b=' + g('#ff9ad0') + ';h1c=' + g('#f4e4ff') + '; } vec4 zy=dYaprak(w,.40,.66*hx,.17,h1a,h1b,h1c); c=mix(c,mix(c,h1a,.35),hx*.35); c=mix(c,zy.rgb,zy.a*yo);' +
+        'vec4 z=dCicek(w,.52,.50*smoothstep(.52,.62,gur)*smoothstep(-3.6,-.6,dd),' + g('#ffffff') + ',' + g('#ffd0e4') + ',' + g('#ffe28a') + '); c=mix(c,z.rgb,z.a*yo);' +
+        /* dere kıyısı çakılı */
+        'float ky=smoothstep(1.9,.9,sd+b*1.1)*smoothstep(.35,.7,sd+b*.3); if(ky>.01){ vec3 t=dTas(w*1.9+b*.2); vec3 q0=mix(' + g('#6f8494') + ',' + g('#d6dccb') + ',t.y); q0*=.88+.22*f2.g; q0=mix(q0,' + g('#34525a') + ',smoothstep(.15,.05,t.x)); c=mix(c,q0,ky*step(.22,t.y+ky*.6)*.92); }' +
+        /* a4: mantar halkasının içinde peri ışıltısı */
+        'vec2 q=w-vec2(19.,-70.); float l=length(q/vec2(9.5,8.))*8.; if(l<8.){ c=mix(c,mix(c*vec3(.72,.84,1.02),c,.35),smoothstep(7.4,6.2,l)); float r=l+b*.25; c=mix(c,' + g('#8ff0d0') + ',smoothstep(.55,.0,abs(r-7.05))*.55); c=mix(c,' + g('#c8fff0') + ',smoothstep(.14,.0,abs(l+b*.1-3.1))*.5*step(.22,fract(atan(q.y,q.x)*3.8197))); vec2 i=floor(w/.8), f=fract(w/.8)-.5; float h1=dh(i+6.); f+=(vec2(h1,dh(i+2.))-.5)*.6; float pa=.55+.45*sin(uT*1.3+h1*40.); c+=' + g('#8ff0e0') + '*step(h1,.34)*pa*yo*(smoothstep(.06,.03,length(f))+.30*smoothstep(.24,.0,length(f))); }' +
+        /* koruyucu alanı: yere kök gibi dolanan ışıklı spiral ve yaprak nişanı */
+        'q=w-vec2(6.,-121.); l=length(q); if(l<9.4){ float an=atan(q.y,q.x); c=mix(c,c*vec3(1.05,1.02,.90),smoothstep(8.6,3.,l)); float sp=abs(fract(an*.95493/2.+log(max(l,.3))*1.05+b*.03)-.5); float ku=smoothstep(8.4,7.4,l)*smoothstep(1.7,2.6,l); c=mix(c,' + g('#a87f58') + ',smoothstep(.12,.02,sp)*ku*.30); c=mix(c,' + g('#f2e0a8') + ',smoothstep(.03,.0,sp)*ku*.38); c=mix(c,' + g('#f4e2a4') + ',(smoothstep(.13,.05,abs(l-1.75+b*.08))+smoothstep(.22,.05,abs(l-8.05+b*.3))*.6)*.6); vec2 y0=vec2(q.x,q.y)*.9; float yp=abs(y0.x)-.62*(1.-y0.y*y0.y/1.7)*(1.+.35*y0.y); float yy=smoothstep(.05,-.03,yp)*step(abs(y0.y),1.3); c=mix(c,' + g('#8fd07a') + ',yy*.8); c=mix(c,' + g('#f8f0b8') + ',yy*smoothstep(.05,.02,abs(y0.x))*.8); }'; })(ZEMIN.g3),
+      p: { kaya1: '#6a5a78', kaya2: '#b7a6b4', kayaUst: '#5f9468', kayaUst2: '#b4d880', ot: ['#4d8a50', '#c0de72'], egrelti: ['#3f8a5c', '#a8dc78'], govde1: '#7a5468', govde2: '#c99a70', yaprak: ['#4fa06a', '#c6e27a'], cicek: ['#ff9ac0', '#fff0c8', '#ffc85a'], mantar: [['#ff6d9a', '#ffe0b8', '#ffb0c4'], ['#ff9a3e', '#ffeab0', '#ffd074'], ['#ea5a78', '#ffd8b0', '#ffa08a']], mantarSap: '#e2c8b4', mantarSap2: '#fff4e2', tas1: '#77809a', tas2: '#c8d2c8', altin: '#e8a840', yoltas1: '#b8a090', yoltas2: '#f0dfc0', yosun: '#5f9a50', yosun2: '#b4d86a', dokuntu: ['#c89c58', '#f0d88c', '#a8749c', '#c8d060'], meyve: '#ff5a7a' } },
+    acik: [[DV.x, DV.z, 8.4], [1, -83, 1.8]], isiklar: ISIK, koy: [],
+    leke: [{ tur: 'yosun', sik: .03, boy: [1.8, 2.8], yol: .3 }, { tur: 'yonca', sik: .09, boy: [.9, 1.5], yol: .3, oba: .52 }, { tur: 'yaprak', sik: .05, boy: [1.1, 1.8], oba: .5 }, { tur: 'otlar', sik: .16, boy: [.9, 1.5], yol: .3 }],
+    toz: [{ tur: 'isik', renk: '#ffe9a0', renk2: '#d8ffb8', sayi: 70, boy: .062, hiz: [.12, .05, .05] }],
+    serp: [
+      { tur: 'yoltasi', sik: 1.1, d: [-99, -.5], yolda: .12, boy: [.62, 1.0], ara: .48, kati: 0, renk: ['#ffffff', '#fff0dc', '#f0ece4'], duz: .4 },
+      { tur: ['o_cali', 'kaya', 'o_cali'], sik: .34, d: [.35, 1.7], boy: [.55, 1.0], ara: .85, oba: .47, obaNo: 4, obaBoy: .22, kati: 0, duz: 0 },
+      { tur: ['egrelti', 'mantar', 'otuzun', 'o_kivrik'], sik: .42, d: [-.1, 1.5], boy: [.65, 1.05], ara: .5, oba: .45, obaNo: 4, obaBoy: .22, kati: 0, duz: 0 },
+      { tur: 'ot', sik: .85, d: [-.9, 1.4], boy: [.7, 1.1], yol: .1 }, { tur: 'ot', sik: .22, d: [-99, -1], boy: [.4, .7], yol: .35, oba: .52 },
+      { tur: ['kaya', 'otuzun', 'kaya'], sik: 1.1, kiyi: [.15, .7], boy: [.22, .45], ara: .45, duz: 0 },
+      { tur: 'cicek', sik: .6, d: [-1.6, 1.5], boy: [.7, 1.05], yol: .3, oba: .54, renk: ['#ff9ac0', '#fff0c8', '#ffd05a', '#c8b0ff'] }, { tur: 'nilufer', sik: .3, su: [.6, 3], boy: [.8, 1.2], duz: 0 }]
+  };
+  /* ---------- yürünen yere uzaklık (eksi: içeride) ---------- */
+  function yurUz(x, z) { var j, m, e = 99, a; for (j = 0; j < ALAN.length; j++) { a = ALAN[j]; var q = Math.hypot((x - a.x) / a.rx, (z - a.z) / a.rz); e = Math.min(e, (q - 1) * Math.min(a.rx, a.rz)); } for (a in YOL) { for (m = 0; m <= 16; m++) { var p = egri(a).getPoint(m / 16); e = Math.min(e, Math.hypot(x - p.x, z - p.z) - YOL[a].en / 2); } } return e; }
+  /* güneyde kalıp oynanan yeri kapatacak yüksek süs konmaz (en çok ~1 u örter) */
+  var BOY = { o_dev: [9, 1.5], o_ev: [3.8, 1.8], o_irimantar: [2.7, 1.0], o_fenerip: [4, 3], o_fenerdal: [3, 1.0], o_kivrik: [2, .5], o_cancicek: [1.7, .6], o_yuzkutuk: [2.4, .9], o_yavru: [2.3, .8], o_kutuk: [1.5, 1.6] }, ATLA = [];
+  function kapar(e) { var bo = BOY[e[0]]; if (!bo) return 0; var s = e[3] && e[3].boy || 1, H = bo[0] * s * .78, w = bo[1] * s, d, n = 0; for (d = .3; d < H; d += .3) if (yurUz(e[1] - w, e[2] - d) < -.4 || yurUz(e[1], e[2] - d) < -.4 || yurUz(e[1] + w, e[2] - d) < -.4) n += .3; return n; }
+  KOY.forEach(function (e) { var o = e[3]; if (e[0] === 'o_dev' || e[0] === 'o_kok') o.y = ay(e[1], e[2]) - (e[0] === 'o_dev' ? .05 : .3);
+    if (o.yol) { for (var a in YOL) for (var m = 0; m <= 24; m++) { var p = egri(a).getPoint(m / 24); if (Math.hypot(e[1] - p.x, e[2] - p.z) < 2.5) return; } }
+    if (kapar(e) > 1.1) { ATLA.push(e[0] + ' ' + e[1].toFixed(0) + ',' + e[2].toFixed(0)); if (e[0] === 'o_dev') return; e = ['mantar', e[1], e[2], { boy: 1, kati: 0 }]; }
+    HARITA.koy.push(e); if (e[0] === 'o_dev') HARITA.acik.push([e[1], e[2], 2.6]); if (e[0] === 'o_kok') [-1, 1].forEach(function (s) { HARITA.acik.push([e[1] + cos(o.yon) * 3.9 * s, e[2] - sin(o.yon) * 3.9 * s, 1]); }); });
+  for (var bx = -9; bx <= 21; bx += 3) for (var bz = -145; bz <= -130; bz += 3) HARITA.acik.push([bx, bz, 2.2]);
+  /* güneye bakan kaya kenarlarından sarkan çiçekli sarmaşıklar */
+  (function () { var n = 0; for (var x = -31; x < 29; x += 2.7) for (var z = 9, o = 1; z > -128; z -= .4) { var u = yurUz(x, z); if (o > 1.75 && u <= 1.75 && yurUz(x, z + 1.6) > 2.6) { n++; if (n % 5 !== 2) HARITA.koy.push(['o_sarkan', x + (n % 3) * .3, z + .1, { no: n & 1, y: ay(x, z) - .08, boy: .9 + (n % 4) * .1, yon: (yurUz(x + .5, z) - yurUz(x - .5, z)) * .8, golge: 0, kati: 0 }]); } o = u; } })();
+  /* aşağıda, sis denizinin içinde dev ağaç tepeleri ve dallara kurulmuş köyler */
+  (function () { var h = 0; function r() { h = (h * 9301 + 49297) % 233280; return h / 233280; } h = 77; var L = []; for (var z = 14; z > -152; z -= 5.2) for (var x = -40; x < 38; x += 6.4) { var X = x + r() * 4, Z = z + r() * 3.4, u = yurUz(X, Z), s = .85 + r() * .5, y = -3.5 - r() * 2.2, q = r(), n = r(), yo = r(); if (u < 1.9 + 2.9 * s || u > 13) continue; if (Z < -128 && Math.abs(X - 6) < 17) continue; if (L.some(function (p) { return Math.hypot(p[0] - X, p[1] - Z) < 5.4; })) continue; L.push([X, Z]);
+      var koylu = q < (MV.pc ? .30 : .16); HARITA.koy.push([koylu ? 'o_tepekoy' : 'o_tepe', X, Z, { no: koylu ? 0 : n < .55 ? 0 : 1, y: koylu ? Math.max(y, -4.4) : y, boy: s, yon: koylu ? (yo - .5) * .7 : yo * 6.28, golge: 0, kati: 0, renk: koylu ? null : ['#ffffff', '#ffeec0', '#d8f4e0', '#ffdcc8'][Math.floor(yo * 4)] }]); } })();
+  /* altın huzmeler: kuzey kenarların arkasından eğik iner */
+  HARITA.huzme = []; [['a0', -10], ['a0', 38], ['a1', -40], ['a1', 14], ['a2', -26], ['a2', 24], ['a3', -14], ['a3', 40], ['g1', 0], ['a4', -20], ['a4', 24], ['fn', -20], ['a5', -28], ['a5', 22], ['dev', -58], ['dev', 58]].forEach(function (q, n) { var a = alan(q[0]), g = q[1] * PI / 180; HARITA.huzme.push([a.x + sin(g) * (a.rx + .8), a.z - cos(g) * (a.rz + .8), 1.5 + (n % 3) * .45, 9]); });
+
   /* ---------- oyun ---------- */
-  var S = null; // bölümün hareketli parçaları
+  var S = null, C = function (h) { return new THREE.Color(h); }, _a = C('#fff'), _b = C('#fff');
+  var DENIZ = [[C('#3f8f7c'), C('#93d8a4')], [C('#8a62c4'), C('#e8bcf6')], [C('#ecbc5c'), C('#fff4c4')]];
   function dersVar(a) { if (KAYIP.bayrak && KAYIP.bayrak.atla) return false; try { return !((KAYIT.oku().ders || {})[a] >= 2); } catch (e) { return true; } }
-  var DERS = { mantik: 'mantik_ders', topkirpi: 'topkirpi_ders', yaprakcin: 'yaprakcin_ders' };
+  var DERSI = { kozalak: 'kozalak_ders', fenercik: 'fenercik_ders', mantik: 'mantik_ders', yaprakcin: 'yaprakcin_ders' };
   function canlilar() { return window.DUSMAN && DUSMAN.canli || []; }
   function dersBitir() { if (!S || !S.ders) return; if (S.ders.el) S.ders.el.bitir(); S.ders = null; }
-  /* ders: söz ve gösteren el AYNI ANDA; el düşmanı izler, ilk vuruşta ya da süre bitince gider */
-  function ders(b, anahtar, d, sn) { if (window.ANLATICI && ANLATICI.soyle(anahtar, { oncelik: 2 }) === false) return false; dersBitir(); try { KAYIT.ders(anahtar); } catch (e) { } var el = window.ISARET && ISARET.el ? ISARET.el(d.x, d.z, { tur: 'vur', hedef: { x: d.x, z: d.z } }) : null; S.ders = { el: el, d: d, t: sn || 5 }; return true; }
+  /* ders: söz ve gösteren el aynı anda; el hedefi izler, iş bitince ya da süre dolunca gider */
+  function ders(anahtar, d, sn) { if (!dersVar(anahtar)) return true; if (window.ANLATICI && ANLATICI.soyle(anahtar, { oncelik: 2 }) === false) return false; dersBitir(); try { KAYIT.ders(anahtar); } catch (e) { } S.ders = { el: window.ISARET && ISARET.el ? ISARET.el(d.x, d.z, { tur: 'vur', hedef: { x: d.x, z: d.z } }) : null, d: d, t: sn || 5 }; return true; }
+  function altin() { if (S && !S.altinH) { S.altinH = 1; S.dalga = 0; } }
+  OLAY.on('uyanis', function (v) { if (S && v && v.diyar === 'orman' && v.evre !== 'basla') altin(); });
+  function kp(yol, a, pay, en) { var p = cikis(yol, a, pay); return { x: p.x, z: p.z, yon: p.yon, en: en || 4.2 }; }
+  var y1 = yolda('a1a2', .5), y2 = yolda('a3a4', .5), y3 = yolda('a5dev', .5), d1 = yolda('a2a3', .5), d2 = yolda('a3a4', .66), d3 = yolda('fna5', .52);
+  var DK = window.DIYAR && DIYAR.orman || {};
 
   BOLUM.tanim('orman', {
-    sira: 1, yoldas: 'piril', dev: 'virak', muzik: 'orman', hava: 'yaprak', renk: { perde: '#1f6b4a', gok: '#1f4a45', sis: null, isik: '#fff0c0', golge: '#3a2a6c' },
-    harita: HARITA, basla: { x: 0, z: 1.2, yon: PI }, devAlani: DV, devKapi: { x: .6, z: -90.6, yon: .75 + PI, en: 3.6 },
+    sira: 1, yoldas: 'piril', dev: 'mese', muzik: 'orman', hava: 'yaprak', renk: { perde: DK.perde || '#1f5a4a', gok: '#3f8f7c', sis: null, isik: '#fff0c0', golge: '#3a2a6c' },
+    harita: HARITA, basla: { x: 0, z: 2.4, yon: PI }, devAlani: DV, devKapi: (function () { for (var t = 0; t < 1; t += .01) { var p = yolda('a5dev', t); if (Math.hypot(p.x - DV.x, p.z - DV.z) < 10.6) break; } p.en = 4.4; p.tur = 'dev'; return p; })(),
+    yol: [{ x: y1.x, z: y1.z, r: 2.6, n: 1 }, { x: y2.x, z: y2.z, r: 2.6, n: 2 }, { x: y3.x, z: y3.z, r: 2.6, n: 3 }],
     alanlar: [
-      { ad: 'a1', x: 0, z: -14, r: 5.6, kapi: { x: 6.2, z: -20.8, yon: 2.2, en: 3.4 }, dalga: [[['mantik', 1]], [['mantik', 3]], [['mantik', 4]]], soz: 'orman_a1' },
-      { ad: 'a2', x: 13, z: -27, r: 5.4, kapi: { x: 8.0, z: -31.9, yon: -2.3, en: 3.4 }, dalga: [[['topkirpi', 1]], [['mantik', 3], ['topkirpi', 1]], [['topkirpi', 2], ['mantik', 2]]] },
-      { ad: 'a3', x: -3, z: -41, r: 5.6, kapi: { x: 5.4, z: -45.5, yon: 2.1, en: 3.4 }, dalga: [[['yaprakcin', 1]], [['mantik', 3], ['yaprakcin', 1]], [['yaprakcin', 2], ['topkirpi', 2]], [['mantik', 2], ['topkirpi', 1], ['yaprakcin', 1]]] },
-      { ad: 'a4', x: 14, z: -53, r: 6, kapi: { x: 21.9, z: -56.4, yon: 1.95, en: 3.4 }, dalga: [[['mantik', 4]], [['topkirpi', 2], ['mantik', 2]], [['*topkirpi', 1], ['yaprakcin', 2]]] },
-      { ad: 'fn', x: 28, z: -61, r: 3.4, dinlen: true },
-      { ad: 'a5', x: 12, z: -72, r: 5.8, kapi: { x: 4.1, z: -76.5, yon: -2.1, en: 3.4 }, dalga: [[['mantik', 2], ['topkirpi', 1], ['yaprakcin', 1]], [['topkirpi', 2], ['yaprakcin', 2]], [['mantik', 3], ['topkirpi', 2], ['yaprakcin', 1]]] },
-      { ad: 'a6', x: -7, z: -83, r: 5.6, dalga: [[['yaprakcin', 2], ['mantik', 2]], [['topkirpi', 2], ['mantik', 2]], [['yaprakcin', 2]]], seckin: 'mantik' }, { ad: 'pusu', x: -2.1, z: -87.3, r: 2, dalga: [[['topkirpi', 1]]] }],
-    sandiklar: [{ x: 3.6, z: -12.6, tur: 'tahta', icerik: 'mese' }, { x: -7.4, z: -43.2, tur: 'tahta', icerik: null }, { x: -19, z: -37.6, tur: 'gizli', icerik: 'bumerang' }, { x: 17.6, z: -74.4, tur: 'gumus', icerik: null }, { x: -22, z: -87.4, tur: 'gumus', icerik: null }, { x: -6.4, z: -86.8, tur: 'tahta' }],
-    comlekler: [[-2.6, -1.6], [-3.3, -.9], [2.9, -2.1], [-5.0, -15.6], [-5.4, -14.7], [9.2, -23.6], [18.2, -25.6], [18.6, -26.5], [3.2, -39.2], [-7.6, -38.6], [8.0, -51.2], [8.6, -50.4], [19.6, -50.6], [30.6, -59.4], [31.0, -60.3], [6.2, -69.4], [6.9, -68.7], [-12.2, -80.4], [-11.4, -79.7], [-1.6, -80.4], [4.6, -100], [15.6, -106], [25, -66.4], [24.2, -67.3], [23.4, -67.9], [4.9, -97.9], [4.1, -98.5]],
-    fenerler: [[28, -62]],
+      { ad: 'a1', x: 0, z: -20, r: 6.6, kapi: kp('a1a2', 'a1', .5), dalga: [[['kozalak', 1]], [['kozalak', 3]], [['kozalak', 4]]] },
+      { ad: 'a2', x: 19, z: -36, r: 6.6, kapi: kp('a2a3', 'a2', .5), dalga: [[['fenercik', 1]], [['kozalak', 2], ['fenercik', 1]], [['kozalak', 2], ['fenercik', 2]]] },
+      { ad: 'a3', x: -5, z: -52.6, r: 5.6, kapi: kp('a3a4', 'a3', .5), dalga: [[['mantik', 1]], [['fenercik', 2], ['mantik', 1]], [['kozalak', 2], ['mantik', 2]]] },
+      { ad: 'a4', x: 19, z: -70, r: 6.8, kapi: kp('a4fn', 'a4', .5, 4), dalga: [[['kozalak', 3], ['mantik', 1]], [['fenercik', 2], ['yaprakcin', 2]], [['kozalak', 2], ['fenercik', 1], ['mantik', 1], ['yaprakcin', 1]]] },
+      { ad: 'fn', x: 1, z: -83, r: 4, dinlen: true },
+      { ad: 'a5', x: -16, z: -97, r: 6.6, dalga: [[['fenercik', 2], ['mantik', 2]], [['kozalak', 3], ['yaprakcin', 1]]], seckin: 'kozalak' }],
+    sandiklar: [{ x: -9.4, z: -55.4, tur: 'tahta' }, { x: -26.4, z: -49.2, tur: 'gizli', icerik: '*toz' }, { x: -21.8, z: -99.4, tur: 'gumus', icerik: '*toz' }],
+    comlekler: [[-2.6, -2.2], [-3.3, -1.4], [3.4, -2.6], [-6.2, -21.6], [-6.8, -20.6], [6.0, -16.4], [24.8, -37.6], [25.4, -36.6], [13.2, -39.0], [-9.6, -49.0], [-8.8, -48.2], [3.4, -55.8], [13.2, -68.6], [13.4, -67.4], [25.4, -68.2], [-3.4, -84.8], [-2.8, -80.4], [-10.4, -98.8], [-10.6, -95.2], [-21.8, -94.4], [-1.0, -118.6], [-.6, -117.6], [13.0, -118.6], [12.6, -117.6]],
+    fenerler: [[1, -84]],
     kur: async function (b) {
-      S = { b: b, pof: [], cark: null, devrik: null, dus: -1, ders: null, gor: {}, pofD: 0 };
-      if (window.POFMANTAR) [[11.2, -54.6], [16.8, -52.2], [13.8, -49.4], [9.2, -73.6], [15.0, -70.2]].forEach(function (q) { S.pof.push(POFMANTAR.koy({ x: q[0], z: q[1], grup: b.grup })); }); await MV.nefes(0);
-      var c = S.cark = DUNYA.nesne('o_cark'), g = new THREE.Group(); g.position.set(8.75, 1.05, -38.0); g.rotation.y = -1.92 + PI / 2 + .9; g.add(c); b.grup.add(g);
-      /* devrilince köprü olan ağaç: seçkin yenilince düşer, ada açılır */
-      var dv = S.devrik = DUNYA.nesne('o_devrik'); dv.position.set(-13.2, DUNYA.y(-13.2, -85.1), -85.1); S.devY = dv.position.y; dv.rotation.set(0, -1.84, 0); dv.rotation.order = 'YXZ'; b.grup.add(dv); S.engel = DUNYA.engel({ x: -14.2, z: -85.3, r: 1.1 });
-      if (window.DEKOR && DEKOR.catlakDuvar) S.duvar = DEKOR.catlakDuvar({ x: -12.6, z: -39.2, yon: PI / 2 - .3, en: 3.2 }); await MV.nefes(0);
+      var R = ZEMIN.T.o_kok && ZEMIN.T.o_kok.arac; S = { b: b, pof: [], dug: [], ders: null, gor: {}, bek: 0, altin: 0, altinH: 0, mor: 0, pofD: 0, dugD: 0, R: R };
+      if (window.POFMANTAR) [[15.6, -72.6], [22.6, -72.2], [19.6, -66.6]].forEach(function (q) { S.pof.push(POFMANTAR.koy({ x: q[0], z: q[1], grup: b.grup })); }); await MV.nefes(0);
+      if (R) {
+        [[d1, 2.9], [d2, 2.9], [d3, 2.8]].forEach(function (q) { S.dug.push(R.dugum({ x: q[0].x, z: q[0].z, yon: q[0].yon, en: q[1], boy: 1.45, grup: b.grup })); }); S.dug.push(R.dugum({ x: -19.6, z: -95.6, boy: 1.1, grup: b.grup })); await MV.nefes(0);
+        b.grup.add(R.selale([[-2.75, .9, -42.55, .3, 2.5, 8], [8.5, .9, -53.7, PI / 2 + .1, 2.4, 8], [-6.4, 2.12, -128, -PI / 2 + .3, 3, 9], [18.4, 2.12, -128, PI / 2 - .3, 3, 9]]));
+        /* mor tüller: a3'ten sonra seyrek, koruyucuya doğru sıklaşır; yürünen yolun yanında ve aşağısında */
+        var L = [], r = MV.rasgele(9), n, z; for (n = 0; n < 420 && L.length < (MV.pc ? 70 : 46); n++) { z = -44 - 100 * Math.pow(r(), .62); var x = -30 + r() * 60, u = yurUz(x, z); if (u < .9 || u > 7) continue; if (L.some(function (q) { return Math.hypot(q[0] - x, q[2] - z) < 2.6; })) continue; L.push([x, ay(x, z) + .5 - r() * 1.7, z, 2.4 + r() * 1.8, (r() - .5) * .7, .7 + .6 * Math.min(1, (-z - 44) / 60)]); }
+        [[-3, -132.6], [2, -134.2], [8, -133.6], [14, -132.8], [-6, -136], [18, -136.4], [5, -138.5], [11, -139]].forEach(function (q, j) { L.push([q[0], 3.0, q[1], 3.8, (j % 3 - 1) * .2, .8]); }); b.grup.add(S.tul = R.tul(L));
+      }
+      if (window.DEKOR && DEKOR.catlakDuvar) { var c = cikis('a3g1', 'a3', 1.6); S.duvar = DEKOR.catlakDuvar({ x: c.x, z: c.z, yon: c.yon, en: 3.6 }); } await MV.nefes(0);
+      /* gizli köşenin sürpriz dostu: yaklaşınca uyanıp zıplayan ağaç yavrusu */
+      var y = S.yavru = DUNYA.nesne('o_yavru', 1); y.position.set(-28.6, DUNYA.y(-28.6, -48.4), -48.4); y.rotation.y = .5; b.grup.add(y); S.yavruY = y.position.y;
     },
     guncelle: function (b, dt) {
-      if (!S) return; if (S.cark) S.cark.rotation.z -= dt * .55;
-      if (S.dus >= 0 && S.dus < 1) { var o = S.dus; S.dus = Math.min(1, S.dus + dt / .95); var a = S.dus * S.dus * S.dus, y; S.devrik.rotation.x = a * PI / 2 * .985; S.devrik.position.y = S.devY - .62 * a; if (S.dus === 1 && o < 1) { S.engel.kaldir(); y = DUNYA.y(-16.4, -86); [-14.6, -16.4, -18.4].forEach(function (x, n) { if (window.EFEKT) EFEKT.patla({ x: x, y: y + .2, z: -85.5 - n * .5 }, { tur: 'toz' }); }); if (window.KAMERA) KAMERA.it(6, .18); if (window.SES) SES.cal('vurAgir'); } }
-      /* yeni bir tür ilk kez görününce dersi */
-      if (S.ders) { var q = S.ders; q.t -= dt; if (q.t <= 0 || q.d.can <= 0 || q.d.hal && q.d.hal !== 'hazir' && q.d.tur === 'pofmantar') dersBitir(); else if (q.el) { q.el.x = q.d.x; q.el.z = q.d.z; if (q.el.hedef) { q.el.hedef.x = q.d.x; q.el.hedef.z = q.d.z; } } }
-      else if (window.DERS) { if (b.evre === 'savas' && b.alan === 'a4' && !S.pofD && (S.pofBek = (S.pofBek || 0) + dt) > 1.2 && canlilar().length) { var P = null, en = 7; S.pof.slice(0, 3).forEach(function (p) { var u = Math.hypot(p.x - OYUNCU.x, p.z - OYUNCU.z); if (p.hal === 'hazir' && u < en) { en = u; P = p; } }); if (P && window.DERS.ver({ ad: 'pofmantar', soz: 'pofmantar_ders', yer: function () { return P; }, halka: 1.1, bekle: true, sn: 14, ok: function () { return P.hal !== 'hazir'; } })) S.pofD = 1; } }
-      else if ((S.bek = (S.bek || 0) - dt) <= 0 && b.evre === 'savas') { var L = canlilar(); for (var i = 0; i < L.length; i++) { var d = L[i]; if (DERS[d.tur] && !S.gor[d.tur] && !d.seckin && d.durum !== 'dogus' && !(d.t < .7 && d.durum === 'dogus')) { if (!dersVar(DERS[d.tur]) || ders(b, DERS[d.tur], d, 5)) S.gor[d.tur] = 1; else S.bek = .5; break; } }
-        if (b.alan === 'a4' && !S.pofD && !S.ders && L.length) { S.pofBek = (S.pofBek || 0) + dt; if (S.pofBek > 1.2) { var P = S.pof[0], en = 1e9; S.pof.slice(0, 3).forEach(function (p) { var u = Math.hypot(p.x - OYUNCU.x, p.z - OYUNCU.z); if (u < en) { en = u; P = p; } }); if (!P || !dersVar('pofmantar_ders') || ders(b, 'pofmantar_ders', P, 6)) S.pofD = 1; else S.bek = .5; } } }
+      if (!S) return; var O = OYUNCU, i, u;
+      /* sis denizinin rengi: ormanda yeşil-altın, koruyucuya yaklaştıkça mor; uyanışta altın dalga */
+      var W = window.DUNYA && DUNYA.W; if (W && W.deniz) { u = MV.kis((-O.z - 97) / 13, 0, 1) * .9; S.mor += (u - S.mor) * Math.min(1, dt * 1.2); if (S.altinH) S.altin = Math.min(1, S.altin + dt / 2.5); var m = W.deniz.material.uniforms, e = S.altin * S.altin * (3 - 2 * S.altin); _a.copy(DENIZ[0][0]).lerp(DENIZ[1][0], S.mor).lerp(DENIZ[2][0], e); _b.copy(DENIZ[0][1]).lerp(DENIZ[1][1], S.mor).lerp(DENIZ[2][1], e); m.b_a.value.copy(_a); m.b_b.value.copy(_b); ZEMIN.U.uSis.value.copy(_a).lerp(_b, .25); if (SAHNE.sahne.background && SAHNE.sahne.background.isColor) SAHNE.sahne.background.copy(_a); }
+      if (S.tul) { S.tul.material.uniforms.uAltin.value = Math.min(1, S.altin * 1.4); S.tul.material.uniforms.uSol.value = S.altin * .45; }
+      if (S.altinH && S.dalga < 4) { u = S.dalga; S.dalga += dt * 1.6; if (Math.floor(u) !== Math.floor(S.dalga) || !u) if (window.EFEKT) EFEKT.halka({ x: DV.x, y: 2.9, z: DV.z - 6 }, { renk: '#ffe08a', boy: 7 + Math.floor(S.dalga) * 5, yatik: true, sure: 1.1 }); }
+      if (S.yavru) { u = Math.hypot(O.x + 28.6, O.z + 48.4); var t = ZAMAN.t, z = u < 5 ? Math.abs(sin(t * 5.2)) : 0; S.zip = (S.zip || 0) + (z - (S.zip || 0)) * Math.min(1, dt * 14); S.yavru.position.y = S.yavruY + S.zip * .42; S.yavru.scale.set(1 + .05 * sin(t * 1.8) - S.zip * .06, 1 - .04 * sin(t * 1.8) + S.zip * .1, 1); if (u < 5) S.yavru.rotation.y = Math.atan2(O.x + 28.6, O.z + 48.4); }
+      /* dersler */
+      if (S.ders) { var q = S.ders; q.t -= dt; if (q.t <= 0 || q.d.can <= 0 || q.d.hal && q.d.hal !== 'hazir' && q.d.hal !== 'bagli') dersBitir(); else if (q.el) { q.el.x = q.d.x; q.el.z = q.d.z; if (q.el.hedef) { q.el.hedef.x = q.d.x; q.el.hedef.z = q.d.z; } } return; }
+      if ((S.bek -= dt) > 0) return; S.bek = .3;
+      if (b.evre === 'savas') { var L = canlilar(); for (i = 0; i < L.length; i++) { var d = L[i]; if (DERSI[d.tur] && !S.gor[d.tur] && !d.seckin && d.durum !== 'dogus') { if (ders(DERSI[d.tur], d, 5)) S.gor[d.tur] = 1; else S.bek = .5; return; } }
+        if (b.alan === 'a4' && !S.pofD && L.length) for (i = 0; i < S.pof.length; i++) if (S.pof[i].hal === 'hazir' && Math.hypot(S.pof[i].x - O.x, S.pof[i].z - O.z) < 5) { if (ders('pofmantar_ders', S.pof[i], 6)) S.pofD = 1; return; } }
+      if (!S.dugD) for (i = 0; i < S.dug.length; i++) if (S.dug[i].hal === 'bagli' && Math.hypot(S.dug[i].x - O.x, S.dug[i].z - O.z) < 4.6) { if (ders('dugum_ders', S.dug[i], 7)) S.dugD = 1; return; }
     },
-    alanBasla: function (b, ad) { }, alanBitti: function (b, ad) { dersBitir(); if (ad === 'a6' && S && S.dus < 0) S.dus = 0; },
-    bosalt: function () { dersBitir(); if (window.POFMANTAR) POFMANTAR.temizle(); S = null; }, bilgi: function () { return S ? { pof: S.pof.map(function (p) { return p.hal; }), kopru: S.dus >= 1 } : {}; }
+    alanBitti: function () { dersBitir(); },
+    bosalt: function () { dersBitir(); if (window.POFMANTAR) POFMANTAR.temizle(); if (S && S.R) S.R.dugumTemizle(); S = null; },
+    bilgi: function () { return S ? { pof: S.pof.map(function (p) { return p.hal; }), dugum: S.dug.map(function (p) { return p.hal; }), altin: +S.altin.toFixed(2) } : {}; }
   });
-  window.ORMAN = { HARITA: HARITA, atla: ATLA };
+  BOLUM.tanimlar.orman.atlanan = ATLA; BOLUM.tanimlar.orman.uyandir = altin;
 })();

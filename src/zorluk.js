@@ -1,24 +1,36 @@
-/* Zorluk: görünmeden uyarlanır (PLAN §4.3-4.4). Sahibi: savas; sayılar: denge.
-   ZORLUK.z -2..3, başlangıç 0 · ZORLUK.kademe 1..3 · .kur({kademe}) bölüm başında
-   .uyari() .bekle() .can() .hiz() .kalp() (kalp düşme) → çarpan · .jeton('yakin'|'uzak') aynı anda saldıran sınırı · .kisi() dalgaya eklenecek kişi (-1,0,1) · .cogalt() kademenin düşman sayısı çarpanı */
+/* Zorluk: on diyarda giderek artar, görünmeden uyarlanır. Sahibi: savas.
+   DİYAR SIRASI hep DIYAR.sira'dan. Her tablo o sıradaki on sayıdır.
+   ZORLUK.GUC[0..9] diyarın beklenen kılıç gücü (ESYA buna göre kılıç verir) · .gucu(ad) · .sirasi(ad) 0..9
+   ZORLUK.z -2..3, başlangıç 0 · .kademe 1..3 · .kur({kademe}) bölüm başında
+   .uyari() .bekle() .hiz() .kalp() (kalp düşme) → çarpan · .can() yaramaz canı çarpanı (tanımdaki can "ilk kılıç, güç 10" ölçüsündedir: 30 = 3 vuruş; diyarın gücüyle KENDİLİĞİNDEN büyür) · .devCan() koruyucu canı çarpanı (tanımdaki can PLAN §7'deki 420…3400'ün kendisidir) · .enAz() uyarının alt sınırı sn
+   .jeton('yakin'|'uzak') aynı anda saldıran sınırı · .ara() iki saldırının arası · .kisi() dalgaya eklenecek kişi (-1,0,1) · .cogalt() kademenin kişi çarpanı · .acit() bir vuruşun götürdüğü kalp */
 (function () {
   'use strict';
-  /* JET: aynı anda saldıran [yakın, uzak] · GUC: bölümün beklenen silah gücü. Eşya bunu aşınca düşman canı da (yarı yarıya geriden) artar: yeni kılıç hep hissedilir ama ezip geçmez */
   var B = KAYIP.bayrak, sabit = B.zor != null, kis = MV.kis, vuru = [], alanT = 0, alanV = 0, dus = 0,
-    JET = { orman: [2, 1], koy: [3, 2], ocak: [3, 2], gok: [3, 3], kor: [4, 3], kale: [5, 3] }, GUC = { orman: 10, koy: 14.5, ocak: 21, gok: 31, kor: 37.5, kale: 54 }, CAN = { orman: 1, koy: 1.1, ocak: 1.05, gok: 1.4, kor: 1.35, kale: 1.2 }, SIK = { orman: .5, koy: .3, ocak: .4, gok: .34, kor: .2, kale: .2 },
-    ACIT = { orman: 1.5, koy: 2, ocak: 1.5, gok: 2.5, kor: 2.75, kale: 3 },   // bir vuruşun götürdüğü kalp: kalpler çoğaldıkça vuruş da ağırlaşır; dev savaşında en çok 1,5 (kale 2, ocak 1), Orman'ın ilk üç alanında ve zorlanan çocukta 1
-    HAZIR = { orman: .92, koy: .84, ocak: .84, gok: .76, kor: .76, kale: .7 };
-  function yer() { var b = window.BOLUM && BOLUM.simdi; return b && (b.ad || b); } function devde() { var b = window.BOLUM && BOLUM.simdi; return !!(b && b.evre === 'dev'); }
-  function esyaKat() { if (devde()) return 1; var y = yer(), g = GUC[y]; if (!g || !window.ESYA || !ESYA.toplam) return 1; return CAN[y] * kis(Math.pow((ESYA.toplam().guc || g) / g, .6), .9, 1.6); }
+    GUC = [10, 12.5, 15.5, 19, 23.5, 29, 35.5, 43.5, 53.5, 66],   // kilic0…kilic9 ile aynı (PLAN §7)
+    JET = [[2, 1], [2, 1], [3, 1], [3, 2], [3, 2], [3, 2], [3, 3], [4, 2], [4, 3], [4, 3]],
+    SIK = [.5, .44, .4, .36, .33, .3, .27, .24, .22, .2],         // saldırılar arası bekleme
+    HAZIR = [1, .98, .955, .935, .91, .89, .865, .845, .82, .8],  // uyarı süresi
+    ACIT = [1, 1, 1, 1.25, 1.25, 1.5, 1.5, 1.75, 2, 2];           // bir vuruşun götürdüğü kalp (koruyucuda hep 1; ağırını savaş dosyası guc ile verir)
+  function bol() { return window.BOLUM && BOLUM.simdi; }
+  function sirasi(ad) { var i = window.DIYAR ? DIYAR.sira.indexOf(ad) : -1; return i < 0 ? 0 : i; }
+  function no() { var b = bol(); return b ? sirasi(b.ad || b) : 0; }
+  function devde() { var b = bol(); return !!(b && b.evre === 'dev'); }
+  /* kılıç beklenenden güçlüyse can yarı yarıya geriden gelir: yeni kılıç hep hissedilir ama ezip geçmez */
+  function kilicKat(i) { var g = GUC[i], t = window.ESYA && ESYA.toplam ? ESYA.toplam() : null; return kis(Math.pow((t && t.guc || g) / g, .6), .6, 1.6); }
   function zk(art, eks) { return 1 + (Z.z > 0 ? art : eks) * Z.z; }   // z<0 (çok düşen çocuk) yardımı daha güçlü
   var Z = window.ZORLUK = {
-    z: sabit ? +B.zor : 0, kademe: +B.kademe || 1,
+    z: sabit ? +B.zor : 0, kademe: +B.kademe || 1, GUC: GUC, sirasi: sirasi, gucu: function (ad) { return GUC[ad === undefined ? no() : sirasi(ad)]; },
     kur: function (o) { if (o && o.kademe) Z.kademe = +B.kademe || o.kademe; if (!sabit) Z.z *= .5; vuru.length = 0; dus = 0; },
-    uyari: function () { return zk(-.05, -.13) * [1, 1, .88, .78][Z.kademe] * (devde() ? 1 : HAZIR[yer()] || .9); }, bekle: function () { return zk(-.08, -.16) * (devde() ? 1 : SIK[yer()] || .7); }, can: function () { return zk(.1, .13) * [1, 1, 1.7, 2.6][Z.kademe] * esyaKat(); },
-    acit: function () { var y = yer(), b = window.BOLUM && BOLUM.simdi; return Z.z <= -1 || y === 'orman' && b && /^a[0-3]$/.test(b.alan) ? 1 : Math.min(devde() ? (y === 'kale' ? 2 : y === 'ocak' ? 1 : 1.5) : 3, ACIT[y] || 1) * (y !== 'orman' && window.SINIF && SINIF.simdi() === 'karma' ? (y === 'kor' || y === 'kale' ? 1.22 : 1.36) : 1); },
-    hiz: function () { return 1 + .03 * Z.z; }, kalp: function () { return .25 * zk(-.2, -1.4); }, kisi: function () { return Z.z >= 2 ? 1 : Z.z <= -1.5 ? -1 : 0; }, cogalt: function () { return [1, 1, 1.2, 1.4][Z.kademe]; },
-    jeton: function (tur) { var j = JET[yer()] || [2, 1], az = Z.z <= -1 ? 1 : 0; return Math.max(1, tur === 'uzak' ? j[1] - az : j[0] + (Z.kademe > 1 ? 1 : 0) - az); },
-    ara: function () { return Z.z <= -1 ? .7 : yer() === 'orman' ? .25 : .12; }
+    uyari: function () { return zk(-.05, -.13) * [1, 1, .88, .78][Z.kademe] * (devde() ? 1 : HAZIR[no()]); },
+    bekle: function () { return zk(-.08, -.16) * (devde() ? 1 : SIK[no()]); },
+    can: function () { var i = no(); return zk(.1, .13) * [1, 1, 1.7, 2.6][Z.kademe] * GUC[i] / 10 * kilicKat(i); },
+    devCan: function () { return zk(.08, .12) * [1, 1, 1.5, 2.1][Z.kademe] * kilicKat(no()); },
+    acit: function () { return Z.z <= -1 || devde() ? 1 : ACIT[no()]; },
+    enAz: function () { return devde() ? 1 : no() ? .7 : .85; },   // uyarı hiçbir ayarda bundan kısa olmaz
+    hiz: function () { return 1 + .012 * no() + .03 * Z.z; }, kalp: function () { return .25 * zk(-.2, -1.4); }, kisi: function () { return Z.z >= 2 ? 1 : Z.z <= -1.5 ? -1 : 0; }, cogalt: function () { return [1, 1, 1.2, 1.4][Z.kademe]; },
+    jeton: function (tur) { var j = JET[no()], az = Z.z <= -1 ? 1 : 0; return Math.max(1, tur === 'uzak' ? j[1] - az : j[0] + (Z.kademe > 1 ? 1 : 0) - az); },
+    ara: function () { return Z.z <= -1 ? .7 : [.25, .2, .17][no()] || .12; }
   };
   function oyna(d) { if (!sabit) Z.z = kis(Z.z + d, -2, 3); }
   OLAY.on('oyuncuVuruldu', function () { alanV++; vuru.push(ZAMAN.t); while (vuru.length && ZAMAN.t - vuru[0] > 20) vuru.shift(); if (vuru.length >= 3) { oyna(-.25); vuru.length = 0; } });

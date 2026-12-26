@@ -1,13 +1,13 @@
-/* Girdi: çok parmak. Sahibi: motor.
+/* Girdi: çok parmak. Sahibi: akis.
    Sol %55'te boş yere değen parmak = yürüme topu (merkez değdiği yer, 26 px ölü bölge, 90 px tam hız, merkez parmağı izler). Sağdaki boşluğa değen parmak = kılıç (küçük el düğmeyi ıskalayınca da vursun).
-   GIRDI.yurume = {x,z,guc:0..1,basili, mx,my,px,py}  (m: topun merkezi, p: parmak; px) · GIRDI.tus.kilic|buyu|iksir = {basili,yeni,t}  yeni: yalnız basıldığı ilk oyun adımında doğru, t: basılı kaç sn
+   GIRDI.yurume = {x,z,guc:0..1,basili, mx,my,px,py}  (m: topun merkezi, p: parmak; px) · GIRDI.tus.kilic|iksir|y1|y2|y3 = {basili,yeni,t}  yeni: yalnız basıldığı ilk oyun adımında doğru, t: basılı kaç sn
    GIRDI.dugmeBagla(el, 'kilic'|'iksir'|'y1'|'y2'|'y3') · GIRDI.sanalYuru(x,z,guc) · GIRDI.sanalTus(ad,bool) · GIRDI.kilitle(bool)
    GIRDI.dinle(f) → bırakma işlevi. Dinleyen varken yürüme/kılıç gelmez; f({tur:'bas'|'surukle'|'birak'|'dokun', x,y,dx,dy,sure}) (paylaşılan nesne, saklama)
    Klavye: oklar/WASD, boşluk=kılıç, E/R/F ya da 1/2/3=yetenekler, Q=iksir, I=çanta, Esc=mola */
 (function () {
   'use strict';
   var OLU = 26, TAM = 90, SOL = .55;
-  var Y = { x: 0, z: 0, guc: 0, basili: false, mx: 0, my: 0, px: 0, py: 0 }, AD = ['kilic', 'buyu', 'iksir', 'y1', 'y2', 'y3'], T = {}, D = {}, tusK = {}, yurId = null, kilit = false, dinleyen = [], P = new Map(), sanal = { x: 0, z: 0, guc: 0 }, kilicP = new Set();
+  var Y = { x: 0, z: 0, guc: 0, basili: false, mx: 0, my: 0, px: 0, py: 0 }, AD = ['kilic', 'iksir', 'y1', 'y2', 'y3'], T = {}, D = {}, tusK = {}, yurId = null, kilit = false, dinleyen = [], P = new Map(), sanal = { x: 0, z: 0, guc: 0 }, kilicP = new Set();
   AD.forEach(function (a) { T[a] = { basili: false, yeni: false, t: 0 }; D[a] = { p: new Set(), k: false, s: false, bek: 0 }; });
   var o = { tur: '', x: 0, y: 0, dx: 0, dy: 0, sure: 0 };
   function yolla(tur, e, p) { var f = dinleyen[dinleyen.length - 1]; if (!f) return; o.tur = tur; o.x = e.clientX; o.y = e.clientY; if (tur === 'surukle') { o.dx = o.x - p.x; o.dy = o.y - p.y; } else { o.dx = p ? o.x - p.bx : 0; o.dy = p ? o.y - p.by : 0; } o.sure = p ? (performance.now() - p.t0) / 1000 : 0; try { f(o); } catch (h) { KAYIP.hata('GIRDI dinleyici', h); } }

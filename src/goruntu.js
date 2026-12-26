@@ -153,8 +153,8 @@
   }
   async function burada(b) { if (b.alindi) return; b.alindi = true; await MV.nefes(0); b.ok(sadeHesap(b.d)); }
   function sadeBekle() { return isler.size ? new Promise(t => bitince.push(t)) : Promise.resolve(); }
-  function sadeGeo(g, oran = .4) {
-    if (MV.pc || !g.index || g.index.count < 900 || g.groups.length > 1 || g.drawRange.count !== Infinity || g.index.usage === THREE.DynamicDrawUsage) return g; if (SADE.has(g)) return SADE.get(g);
+  function sadeGeo(g, oran = .4, zorla) { // zorla: bilgisayarda da (çok karakterli tek sahne)
+    if (MV.pc && !zorla || !g.index || g.index.count < 900 || g.groups.length > 1 || g.drawRange.count !== Infinity || g.index.usage === THREE.DynamicDrawUsage) return g; if (SADE.has(g)) return SADE.get(g);
     const p = g.attributes.position, n = p.count; g.computeBoundingBox(); const bb = g.boundingBox, boy = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z) || 1, X = new Float64Array(n * 3); for (let i = 0; i < n; i++) { X[i * 3] = p.getX(i) / boy; X[i * 3 + 1] = p.getY(i) / boy; X[i * 3 + 2] = p.getZ(i) / boy; }
     const si = g.attributes.skinIndex, sw = g.attributes.skinWeight, mo = g.morphAttributes.position || [], d = { X, I: Uint32Array.from(g.index.array), oran };
     if (si) { d.si = new Uint16Array(n * 4); d.sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { d.si[i * 4 + j] = si.getComponent(i, j); d.sw[i * 4 + j] = sw.getComponent(i, j); } }
@@ -224,12 +224,12 @@
   /* ---------- ısıtma: her malzeme, doku ve geometri bir kez gerçekten çizilir; oyun sırasında derleme/yükleme takılması olmaz. Hepsi MV.nefes() ile minik parçalara bölünür, derleme ekran kartında koşut yürür.
      await MV.isitParca(nesne): sonradan gelen nesne (yavru, yer, yumurta). Sahnede olmayabilir ya da görünmez olabilir; iş bitince göster.   MV.isitilacak.push(nesne): açılışta ısınacak, sahnede olmayan havuz nesneleri ---------- */
   MV.isitilacak = [];
-  const derlendi = new WeakSet(), dokuldu = new WeakSet(), ara = new THREE.Scene(), ciziliyor = o => (o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material, mats = o => Array.isArray(o.material) ? o.material : [o.material];
+  /* derlendi: nesne → boyalarının sürüm toplamı (boya sonradan değişmişse yeniden yollanır; yoksa ilk çizimde yüzlerce ms beklenirdi) */ const derlendi = new WeakMap(), surum = o => { let t = 0; for (const m of mats(o)) t += m.version; return t; }, dokuldu = new WeakSet(), ara = new THREE.Scene(), ciziliyor = o => (o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material, mats = o => Array.isArray(o.material) ? o.material : [o.material];
   const bekle = ms => new Promise(t => setTimeout(t, ms));
   function agacla(n) { const L = []; n.traverse(o => { if (ciziliyor(o)) L.push(o); }); return L; }
   /* gölgelendiricileri ekran kartına yollar, bitmesini beklemez */
   async function derle(n) {
-    const c = MV.ctx; for (const o of agacla(n)) { if (derlendi.has(o)) continue; derlendi.add(o); c.cizici.compile({ traverse: f => f(o), traverseVisible() { } }, c.kamera, c.sahne); await MV.nefes(); }
+    const c = MV.ctx; for (const o of agacla(n)) { if (derlendi.get(o) === surum(o)) continue; derlendi.set(o, surum(o)); c.cizici.compile({ traverse: f => f(o), traverseVisible() { } }, c.kamera, c.sahne); await MV.nefes(); }
   }
   async function derlemeBitsin(pay) { const P = MV.ctx.cizici.info.programs, t = performance.now(); for (;;) { let n = 0; for (const p of P) if (p.isReady()) n++; if (pay) pay(n / P.length); if (n >= P.length || performance.now() - t > 15000) return; await bekle(8); } }
   /* L'dekileri (aynı ağaçtan) ekranın köşesindeki tek noktaya çizer: tampon, doku ve ekran kartı boru hattı hazır olur, görüntü değişmez */
@@ -250,6 +250,19 @@
     if (!MV.ctx || !n) return; const L = agacla(n).filter(o => !yeni || cizildi.get(o) !== o.geometry); if (!L.length) return; await derle(n); await derlemeBitsin(); await sadeBekle(); await MV.nefes(0); await dokular(L);
     for (let i = 0; i < L.length; i++) { await MV.nefes(3); try { gizliCiz([L[i]]); cizildi.set(L[i], L[i].geometry); } catch (e) { MV.hata(e, 'ısıtma'); } if (pay) pay((i + 1) / L.length); }
   }
+  /* oyun sürerken arkada ısıtma: derleme ekran kartında koşut yürür; biten her nesne, asıl kare çizilmeden hemen önce tek tek bir noktaya çizilir (kare başına en çok bir nesne). Dakikalar sonra gerekecek şeyler (koruyucu, uyanış) perdeyi uzatmasın diye.
+     gecerli(): false olunca bırakır (bölüm kapandı) */
+  const AK = []; let akT = 0;
+  async function arkaIsit(kokler, gecerli, yeniden) { // yeniden: daha önce ısındı ama tamponları bırakıldı, yine yükle
+    while (MV.kapali) { await bekle(150); if (!gecerli()) return; } await bekle(400);
+    for (const n of kokler) { if (!gecerli()) return; for (const o of agacla(n)) { if (yeniden) cizildi.delete(o); if (cizildi.get(o) === o.geometry) continue; const P = MV.ctx.cizici.info.programs, k = P.length; if (derlendi.get(o) !== surum(o)) { derlendi.set(o, surum(o)); MV.ctx.cizici.compile({ traverse: f => f(o), traverseVisible() { } }, MV.ctx.kamera, MV.ctx.sahne); if (P.length > k) await bekle(24); else await MV.nefes(); if (!gecerli()) return; } AK.push({ o, gecerli }); } }
+  }
+  const hazirBoya = o => { for (const m of mats(o)) { const p = MV.ctx.cizici.properties.get(m).currentProgram; if (p && !p.isReady()) return false; } return true; };
+  if (window.KAYIP && KAYIP.sistem) KAYIP.sistem('arka-isit', { sira: 98, herKare() {
+    if (!AK.length || MV.kapali || window.SAHNE && SAHNE.baska || !/^(oyun|dev)$/.test(window.KAYIP && KAYIP.durumu) || ++akT % 3) return;
+    for (let i = 0; i < AK.length; i++) { const q = AK[i]; if (!q.gecerli() || cizildi.get(q.o) === q.o.geometry) { AK.splice(i--, 1); continue; } if (!hazirBoya(q.o)) { if (i > 40) return; continue; } AK.splice(i, 1); try { gizliCiz([q.o]); cizildi.set(q.o, q.o.geometry); } catch (e) { MV.hata(e, 'arka ısıtma'); } return; }
+  } });
+  MV.arkaKalan = () => AK.length;
   MV.isit = async function (pay) {
     const c = MV.ctx, r = c.cizici, gl = r.getContext(), G = new THREE.SphereGeometry(.2, 6, 4), H = new THREE.Group(), gor = new Set(); yumusakN(G); pay = pay || (() => { });
     await derle(c.sahne); const T = MV.meyve && MV.meyve.tanim || {}, ad = Object.keys(T);
@@ -262,5 +275,5 @@
   };
 
   MV.hiz = MV.hiz || { acik: false, karakter: async () => { }, cisim: g => g, topla() { }, bekle: async () => { }, blokDizin: () => null }; // iPad hafifletmesi: src/hiz.js doldurur (deneme sayfalarında yoksa etkisiz)
-  Object.assign(MV, { derle, isitParca, sadeBekle, boya, kontur, konturP, konturEkle, sadeGeo, konturBirles, yumusakN, parca, ekranOlcu: EKRAN, boyalar: HEPSI, bildir, supur, yaprak, GLSL: ORTAK, MUREKKEP, YES });
+  Object.assign(MV, { derle, isitParca, arkaIsit, sadeBekle, boya, kontur, konturP, konturEkle, sadeGeo, konturBirles, yumusakN, parca, ekranOlcu: EKRAN, boyalar: HEPSI, bildir, supur, yaprak, GLSL: ORTAK, MUREKKEP, YES });
 })();

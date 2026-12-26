@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PREFIX = "feza-kayip-isiklar-"  # eski oyunla aynı önek: iPad'deki eski sürümün önbelleği kendiliğinden silinir
 KLASORLER = ["src", "lib", "model", "sesler", "icons", "resim", "muzik"]
 UZANTI = {".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".mp3", ".json", ".css", ".txt", ".m4a", ".ogg", ".wav", ".ktx2", ".bin", ".glb"}
-KOK = ["index.html", "style.css", "arayuz.css", "canta.css", "giris.css", "manifest.webmanifest"]
+KOK = ["index.html", "style.css", "arayuz.css", "canta.css", "giris.css", "masal.css", "manifest.webmanifest"]
 
 
 def dosyalar():
@@ -146,10 +146,18 @@ def main():
     # sayfanın istediği her dosya gerçekten var mı ve listede mi?
     with open(os.path.join(ROOT, "src/yukle.js"), encoding="utf-8") as fp:
         yuk = fp.read()
-    dus = [f"dus_{x}" for g in re.findall(r"dus: '([^']+)'", yuk) for x in g.split()] + [f"dev_{x}" for x in re.findall(r"dev: '([^']+)'", yuk)]
-    dus += [f"{o}_{x}" for o in ("bolum", "dekor") for x in re.findall(r"(\w+): \{ dus:", yuk)]
+    # diyarların sonradan inen dosyaları: ortak tablo src/diyar.js'ten
+    with open(os.path.join(ROOT, "src/diyar.js"), encoding="utf-8") as fp:
+        tablo = re.findall(r"ek\('(\w+)', '(\w+)', '\w+', '([^']*)', '([^']*)'", fp.read())
+    dus, ses = ["dev_ulu_dost"], ["muzik/efekt.js", "muzik/efekt2.js", "sesler/anlatici.js", "sesler/anlatici_masal.js"]
+    ses += [f"muzik/m_{x}.js" for x in ("giris", "harita", "acilis", "ucus", "kanat", "son", "sabah")]
+    for ad, dev, yeni, eski in tablo:
+        dus += [f"dus_{x}" for x in (yeni + " " + eski).split()] + [f"dev_{dev}", f"dev_{dev}_2", f"dekor_{ad}", f"bolum_{ad}"]
+        ses += [f"muzik/m_{ad}.js", f"muzik/m_dev_{ad}.js", f"sesler/anlatici_{ad}.js"]
+    if len(tablo) != 10:
+        sys.exit("src/diyar.js içinde on diyar okunamadı")
     adlar = " ".join(re.findall(r"'([a-z0-9_ ]{12,})'", yuk.split("var L =", 1)[1])).split() + dus
-    istenen = {f"src/{a}.js" for a in adlar} | set(re.findall(r"[\"']((?:src|lib|icons)/[\w./-]+\.\w+|[a-z]+\.css|manifest\.webmanifest)[\"']", sayfa))
+    istenen = {f"src/{a}.js" for a in adlar} | set(ses) | set(re.findall(r"[\"']((?:src|lib|icons)/[\w./-]+\.\w+|[a-z]+\.css|manifest\.webmanifest)[\"']", sayfa))
     eksik = sorted(istenen - set(liste))
     if eksik:
         print("EKSİK DOSYA (oyun bunları istiyor ama klasörde yok): " + ", ".join(eksik))

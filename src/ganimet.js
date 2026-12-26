@@ -1,10 +1,11 @@
-/* Ganimet: havaya fışkırır, seker, ışığıyla parlar, Feza'ya uçar; yeni eşyada ekranın altında büyük "tak!" kartı (tek dokunuş). Sahibi: esya.
-   GANIMET.sac({x,z,kaynak:'dusman'|'seckin'|'sandik'|'dev'|'comlek', bolum, tur, altin, icerik:kod}) — sandikta tur:'tahta'|'gumus'|'altin'|'gizli'; icerik yalnız öneri: düşme planı (SINIF.md §4) karar verir
-   GANIMET.koy(kod|'*toz',x,z) · GANIMET.para(x,z,n) · GANIMET.kalp(x,z) · GANIMET.kart(kod) · GANIMET.topla() (yerdekiler uçup gelir) · GANIMET.temizle() (yerde kalan eşya yine de çantaya girer) · GANIMET.sec(bolum) → sıradaki kod | '*toz' (yıldız tozu) | null
-   Kart: dokun = tak. Dokunulmazsa ve çocuk o yuvayı kendi seçip kilitlemediyse sonunda kendiliğinden takılır. En çok 48 para, 8 kalp, 6 eşya; para 1+1, kalp 1+1, eşya başına 1 çizim. */
+/* Ganimet: havaya fışkırır, seker, ışığıyla parlar, Feza'ya uçar; yeni eşyada ekranın altında tek büyük "tak!" kartı (tek dokunuş). Sahibi: esya.
+   GANIMET.sac({x,z,kaynak:'dusman'|'seckin'|'sandik'|'dev'|'comlek', bolum, tur, altin, icerik:kod|'*toz'}) — sandikta tur:'tahta'|'gumus'|'altin'|'gizli'; icerik yalnız öneri
+   GANIMET.koy(kod|'*toz',x,z) · GANIMET.para(x,z,n) · GANIMET.kalp(x,z) · GANIMET.kart(kod) · GANIMET.topla() (yerdekiler uçup gelir) · GANIMET.temizle() (yerde kalan eşya yine de çantaya girer) · GANIMET.sec(diyar) → sıradaki kod | '*toz' (yıldız tozu) | null
+   Düşme planı (PLAN §4.2): her diyarın TEK eşyası a3 sandığından; kaçırılırsa a5 bitince ya da koruyucudan sonra kendiliğinden gelir. Öteki sandık ve gizli köşe: yıldız tozu (takılı eşya parlar).
+   Kart: dokun = tak. Dokunulmazsa ve çocuk o yuvayı kendi seçip kilitlemediyse sonunda kendiliğinden takılır. En çok 48 para, 8 kalp, 6 eşya. */
 (function () {
   'use strict';
-  const kis = MV.kis, NP = 48, NK = 8, NE = 6, NR = ['#fff4dc', '#6fdc6a', '#4fb4ff', '#c07bff', '#ffc93a'];
+  const kis = MV.kis, rk = e => { const D = window.DIYAR && e && DIYAR[e.bolum]; return D ? D.renk : '#ffe9b0'; }, NP = 48, NK = 8, NE = 6;
   const rnd = () => MV.rnd(), F = () => window.OYUNCU, yer = (x, z) => window.DUNYA && DUNYA.y ? DUNYA.y(x, z) || 0 : 0, ses = (ad, o) => { if (window.SES && SES.cal) try { SES.cal(ad, o); } catch (e) { } }, ef = (ad, a, b, c) => { if (window.EFEKT && EFEKT[ad]) try { return EFEKT[ad](a, b, c); } catch (e) { MV.hata(e, 'ganimet.' + ad); } return null; };
   const soz = a => { if (window.ANLATICI) try { (ANLATICI.dikkat || ANLATICI.soyle).call(ANLATICI, a); } catch (e) { } };
   const PA = [], KA = [], ES = [], V = { x: 0, y: 0, z: 0 }; let grup = null, agP, agK, sayD = 0, paraZ = 0, paraS = 0; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), PV = new THREE.Vector3(), SV = new THREE.Vector3();
@@ -19,43 +20,35 @@
     const g = new THREE.PlaneGeometry(2.3, 2.3); for (let i = 0; i < NE; i++) { const e = yeni(); e.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uI: { value: null }, uR: { value: new THREE.Color() }, uT: { value: 0 }, uG: { value: 0 }, uS: { value: 1 } }, vertexShader: 'varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 v; uniform sampler2D uI; uniform vec3 uR; uniform float uT,uG,uS; void main(){ float r=length(v), a=atan(v.x,v.y); float is=smoothstep(.15,.75,.5+.5*sin(a*8.+uT*1.3))*.55+smoothstep(.4,.9,.5+.5*sin(a*5.-uT*.8))*.35; float g=(smoothstep(.95,.10,r)*.55+is*smoothstep(1.,.35,r)*.55)*uG; vec3 c=mix(uR,vec3(1.),smoothstep(.62,.0,r)*.55); vec2 q=v/.62; q.x/=max(.05,uS); vec2 u=q*.5+.5; vec4 t=vec4(0.); if(abs(q.x)<1.&&abs(q.y)<1.) t=texture2D(uI,u); t.rgb=pow(max(t.rgb,0.),vec3(1./2.2)); float al=t.a+g*(1.-t.a); vec3 k=(t.rgb*t.a+c*g*(1.-t.a))/max(al,.001); gl_FragColor=vec4(k,al); }` })); e.m.frustumCulled = false; e.m.renderOrder = 22; e.m.visible = false; grup.add(e.m); ES.push(e); }
   }
   const DOKU = {}; function tozDoku() { const c = document.createElement('canvas'); c.width = c.height = 192; const g = c.getContext('2d'); const y = (x, z, r, a, k) => { g.beginPath(); for (let i = 0; i < 10; i++) { const u = a + i * Math.PI / 5, q = i % 2 ? r * .52 : r; g.lineTo(x + Math.sin(u) * q, z - Math.cos(u) * q); } g.closePath(); const w = g.createLinearGradient(0, z - r, 0, z + r); w.addColorStop(0, '#fffbd0'); w.addColorStop(.5, k); w.addColorStop(1, '#ff9a2e'); g.lineJoin = 'round'; g.lineWidth = r * .22; g.strokeStyle = '#2b1540'; g.stroke(); g.fillStyle = w; g.fill(); }; y(96, 100, 74, 0, '#ffd23a'); y(158, 38, 26, .4, '#ffe880'); y(34, 44, 20, -.3, '#ffe880'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
-  function doku(kod) { if (DOKU[kod]) return DOKU[kod]; if (kod === TOZ) return DOKU[kod] = tozDoku(); let c = null; try { c = window.IKON && IKON.esya ? IKON.esya(kod, 192) : null; } catch (e) { MV.hata(e, 'ganimet.ikon'); } if (!(c instanceof HTMLCanvasElement)) { c = document.createElement('canvas'); c.width = c.height = 192; const t = new THREE.CanvasTexture(c), e = ESYA.liste[kod], i = new Image(); i.onload = () => { c.getContext('2d').drawImage(i, 0, 0, 192, 192); t.needsUpdate = true; }; i.src = 'data:image/svg+xml,' + encodeURIComponent((window.CANTA ? CANTA.yedekIkon(e.yuva, e.nadir).innerHTML : '').replace('<svg ', '<svg width="192" height="192" ')); t.colorSpace = THREE.SRGBColorSpace; return DOKU[kod] = t; } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return DOKU[kod] = t; }
+  function doku(kod) { if (DOKU[kod]) return DOKU[kod]; if (kod === TOZ) return DOKU[kod] = tozDoku(); let c = null; try { c = window.IKON && IKON.esya ? IKON.esya(kod, 192) : null; } catch (e) { MV.hata(e, 'ganimet.ikon'); } if (!(c instanceof HTMLCanvasElement)) c = tozDoku().image; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return DOKU[kod] = t; }
   /* bir parçayı (x,z)'den hedefe fırlat: yay yüksekliği boy */
   function firlat(o, x, z, hx, hz, boy, gec) { if (window.DUNYA && DUNYA.yakinBos) try { const b = DUNYA.yakinBos(hx, hz, .4); if (b) { hx = b.x; hz = b.z; } } catch (e) { } const g = 17, y0 = yer(x, z) + .45; o.yer = yer(hx, hz); o.vy = Math.sqrt(2 * g * boy); const s = o.vy / g + Math.sqrt(2 * Math.max(.05, y0 + boy - o.yer) / g); o.x = x; o.y = y0; o.z = z; o.vx = (hx - x) / s; o.vz = (hz - z) / s; o.t = 0; o.gec = gec || 0; o.sek = 0; o.cek = 0; o.on = true; o.faz = rnd() * 6; return o; }
   const bul = A => A.find(o => !o.on) || null;
   function para(x, z, n) { kur(); n = Math.min(24, n); for (let i = 0; i < n; i++) { const o = bul(PA); if (!o) { al('para', null, 1); continue; } const a = i / n * 6.283 + rnd() * .7, r = .6 + rnd() * (n > 8 ? 1.7 : .9); firlat(o, x, z, x + Math.sin(a) * r, z + Math.cos(a) * r, .8 + rnd() * .9, i * .025); } }
   function kalp(x, z) { kur(); const o = bul(KA); if (!o) return; const a = rnd() * 6.283; firlat(o, x, z, x + Math.sin(a) * .9, z + Math.cos(a) * .9, 1.2); }
   function koy(kod, x, z, s) {
-    if (kod !== TOZ && ESYA.liste[kod] && !ESYA.uygun(ESYA.liste[kod])) return;   // başka kahramanın eşyası hiç görünmez
     if (kod !== TOZ && !ESYA.liste[kod]) return MV.hata('bilinmeyen eşya: ' + kod, 'GANIMET.koy'); kur(); const o = bul(ES), n = kod === TOZ ? 4 : ESYA.liste[kod].nadir; if (!o) { gelen(kod); return; }
-    const f = F(), i = ES.filter(e => e.on).length; let a = f ? Math.atan2(f.x - x, f.z - z) + (i ? (i % 2 ? 1 : -1) * (.6 + i * .25) : 0) : rnd() * 6.283; firlat(o, x, z, x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5, 1.6, (s && s.gec) || 0); o.kod = kod; const u = o.m.material.uniforms; u.uI.value = doku(kod); u.uR.value.set(NR[n]).convertLinearToSRGB(); o.nadir = n; o.sut = null;
+    const f = F(), i = ES.filter(e => e.on).length; let a = f ? Math.atan2(f.x - x, f.z - z) + (i ? (i % 2 ? 1 : -1) * (.6 + i * .25) : 0) : rnd() * 6.283; firlat(o, x, z, x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5, 1.6, (s && s.gec) || 0); o.kod = kod; const u = o.m.material.uniforms; u.uI.value = doku(kod); o.renk = kod === TOZ ? '#ffd23a' : rk(ESYA.liste[kod]); u.uR.value.set(o.renk).convertLinearToSRGB(); o.nadir = n; o.sut = null;
   }
-  /* ---------- düşme planı (SINIF.md §4): bölüm başına 5-6 eşya; yalnız sandık, taçlı düşman, gizli köşe, dev. Aynı eşya bir daha düşmez; havuz bitince yıldız tozu ---------- */
-  const TOZ = '*toz', GIYSI3 = ['baslik', 'zirh', 'pelerin'], ARA = 40; let sonT = -99, sonY = '';
-  function defter(b) { const d = window.KAYIT && KAYIT.oku ? KAYIT.oku() : defter; if (!d.ganimet || d.ganimet.b !== b) d.ganimet = { b, n: 0, nadir: 0 }; return d.ganimet; }
+  /* ---------- düşme planı: bkz. dosya başı. Aynı eşya bir daha düşmez ---------- */
+  const TOZ = '*toz', ARA = 25; let sonT = -99;
+  function defter(b) { const d = window.KAYIT && KAYIT.oku ? KAYIT.oku() : defter; if (!d.ganimet || d.ganimet.b !== b) d.ganimet = { b, n: 0, toz: 0 }; return d.ganimet; }
   const yerde = k => ES.some(o => o.on && o.kod === k);   // yerde bekleyen de sayılır: aynısı ikinci kez düşmesin
-  function sec(b, dev) {
-    const R = defter(b), H = ESYA.havuz(b).map(k => ESYA.liste[k]).filter(e => !ESYA.var(e.kod) && !yerde(e.kod)), devS = H.find(e => e.nereden === 'dev'), kalan = 2 - R.nadir - (devS && devS.nadir >= 3 && !dev ? 1 : 0), A = H.filter(e => e.nereden !== 'dev' && (e.nadir < 3 || kalan > 0 || dev && e.takim)); let q = null;
-    const giy = () => { const G = A.filter(e => GIYSI3.includes(e.yuva)).sort((p, q) => q.nadir - p.nadir); return dev && G.find(e => e.takim) || G.find(e => !e.takim && e.yuva !== sonY && ESYA.daha(e) > 0) || G.find(e => !e.takim) || G[0]; }, tas = () => A.find(e => e.yuva === 'buyu') || A.find(e => e.yuva === 'tilsim');
-    if (dev) q = giy() || tas(); else if (R.n === 0) { q = A.find(e => e.yuva === 'silah'); if (!q && devS && b !== 'ocak' && b !== 'gok') return TOZ; q = q || giy() || tas(); } else q = R.n % 2 ? giy() || tas() : tas() || giy(); q = q || A[0]; return q ? q.kod : ESYA.toz() ? TOZ : null;
-  }
-  const say = (b, kod) => { const R = defter(b), e = ESYA.liste[kod]; R.n++; if (e) { if (e.nadir >= 3) R.nadir++; if (GIYSI3.includes(e.yuva)) sonY = e.yuva; } sonT = ZAMAN.t; if (window.KAYIT && KAYIT.yaz) KAYIT.yaz(); };
+  const tozVar = b => (defter(b).toz || 0) < 3 && ESYA.toz() ? TOZ : null, sec = b => ESYA.havuz(b).find(k => !ESYA.var(k) && !yerde(k)) || tozVar(b);
+  const say = (b, kod) => { const R = defter(b); if (kod === TOZ) R.toz = (R.toz || 0) + 1; else R.n++; sonT = ZAMAN.t; if (window.KAYIT && KAYIT.yaz) KAYIT.yaz(); };
   function sac(o) {
-    if (!o) return; const b = o.bolum || ESYA.bolum(), T = ESYA.toplam(), f = F(), x = o.x, z = o.z, kaynak = o.kaynak || 'dusman', kp = window.ZORLUK && ZORLUK.kalp ? ZORLUK.kalp() : 1, kd = (f && f.can <= 2 ? .30 : .10) * T.kalpDusme * kp;
-    if (kaynak === 'dusman') { sayD++; if (b !== sonB) { sonB = b; ilkT = ZAMAN.t; ilkN = 0; } if (++ilkN >= 3 && ZAMAN.t - ilkT > (b === 'orman' ? 25 : 8) && !defter(b).n) { odul(x, z, b); return; } if (o.altin) para(x, z, 16); else if (rnd() < .55 || sayD === 1) para(x, z, 1 + (rnd() * 3 | 0)); if (rnd() < kd) kalp(x, z); return; }
-    if (kaynak === 'comlek') { if (rnd() < .6) para(x, z, 1 + (rnd() * 2 | 0)); if (rnd() < .18 * kp * T.kalpDusme || T.tilsim === 'cingirak' && rnd() < .35 || f && f.can <= 2 && rnd() < .3) kalp(x, z); return; }
-    if (kaynak === 'dev') {
-      para(x, z, 20); const w = ESYA.havuz(b).find(k => ESYA.liste[k].nereden === 'dev' && !ESYA.var(k) && !yerde(k)) || (ESYA.toz() ? TOZ : null); if (w) { koy(w, x, z); say(b, w); } const g = sec(b, true); if (g && g !== TOZ) { koy(g, x, z, { gec: .9 }); say(b, g); } if (defter(b).n < 5) { const u = sec(b, true); if (u && u !== TOZ) { koy(u, x, z, { gec: 1.8 }); say(b, u); } } const d = window.KAYIT && KAYIT.oku && KAYIT.oku(); if (d) d.ganimet = null; nadirAn(w); return;
-    }
-    /* sandık ya da taçlı düşman */
-    const t = o.tur, R = defter(b), i = ESYA.liste[o.icerik], uz = ZAMAN.t - sonT >= ARA || ZAMAN.t < sonT; let kod = null;
-    if (uz && R.n < 4) kod = i && i.yuva !== 'silah' && R.n && !ESYA.var(i.kod) && ESYA.yakisir(i) && (i.nadir < 3 || R.nadir < 1) ? i.kod : sec(b);
+    if (!o) return; const b = o.bolum || ESYA.bolum(), T = ESYA.toplam(), f = F(), x = o.x, z = o.z, kaynak = o.kaynak || 'dusman', kp = window.ZORLUK && ZORLUK.kalp ? ZORLUK.kalp() : 1, az = f && f.can <= 2;
+    if (kaynak === 'dusman') { sayD++; if (o.altin) para(x, z, 16); else if (rnd() < .55 || sayD === 1) para(x, z, 1 + (rnd() * 3 | 0)); if (rnd() < (az ? .30 : .10) * T.kalpDusme * kp) kalp(x, z); return; }
+    if (kaynak === 'comlek') { if (rnd() < .6) para(x, z, 1 + (rnd() * 2 | 0)); if (rnd() < .18 * kp || az && rnd() < .3) kalp(x, z); return; }
+    if (kaynak === 'dev') { para(x, z, 20); let g = 0; for (const k of ESYA.havuz(b)) if (!ESYA.var(k) && !yerde(k)) koy(k, x, z, { gec: .9 * g++ }); const d = window.KAYIT && KAYIT.oku && KAYIT.oku(); if (d) d.ganimet = null; return; }   // yalnız kaçırılmış eşya
+    /* sandık ya da taçlı yaramaz */
+    const t = o.tur, uz = ZAMAN.t - sonT >= ARA || ZAMAN.t < sonT; let kod = null;
+    if (o.icerik === TOZ) kod = tozVar(b); else if (uz || t && t !== 'gizli' && kaynak !== 'seckin') kod = t === 'gizli' || kaynak === 'seckin' ? tozVar(b) : sec(b);
     para(x, z, (kaynak === 'seckin' ? 8 : t === 'altin' ? 14 : t === 'gumus' ? 9 : t === 'gizli' ? 10 : 5) + (kod ? 0 : 7)); if (kod) { koy(kod, x, z, { gec: .08 }); say(b, kod); } if (f && f.can < f.canMax && (rnd() < .5 || !kod)) kalp(x, z); nadirAn(kod);
   }
-  /* kaçırılamayan ödül: ilk dövüşte (3. yenilenden sonra) ilk eşya; atlanan sandıkların yerine 3., 5. ve 6. alanın bitişinde sıradaki eşya */
-  let sonB = '', ilkT = 0, ilkN = 0; const EN_AZ = { a3: 2, a5: 3, a6: 4 };
+  const EN_AZ = { a5: 1 };   // sandığı açmadan geçen çocuk da eşyasını alır
   function odul(x, z, b) { const kod = sec(b); if (!kod) return; koy(kod, x, z, { gec: .08 }); say(b, kod); nadirAn(kod); }
-  OLAY.on('alan', o => { const f = F(), b = ESYA.bolum(); if (!o || o.evre !== 'bitti' || !f || !(f.can > 0) || !(defter(b).n < (EN_AZ[o.ad] || 0))) return; odul(f.x + Math.sin(f.yon || 0) * 1.6, f.z + Math.cos(f.yon || 0) * 1.6, b); });
+  OLAY.on('alan', o => { const f = F(), b = ESYA.bolum(), k = o && EN_AZ[o.ad]; if (!k || o.evre !== 'bitti' || !f || !(f.can > 0)) return; const H = ESYA.havuz(b); let v = 0; for (const x of H) if (ESYA.var(x) || yerde(x)) v++; if (v < Math.min(k, H.length)) odul(f.x + Math.sin(f.yon || 0) * 1.6, f.z + Math.cos(f.yon || 0) * 1.6, b); });
   function nadirAn(kod) { if (kod && ESYA.liste[kod] && ESYA.liste[kod].nadir >= 3) { ses('esyaNadir'); } }
   /* ---------- toplama ---------- */
   function al(tur, o, n) {
@@ -64,7 +57,7 @@
   }
   function gelen(kod) {
     if (kod === TOZ) { const e = ESYA.buyut(), f = F(); if (!e) return al('para', null, 5); if (f) { V.x = f.x; V.y = f.y || 0; V.z = f.z; ef('isikSut', V, '#ffd23a', { sure: .9, boy: 3.6, en: .7 }); V.y += .8; ef('patla', V, { tur: 'yildiz', boy: 1.3 }); } OLAY.emit('ganimet', { toz: e }); sira.push(TOZ + e.kod); return; }
-    const f = F(), r = ESYA.ver(kod), n = r.e.nadir; ses(n >= 3 ? 'esyaNadir' : 'esya'); if (f) { V.x = f.x; V.y = (f.y || 0) + .1; V.z = f.z; ef('halka', V, { boy: 1.3, renk: NR[n], yatik: true, sure: .4 }); V.y += .9; ef('kivilcim', V, { renk: NR[n], n: 9 }); }
+    const f = F(), r = ESYA.ver(kod), n = r.e.nadir; ses(n >= 3 ? 'esyaNadir' : 'esya'); if (f) { V.x = f.x; V.y = (f.y || 0) + .1; V.z = f.z; ef('halka', V, { boy: 1.3, renk: rk(r.e), yatik: true, sure: .4 }); V.y += .9; ef('kivilcim', V, { renk: rk(r.e), n: 9 }); }
     OLAY.emit('ganimet', { e: r.e, yeni: r.yeni }); if (r.yeni || r.daha) sira.push(kod); if (window.ARAYUZ && ARAYUZ.parlat) ARAYUZ.parlat('canta');
   }
   function yuru(o, dt, magR, bekle, sekN) {
@@ -77,7 +70,7 @@
     if (!grup) return; let n = 0, i;
     for (i = 0; i < NP; i++) { const o = PA[i]; if (!o.on) continue; if (yuru(o, dt, 2.2, 3.2, 2)) { al('para', o); continue; } if (o.gec > 0) continue; E3.set(-.5, o.faz + o.t * (o.sek > 2 ? 2.6 : 11), 0); Q.setFromEuler(E3); const s = o.cek ? Math.max(.55, 1 - o.cek * .6) : 1; M.compose(PV.set(o.x, o.y + (o.sek > 2 && !o.cek ? .05 + .04 * Math.sin(o.t * 4 + o.faz) : 0), o.z), Q, SV.set(s, s, s)); agP.setMatrixAt(n++, M); } agP.count = n; agP.visible = n > 0; if (n) agP.instanceMatrix.needsUpdate = true;
     n = 0; for (i = 0; i < NK; i++) { const o = KA[i]; if (!o.on) continue; const f = F(), dolu = f && f.can >= f.canMax; if (yuru(o, dt, dolu ? 0 : 2, dolu ? 14 : 5, 2)) { al('kalp', o); continue; } E3.set(-.6, Math.sin(o.t * 2.4) * .5, 0); Q.setFromEuler(E3); const s = 1.25 + .14 * Math.max(0, Math.sin(o.t * 7)); M.compose(PV.set(o.x, o.y + .18 + .05 * Math.sin(o.t * 3), o.z), Q, SV.set(s, s, s)); agK.setMatrixAt(n++, M); } agK.count = n; agK.visible = n > 0; if (n) agK.instanceMatrix.needsUpdate = true;
-    for (i = 0; i < NE; i++) { const o = ES[i]; if (!o.on) { if (o.m.visible) { o.m.visible = false; if (o.sut) { o.sut.bitir(); o.sut = null; } } continue; } const b = yuru(o, dt, 1.4, 7, 2); if (o.gec > 0) continue; const yatti = o.sek > 2; if (yatti && !o.sut && !o.cek) { V.x = o.x; V.y = o.yer; V.z = o.z; o.sut = ef('isikSut', V, NR[o.nadir], { boy: 1.6 + o.nadir * .22, en: .34 }) || { bitir() { } }; } if (o.cek && o.sut) { o.sut.bitir(); o.sut = null; }
+    for (i = 0; i < NE; i++) { const o = ES[i]; if (!o.on) { if (o.m.visible) { o.m.visible = false; if (o.sut) { o.sut.bitir(); o.sut = null; } } continue; } const b = yuru(o, dt, 1.4, 7, 2); if (o.gec > 0) continue; const yatti = o.sek > 2; if (yatti && !o.sut && !o.cek) { V.x = o.x; V.y = o.yer; V.z = o.z; o.sut = ef('isikSut', V, o.renk, { boy: 1.6 + o.nadir * .22, en: .34 }) || { bitir() { } }; } if (o.cek && o.sut) { o.sut.bitir(); o.sut = null; }
       const u = o.m.material.uniforms; u.uT.value += dt; u.uG.value = kis(o.t * 1.6, 0, 1) * (.7 + .1 * o.nadir); const dn = o.sek ? 1 : Math.abs(Math.cos(o.t * 9)); u.uS.value = o.sek ? 1 : Math.max(.12, dn); o.m.visible = true; const bo = o.cek ? Math.max(.4, 1 - o.cek * 1.2) : Math.min(1, .35 + o.t * 2.2); o.m.scale.setScalar(bo * (1 + .05 * Math.sin(o.t * 3.4))); o.m.position.set(o.x, o.y + .55 + (yatti ? .09 * Math.sin(o.t * 2.6) : 0), o.z); o.m.quaternion.copy(SAHNE.kamera.quaternion); if (b) gelen(o.kod); }
   }
 
@@ -85,15 +78,15 @@
   const sira = []; let kart = null, K = null, ara = 0;
   function kartKur() { K = document.createElement('div'); K.id = 'tak'; document.body.appendChild(K); K.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (kart && !kart.bitti) giy(true); }); }
   function goster(kod) {
-    if (!K) kartKur(); const toz = kod.startsWith(TOZ); if (toz) kod = kod.slice(TOZ.length); const e = ESYA.liste[kod], sv = CANTA.svg, kc = Math.min(innerWidth, innerHeight) < 560, k = kc ? 92 : 156; K.className = 'n' + e.nadir; K.style.setProperty('--k', k + 'px'); K.style.bottom = (MV.guvenli ? MV.guvenli.altPx : 64) + (kc ? 12 : 34) + 'px';
-    const daha = !toz && ESYA.daha(e) > 0, dz = toz ? (ESYA.kayit(kod) || {}).duzey | 0 : 0; K.innerHTML = `<div class="tk-isin">${sv('isin')}</div><div class="cn-kare n${e.nadir}${daha ? ' daha' : ' yeni'}"><div class="cn-ic"></div><div class="cn-pir"></div>${daha ? `<b class="cn-ok">${sv('ok')}</b>` : ''}${toz ? `<span class="cn-duz iri">${sv('yil').repeat(dz)}</span>` : ''}</div><div class="tk-halka"></div>` + (!toz && ders('tak') < 3 ? `<div class="cn-el">${sv('el')}</div>` : ''); K.querySelector('.cn-ic').appendChild(CANTA.ikon(kod, 256)); void K.offsetWidth; K.classList.add('acik');
-    kart = { kod, e, t: 0, daha, toz, bitti: false }; ses(toz || e.nadir >= 3 ? 'esyaNadir' : 'esya'); if (toz) { const f = F(); if (f && f.durum === 'serbest' && f.anim && !(f.hiz > .5)) f.anim('kaldir'); } else soz('yeniesya1');
+    if (!K) kartKur(); const toz = kod.startsWith(TOZ); if (toz) kod = kod.slice(TOZ.length); const e = ESYA.liste[kod], sv = CANTA.svg, kc = Math.min(innerWidth, innerHeight) < 560, k = kc ? 96 : 168; K.className = ''; K.style.setProperty('--k', k + 'px'); K.style.bottom = (MV.guvenli ? MV.guvenli.altPx : 64) + (kc ? 12 : 34) + 'px';
+    const daha = !toz && ESYA.daha(e) > 0, dz = toz ? (ESYA.kayit(kod) || {}).duzey | 0 : 0; K.innerHTML = `<div class="tk-isin">${sv('isin')}</div><div class="cn-kare${daha ? ' daha' : ''}"></div><div class="tk-halka"></div>` + (!toz && ders('tak') < 3 ? `<div class="cn-el">${sv('el')}</div>` : ''); CANTA.kareYap(K.querySelector('.cn-kare'), e, { daha, duzey: dz }); void K.offsetWidth; K.classList.add('acik');
+    kart = { kod, e, t: 0, daha, toz, bitti: false }; ses(toz || e.nadir >= 3 ? 'esyaNadir' : 'esya'); if (toz) { const f = F(); if (f && f.durum === 'serbest' && f.anim && !(f.hiz > .5)) f.anim('kaldir'); soz('toz1'); } else soz('yeniesya1');
   }
   const dersS = {}; function ders(a) { dersS[a] = (dersS[a] || 0) + 1; return dersS[a]; }
   function giy(elle) {
-    const c = kart; c.bitti = true; c.t = 0; if (c.toz) { K.classList.add('git'); return; } ESYA.tak(c.kod, { elle }); ESYA.goruldu(c.kod); K.classList.remove('kac'); K.classList.add('git'); ses('tak'); const f = F(); if (!f) return; const r = NR[c.e.nadir];
+    const c = kart; c.bitti = true; c.t = 0; if (c.toz) { K.classList.add('git'); return; } ESYA.tak(c.kod, { elle }); ESYA.goruldu(c.kod); K.classList.remove('kac'); K.classList.add('git'); ses('tak'); const f = F(); if (!f) return; const r = rk(c.e);
     V.x = f.x; V.y = f.y || 0; V.z = f.z; ef('isikSut', V, r, { sure: .8, boy: 3.6, en: .7 }); V.y += .06; ef('halka', V, { boy: 2.4, renk: r, yatik: true, sure: .5 }); V.y += .5; ef('kivilcim', V, { renk: r, n: 16 });
-    let bos = true; try { bos = !(window.SAVAS && SAVAS.yakin && SAVAS.yakin(f.x, f.z, 7, 'dusman').length); } catch (e) { } if (bos && f.durum === 'serbest' && f.anim && !(f.hiz > .5)) f.anim(c.e.yuva === 'silah' ? 'kaldir' : 'sevin1'); if (c.e.nadir >= 2) soz('yeniesya2');
+    let bos = true; try { bos = !(window.SAVAS && SAVAS.yakin && SAVAS.yakin(f.x, f.z, 7, 'dusman').length); } catch (e) { } if (bos && f.durum === 'serbest' && f.anim && !(f.hiz > .5)) f.anim('sevin1'); if (c.e.no % 2) soz('yeniesya2');
   }
   function kartKare(dt) {
     if (!kart) { if (ara > 0) ara -= dt; else if (sira.length && !(window.DERS && DERS.mesgul) && /^(oyun|dev)$/.test(KAYIP.durumu)) goster(sira.shift()); return; }
@@ -113,5 +106,13 @@
   /* uygulama kapanırken yerde kalan eşya kaybolmasın (sandığı açılmış sayılıyor) */
   function sakla() { let n = 0; for (const o of ES) if (o.on) { o.on = false; al2(o.kod); n++; } if (n && window.KAYIT) KAYIT.yaz(true); }
   addEventListener('pagehide', sakla); document.addEventListener('visibilitychange', () => { if (document.hidden) sakla(); });
-  window.GANIMET = { sac, koy, para, kalp, kart: kod => { sira.push(kod); }, sec, temizle, topla() { for (const A of [PA, KA, ES]) for (const o of A) if (o.on) o.zorla = 1; }, get yerde() { let n = 0; for (const A of [PA, KA, ES]) for (const o of A) n += o.on; return n; } };
+  /* düşecek eşyanın ve yıldız tozuyla büyüyecek eşyanın boyası (kart resmi için) bölüm açılırken derlenir; resmi de perde altında çizilir */
+  let OR = [], orB = ''; function ornek() {
+    const b = ESYA.bolum(), L = ESYA.havuz(b).filter(k => !ESYA.var(k)).map(k => [k, 0]), t = ESYA.toz && ESYA.toz(); if (t) L.push([t.kod, ((ESYA.kayit(t.kod) || {}).duzey | 0) + 1]); const ad = b + L.join(); if (ad === orB) return OR.map(o => o.grup); orB = ad;
+    OR = L.map(([k, d]) => { const e = ESYA.liste[k]; try { if (e.yuva === 'silah') return window.SILAH && SILAH.olustur(k, { yuz: true, duzey: d }); const m = ESYA.model(k); return window.GIYSI && GIYSI.liste[m] && GIYSI.olustur(m, { duzey: d }); } catch (x) { MV.hata(x, 'ganimet.örnek ' + k); } return null; }).filter(o => o && o.grup); return OR.map(o => o.grup);
+  }
+  async function hazirla() { const b = ESYA.bolum(); await isit(b); if (window.CANTA && CANTA.ikon) for (const k of ESYA.havuz(b)) if (!ESYA.var(k)) { await MV.nefes(0); CANTA.ikon(k, 320); } }
+  /* kartın ışıltısı, halkası ve eli açılış perdesinin altında bir kez boyanır (ARAYUZ.isit) */
+  async function kartIsit(kare) { if (kart || !window.CANTA || !CANTA.kareYap) return; const e = ESYA.liste[ESYA.havuz(ESYA.bolum())[0] || 'mesebas']; if (!e) return; if (!K) kartKur(); const sv = CANTA.svg; K.style.setProperty('--k', '168px'); K.innerHTML = `<div class="tk-isin">${sv('isin')}</div><div class="cn-kare daha"></div><div class="tk-halka"></div><div class="cn-el">${sv('el')}</div>`; CANTA.kareYap(K.querySelector('.cn-kare'), e, { daha: true, duzey: 1 }); K.className = 'acik'; await kare(6); K.classList.add('git'); await kare(5); K.className = ''; K.innerHTML = ''; }
+  window.GANIMET = { isit: ornek, kartIsit, hazirla, dokular: () => Object.values(DOKU), sac, koy, para, kalp, kart: kod => { sira.push(kod); }, sec, temizle, topla() { for (const A of [PA, KA, ES]) for (const o of A) if (o.on) o.zorla = 1; }, get yerde() { let n = 0; for (const A of [PA, KA, ES]) for (const o of A) n += o.on; return n; } };
 })();

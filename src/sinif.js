@@ -1,61 +1,46 @@
-/* Kahraman (yalnız savaşçı) ve üç yetenek düğmesi. Sahibi: savas. Sözleşme: K/SINIF.md §6.
-   SINIF.simdi() → kod · .liste{kod:{renk,renk2,silah0,yetenek:[k1,k2,k3]}}
-   .yetenek(i) düğme basışı (0..2) → 'oldu'|'bekliyor'|'dolmadi'|'kapali' · .durum(i) → {acik,dolu:0..1,hazir,kalan,cift,yeniden} (paylaşılan nesne) · .element() → takılı taş | null · .duzey() 1..3 · .cift() takım tamam mı · .ac(i) yeteneği törenle aç
-   Olaylar: sinif{kod} · yetenek{kod,i,yeniden} · yetenekAcildi{i,kod} · yetenekHazir{i} · yetenekBos{i} (dolmadan basıldı: "boing")
-   Hareket, dokunulmazlık ve bekleme burada; görüntü ve hasar yetenek.js'te. buyu:true gelen her vuruşa taşın işini SAVAS ekler. */
+/* Feza'nın üç yeteneği (tek kahraman: savaşçı). Sahibi: savas.
+   SINIF.simdi() → 'savasci' · .liste.savasci {renk,renk2,yetenek:[k1,k2,k3]}
+   .yetenek(i) düğme basışı (0..2) → 'oldu'|'bekliyor'|'dolmadi'|'kapali' · .durum(i) → {acik,dolu:0..1,hazir,kalan,cift:false,yeniden:false} (paylaşılan nesne) · .duzey() 1..3 (kılıçtaki işaret sayısından: 0-2 / 3-6 / 7+) · .ac(i) yeteneği törenle aç
+   Açılma: 1 → ilk diyarın ~60. saniyesi, 2 → ikinci diyar, 3 → üçüncü diyar.
+   Olaylar: yetenek{kod,i} · yetenekAcildi{i,kod} · yetenekHazir{i} · yetenekBos{i} (dolmadan basıldı: "boing")
+   Hareket, dokunulmazlık ve bekleme burada; görüntü ve hasar yetenek.js'te. */
 (function () {
   'use strict';
-  var L = {
-    savasci: { renk: '#ffb52e', renk2: '#ff7a2a', silah0: 'dal', yedek: 'dal', yetenek: ['hamle', 'kasirga', 'atlayis'] },
-    buyucu: { renk: '#a765ff', renk2: '#ff8ad0', silah0: 'filiz', yedek: 'cicek', yetenek: ['oklar', 'cicek', 'yildiz'] },
-    karma: { renk: '#2fd0c4', renk2: '#ff7f6a', silah0: 'cepkilic', yedek: 'bumerang', yetenek: ['hilal', 'bag', 'muhur'] }
-  }, KOD = Object.keys(L), BEKLE = [5, 11, 22], B = KAYIP.bayrak, kod = null, bek = [0, 0, 0], sure = [5, 11, 22], ister = [-9, -9, -9], dolmus = [true, true, true], ciftT = 0, bagT = 0, oyunT = 0, bolT = 0, bolAd = '', sonrakiT = 0, donT = 0, D = [0, 1, 2].map(function () { return { acik: false, dolu: 1, hazir: true, kalan: 0, cift: false, yeniden: false }; }), O = { duzey: 1, cift: false, element: null, yeniden: false }, SIRA = ['orman', 'koy', 'ocak', 'gok', 'kor', 'kale'];
-  function kayit() { return KAYIT.oku(); }
-  function oku() { // tek kahraman: savaşçı (ebeveyn kararı). Eski kayıtta başka kahraman varsa savaşçıya döner; seviye ve bölümler kalır
-    if (window.KAYIT && kayit().sinif !== 'savasci') degis('savasci'); return kod = 'savasci';
-  }
-  function silahi(c) { var s = L[c].silah0, V = window.SILAH && SILAH.vurus; if (V && !V[s] || window.ESYA && !ESYA.liste[s]) s = L[c].yedek; return s; }
-  function degis(c) { kod = kayit().sinif = c; KAYIT.yaz(); }   // takılıları sınıfa göre ESYA saklar (takim[kod])
+  var KOD = 'savasci', L = { savasci: { renk: '#ffb52e', renk2: '#ff7a2a', yetenek: ['hamle', 'kasirga', 'atlayis'] } }, YET = L.savasci.yetenek,
+    BEKLE = [5, 11, 22], B = KAYIP.bayrak, bek = [0, 0, 0], sure = [5, 11, 22], ister = [-9, -9, -9], dolmus = [true, true, true], oyunT = 0, bolT = 0, bolAd = '', sonrakiT = 0, donT = 0,
+    D = [0, 1, 2].map(function () { return { acik: false, dolu: 1, hazir: true, kalan: 0, cift: false, yeniden: false }; }), O = { duzey: 1, cift: false, element: null, yeniden: false };
+  function sira() { return window.DIYAR ? DIYAR.sira : []; } function kayit() { return KAYIT.oku(); } function top() { return window.ESYA && ESYA.toplam ? ESYA.toplam() : null; }
   function acikN() { // kaç yetenek açık
-    if (B.acikhepsi || B.yetenek || !window.BOLUM || !window.KAYIT) return 3; var k = kayit(), n = k.yetenekN || 0, b = BOLUM.simdi, i = b ? SIRA.indexOf(b.ad) : -1, q = 0;
-    for (var j = 0; j < 3; j++) if (k.bolum && k.bolum[SIRA[j]] && k.bolum[SIRA[j]].bitti) q = j + 1; q = Math.max(q, Math.min(3, i)); if (q > n) { n = k.yetenekN = q; KAYIT.yaz(); } return n;
+    if (B.acikhepsi || B.yetenek || !window.BOLUM || !window.KAYIT) return 3; var k = kayit(), n = k.yetenekN || 0, b = BOLUM.simdi, S0 = sira(), i = b ? S0.indexOf(b.ad) : -1, q = Math.max(0, Math.min(3, i));
+    for (var j = 0; j < 3; j++) if (k.bolum && k.bolum[S0[j]] && k.bolum[S0[j]].bitti) q = Math.max(q, j + 1); if (q > n) { n = k.yetenekN = q; KAYIT.yaz(); } return n;
   }
-  function top() { return window.ESYA && ESYA.toplam ? ESYA.toplam() : null; } function cift() { var t = top(); return !!(t && t.cift); }
-  /* sırasında Feza ne yapar: git u, gsn sn, koru sn, yurume 0..1, kilit sn */
-  var HAL = { hamle: { kilit: .36, git: 5, koru: .45 }, kasirga: { kilit: 2.2, yurume: .85 }, atlayis: { kilit: .8, zipla: 5, koru: 1 }, oklar: { kilit: .42, yurume: .25 }, cicek: { kilit: .5, yurume: 0, koru: .5 }, yildiz: { kilit: .75, yurume: .2, koru: .75 }, hilal: { kilit: .42, yurume: .25 }, bag: { kilit: .3, yurume: .7 }, muhur: { kilit: .75, yurume: .1, koru: .75 } };
-  function dene(i, yeniden) {
-    var y = L[kod].yetenek[i], f = window.YETENEK && YETENEK[y], h = HAL[y], r = null, Y = OYUNCU; var on = !!(window.YETENEK && YETENEK.bagAcik); if (!Y.yetenekBasla(y, h, yeniden, on)) return false;   // on: hareketi ve kalkanı yetenek.js kendisi yapıyor
-    O.duzey = S.duzey(); O.cift = i === 0 && cift(); O.element = S.element(); O.yeniden = !!yeniden;
-    if (yeniden) bagT = 0; else if (i === 0 && ciftT > 0) ciftT = 0;
-    else { var t = top(); sure[i] = bek[i] = BEKLE[i] * MV.kis(t && t.buyuBekle || 1, .5, 1.5); dolmus[i] = false; if (O.cift) ciftT = 4; if (y === 'bag') bagT = 5; if (y === 'bag' && !on) { Y.kalkan = 2; Y.kalkanT = 5; } }
-    if (yeniden) Y.kalkan = 0; if (y === 'kasirga') donT = 2.2;
+  /* sırasında Feza ne yapar: git u, koru sn, yurume 0..1, kilit sn */
+  var HAL = { hamle: { kilit: .36, git: 5, koru: .45 }, kasirga: { kilit: 2.2, yurume: .85 }, atlayis: { kilit: .8, zipla: 5, koru: 1 } };
+  function dene(i) {
+    var y = YET[i], f = window.YETENEK && YETENEK[y], r = null, Y = OYUNCU, on = !!(window.YETENEK && YETENEK.bagAcik); if (!Y.yetenekBasla(y, HAL[y], false, on)) return false;   // on: hareketi ve kalkanı yetenek.js kendisi yapıyor
+    O.duzey = S.duzey(); var t = top(); sure[i] = bek[i] = BEKLE[i] * MV.kis(t && t.buyuBekle || 1, .5, 1.5); dolmus[i] = false; if (y === 'kasirga') donT = 2.2;
     if (f) try { r = f(Y, O); } catch (e) { KAYIP.hata('yetenek ' + y, e); } if (r && r.sure && y !== 'kasirga') Y.yetenekSure(r.sure);
-    OLAY.emit('yetenek', { kod: y, i: i, yeniden: !!yeniden }); return true;
+    OLAY.emit('yetenek', { kod: y, i: i, yeniden: false }); return true;
   }
-  function hazir(i) { return bek[i] <= 0 || i === 0 && ciftT > 0; }
-  function yeniden(i) { return i === 1 && kod === 'karma' && bagT > 0 && bagT < 4.7 && (!window.YETENEK || !YETENEK.bagAcik || YETENEK.bagAcik()); }
   var S = window.SINIF = {
-    liste: L, kodlar: KOD, simdi: oku, bekle: BEKLE,
-    yetenek: function (i) { oku(); if (acikN() <= i) return 'kapali'; if (yeniden(i) || hazir(i)) { ister[i] = ZAMAN.t; return 'oldu'; } if (bek[i] <= .25) { ister[i] = ZAMAN.t; return 'bekliyor'; } if (window.SAVAS) SAVAS.ses('boing', { guc: .5, hiz: 1.3, ara: .15 }); OLAY.emit('yetenekBos', { i: i }); return 'dolmadi'; },
-    durum: function (i) { oku(); var d = D[i]; d.acik = acikN() > i; d.kalan = Math.max(0, bek[i]); d.dolu = bek[i] <= 0 ? 1 : 1 - bek[i] / sure[i]; d.yeniden = yeniden(i); d.hazir = d.acik && (hazir(i) || d.yeniden); d.cift = i === 0 && ciftT > 0; return d; },
-    element: function () { var t = top(); if (t && t.element) return t.element; var e = window.ESYA && ESYA.takili ? ESYA.takili('buyu') : null; return e ? e.kod || e : typeof B.tas === 'string' ? B.tas : null; },
-    duzey: function () { var s = window.OYUNCU ? OYUNCU.seviye : 1; return s >= 8 ? 3 : s >= 4 ? 2 : 1; }, cift: cift, silahi: silahi,
-    ac: function (i) { if (!window.KAYIT || acikN() > i) return; kayit().yetenekN = i + 1; KAYIT.yaz(); bek[i] = 0; dolmus[i] = true; OLAY.emit('yetenekAcildi', { i: i, kod: L[oku()].yetenek[i] }); }
+    liste: L, kodlar: [KOD], simdi: function () { return KOD; }, bekle: BEKLE,
+    yetenek: function (i) { if (acikN() <= i) return 'kapali'; if (bek[i] <= 0) { ister[i] = ZAMAN.t; return 'oldu'; } if (bek[i] <= .25) { ister[i] = ZAMAN.t; return 'bekliyor'; } if (window.SAVAS) SAVAS.ses('boing', { guc: .5, hiz: 1.3, ara: .15 }); OLAY.emit('yetenekBos', { i: i }); return 'dolmadi'; },
+    durum: function (i) { var d = D[i]; d.acik = acikN() > i; d.kalan = Math.max(0, bek[i]); d.dolu = bek[i] <= 0 ? 1 : 1 - bek[i] / sure[i]; d.hazir = d.acik && bek[i] <= 0; return d; },
+    element: function () { return null; }, cift: function () { return false; },
+    duzey: function () { var n = window.KAYIT && KAYIT.isaretSay ? KAYIT.isaretSay() : 0; return n >= 7 ? 3 : n >= 3 ? 2 : 1; },
+    ac: function (i) { if (!window.KAYIT || acikN() > i) return; kayit().yetenekN = i + 1; KAYIT.yaz(); bek[i] = 0; dolmus[i] = true; OLAY.emit('yetenekAcildi', { i: i, kod: YET[i] }); }
   };
-  OLAY.on('vurus', function (q) { var o = q && q.o; if (bek[2] > 0 && o && o.kaynak === window.OYUNCU && !o.buyu && !o.yanik && !o.yoldas && !o.sekme) bek[2] -= .5; });
-  var TUS = ['y1', 'y2', 'y3'];
+  OLAY.on('vurus', function (q) { var o = q && q.o; if (bek[2] > 0 && o && o.kaynak === window.OYUNCU && !o.buyu && !o.yanik && !o.yoldas) bek[2] -= .5; });
+  var TUS = ['y1', 'y2', 'y3'], GB = { bicim: { yon: 0 }, guc: 10 };
   KAYIP.sistem('sinif', { sira: 19, guncelle: function (dt) {
-    oku(); if (!window.OYUNCU || !OYUNCU.k) return; var T = GIRDI.tus, i;
-    if (ciftT > 0) ciftT -= dt; if (bagT > 0) { bagT -= dt; if (bagT <= 0) OYUNCU.kalkan = 0; }
+    if (!window.OYUNCU || !OYUNCU.k) return; var T = GIRDI.tus, i;
     for (i = 0; i < 3; i++) {
       if (bek[i] > 0) bek[i] -= dt; if (!dolmus[i] && bek[i] <= 0) { dolmus[i] = true; OLAY.emit('yetenekHazir', { i: i }); }
-      if (T && T[TUS[i]] && T[TUS[i]].yeni) S.yetenek(i); if (ZAMAN.t - ister[i] < .3) { var y = yeniden(i); if ((y || hazir(i)) && dene(i, y)) ister[i] = -9; }
+      if (T && T[TUS[i]] && T[TUS[i]].yeni) S.yetenek(i); if (ZAMAN.t - ister[i] < .3 && bek[i] <= 0 && dene(i)) ister[i] = -9;
     }
     if (T && T.buyu && T.buyu.yeni) S.yetenek(0);
-    if (donT > 0) { donT -= dt; var M = SAVAS.mermiler; for (i = M.length - 1; i >= 0; i--) { var m = M[i]; if (m.bitti || m.takim !== 'dusman' || m.yay) continue; var dx = m.x - OYUNCU.x, dz = m.z - OYUNCU.z; if (dx * dx + dz * dz < 6.2) { GB.bicim.yon = Math.atan2(dx, dz); GB.guc = 10; SAVAS.geriVur(m, GB); } } }
-    /* açılma: 1 → ~60. saniye, 2 → köy, 3 → ocak */
-    var b = window.BOLUM && BOLUM.simdi; if (!b || !b.hazir || KAYIP.durumu !== 'oyun') return; if (bolAd !== b.ad) { bolAd = b.ad; bolT = 0; } bolT += dt; if (bolAd === 'orman') oyunT += dt; if ((sonrakiT -= dt) > 0) return; sonrakiT = .5;
-    var n = acikN(), si = SIRA.indexOf(b.ad); if (n > 2 || OYUNCU.durum !== 'serbest') return; if (n === 0 && oyunT > 55 && (b.evre === 'savas' || oyunT > 70)) S.ac(0); else if (n === 1 && si >= 1 && bolT > 12) S.ac(1); else if (n === 2 && si >= 2 && bolT > 12) S.ac(2);
-  }, sifirla: function () { bek = [0, 0, 0]; dolmus = [true, true, true]; ister = [-9, -9, -9]; ciftT = bagT = donT = 0; if (window.OYUNCU) OYUNCU.kalkan = 0; } });
-  var GB = { bicim: { yon: 0 }, guc: 10 };
+    if (donT > 0) { donT -= dt; var M = SAVAS.mermiler; for (i = M.length - 1; i >= 0; i--) { var m = M[i]; if (m.bitti || m.takim !== 'dusman' || m.yay) continue; var dx = m.x - OYUNCU.x, dz = m.z - OYUNCU.z; if (dx * dx + dz * dz < 6.2) { GB.bicim.yon = Math.atan2(dx, dz); GB.guc = window.ZORLUK ? ZORLUK.gucu() : 10; SAVAS.geriVur(m, GB); } } }
+    var b = window.BOLUM && BOLUM.simdi; if (!b || !b.hazir || KAYIP.durumu !== 'oyun') return; if (bolAd !== b.ad) { bolAd = b.ad; bolT = 0; } bolT += dt; var si = sira().indexOf(b.ad); if (si === 0) oyunT += dt; if ((sonrakiT -= dt) > 0) return; sonrakiT = .5;
+    var n = acikN(); if (n > 2 || OYUNCU.durum !== 'serbest') return; if (n === 0 && oyunT > 55 && (b.evre === 'savas' || oyunT > 70)) S.ac(0); else if (n === 1 && si >= 1 && bolT > 12) S.ac(1); else if (n === 2 && si >= 2 && bolT > 12) S.ac(2);
+  }, sifirla: function () { bek = [0, 0, 0]; dolmus = [true, true, true]; ister = [-9, -9, -9]; donT = 0; if (window.OYUNCU) OYUNCU.kalkan = 0; } });
 })();

@@ -1,4 +1,7 @@
-/* Bölüm akışı: BOLUM.tanim/ac/kapat/simdi. Alan → dalgalar → kapı → altın iz → dev kapısı → dev → tören. Sahibi: motor. Kullanım: K/HAZIR_motor.md */
+/* Bölüm akışı: BOLUM.tanim/ac/kapat/simdi. Alan → dalgalar → kapı → altın iz → dev kapısı → dev → tören. Sahibi: akis.
+   BOLUM.tanim(ad,{sira,yoldas,dev,muzik,hava,renk,harita,basla,devAlani,devKapi,alanlar,sandiklar,comlekler,fenerler,async kur,guncelle,alanBasla,alanBitti,bosalt,bilgi,oto, yol:[{x,z,r,n}]})
+     yol: Feza oraya girince (savaşta değilken) bir kez altın çizim + söz: MASAL.ciz(ad+'_c'+n) ve ad+'_yol'+n · alanlar[i].grup: aynı değerdekiler istenen sırayla gezilir
+   BOLUM.ac(ad,{alan,dev,evre}) → söz (diyarın dosyaları gerekirse iner) · .kapat() her şeyi bırakır · .simdi · .hedef() · .bilgi() */
 (function () {
   'use strict';
   var T = {}, boyaN = 0, b = null, B = KAYIP.bayrak, kis = MV.kis;
@@ -29,15 +32,23 @@
   /* ---------- bölüm nesnesi ---------- */
   function yeniB(ad, t, o) {
     var kb = KAYIT.bolum(ad), kad = kis(B.kademe || (kb.bitti ? kb.kademe : 1), 1, 3), al = (t.alanlar || []).map(function (a) { return { ad: a.ad, a: a, x: a.x, z: a.z, r: a.r || 5, bitti: false, girdi: false, kapi: null }; });
-    return { ad: ad, tanim: t, grup: new THREE.Group(), t: 0, kademe: kad, alan: null, evre: 'yukleniyor', hazir: false, rnd: MV.rasgele((parseInt(B.tohum) || (MV.sessiz ? 7 : Date.now())) + ad.length * 131), alanlar: al, dalgaNo: 0, dalgaD: [], dalgaBek: 0, dusme: 0, vurulma: 0, yenilen: 0, sandiklar: [], esyalar: [], devKapi: null, devGirdi: false, enIyi: 1e9, aylak: 0, bitis: 0,
+    return { ad: ad, tanim: t, grup: new THREE.Group(), t: 0, kademe: kad, alan: null, evre: 'yukleniyor', hazir: false, rnd: MV.rasgele((parseInt(B.tohum) || (MV.sessiz ? 7 : Date.now())) + ad.length * 131), alanlar: al, dalgaNo: 0, dalgaD: [], dalgaBek: 0, yol: (t.yol || []).slice(), devSon: null, dusme: 0, vurulma: 0, yenilen: 0, sandiklar: [], esyalar: [], devKapi: null, devGirdi: false, enIyi: 1e9, aylak: 0, bitis: 0,
       cagir: function (tur, x, z, op) {
         var p = DUNYA.yakinBos ? DUNYA.yakinBos(x, z, .6) || { x: x, z: z } : { x: x, z: z }, d = dene('DUSMAN.cagir ' + tur, function () { return DUSMAN.cagir(tur, p.x, p.z, op || {}); }); if (d && b) { d.alan = b.alan; b.dalgaD.push(d); } return d || null; },
       soyle: function (k, op) { if (k && window.ANLATICI && ANLATICI.soyle) dene('soyle', function () { ANLATICI.soyle(k, op); }); }, olay: olay, izAkit: izAkit };
   }
   function bul(ad) { for (var i = 0; i < b.alanlar.length; i++) if (b.alanlar[i].ad === ad) return b.alanlar[i]; return null; }
-  function siradaki() { for (var i = 0; i < b.alanlar.length; i++) if (!b.alanlar[i].bitti) return b.alanlar[i]; return null; }
+  function siradaki() { // sıradaki alan; aynı gruptakilerin en yakını (istenen sırayla gezilir)
+    var L = b.alanlar, i, a = null, en = 1e9, u; for (i = 0; i < L.length; i++) if (!L[i].bitti) { a = L[i]; break; } if (!a || a.a.grup == null) return a;
+    var g = a.a.grup; for (i = 0; i < L.length; i++) if (!L[i].bitti && L[i].a.grup === g && (u = uz(L[i].x, L[i].z, OYUNCU.x, OYUNCU.z)) < en) { en = u; a = L[i]; } return a;
+  }
   function canliSay() { var n = 0, L = DUSMAN.canli || [], D = b.dalgaD; for (var i = 0; i < D.length; i++) if (L.indexOf(D[i]) >= 0) n++; return n; }
 
+  /* güvenlik ağı: alandan uzağa kaçıp kalan yaramaz 4 sn sonra pufla geri gelir (diyar kilitlenmesin) */
+  function alanaTopla(a, dt) {
+    var L = DUSMAN.canli || [], i, d, p; for (i = 0; i < L.length; i++) { d = L[i]; if (d.altin || d.durum === 'yenildi') continue; if (!(uz(d.x, d.z, a.x, a.z) > a.r + 7)) { d.uzakT = 0; continue; } if ((d.uzakT = (d.uzakT || 0) + dt) < 4 || d.durum !== 'gez' && d.uzakT < 8) continue;
+      d.uzakT = 0; p = b.rnd() * 6.28; p = { x: a.x + Math.sin(p) * a.r * .6, z: a.z + Math.cos(p) * a.r * .6 }; var q = DUNYA.yakinBos ? DUNYA.yakinBos(p.x, p.z, d.r + .1) || p : p; d.x = q.x; d.z = q.z; if (d.evi) { d.evi.x = q.x; d.evi.z = q.z; } d.gx = undefined; d.uyanik = true; d.ix = d.iz = 0; if (window.EFEKT && EFEKT.puf) EFEKT.puf({ x: q.x, y: DUNYA.y(q.x, q.z) + .4, z: q.z }, { renk: '#c7a6ff', boy: .7 }); }
+  }
   function dalgaDogur() {
     var a = bul(b.alan), D = a.a.dalga || [], w = D[b.dalgaNo], son = b.dalgaNo === D.length - 1; b.dalgaNo++; var L = []; if (w) w.forEach(function (q) { for (var i = 0; i < (q[1] || 1); i++) L.push(q[0]); });
     if (window.ZORLUK && L.length) { var n0 = L.length, h0 = kis(Math.round(n0 * (ZORLUK.cogalt ? ZORLUK.cogalt() || 1 : 1)) + (n0 > 1 && ZORLUK.kisi ? ZORLUK.kisi() || 0 : 0), 1, 8); while (L.length > h0) L.pop(); while (L.length < h0) L.push(L[L.length % n0]); }   // gizli zorluk
@@ -53,7 +64,7 @@
     b.evre = 'savas'; if (a.kapi) dene('kapi', function () { a.kapi.kapa(); }); b.dalgaNo = 0; b.dalgaD.length = 0; b.dalgaBek = .15; if (!a.a.dalga || !a.a.dalga.length) a.a.dalga = [[]]; if (window.MUZIK && MUZIK.yogun) MUZIK.yogun(.6);
   }
   function alanBit(a) {
-    a.bitti = true; b.evre = 'gez'; b.alan = null; b.enIyi = 1e9; b.aylak = 0; if (a.kapi) dene('kapi', function () { a.kapi.ac(); }); if (window.MUZIK && MUZIK.yogun) MUZIK.yogun(0); olay('alan', { ad: a.ad, evre: 'bitti' }); if (b.tanim.alanBitti) dene('alanBitti', function () { b.tanim.alanBitti(b, a.ad); });
+    a.bitti = true; if (KAYIT.araYaz) KAYIT.araYaz(b.ad, { alan: a.ad }); b.evre = 'gez'; b.alan = null; b.enIyi = 1e9; b.aylak = 0; if (a.kapi) dene('kapi', function () { a.kapi.ac(); }); if (window.MUZIK && MUZIK.yogun) MUZIK.yogun(0); olay('alan', { ad: a.ad, evre: 'bitti' }); if (b.tanim.alanBitti) dene('alanBitti', function () { b.tanim.alanBitti(b, a.ad); });
     if (!siradaki() && b.devKapi) dene('devKapi', function () { b.devKapi.ac(); }); b.izBek = .7;
   }
   function devBasla(evre) {
@@ -61,8 +72,8 @@
     var B0 = b; KAYIP.git('dev'); if (window.MUZIK && MUZIK.yogun) MUZIK.yogun(1);
     dene('DEV.baslat', function () { DEV.baslat(b.tanim.dev, { evre: evre || B.evre || 1, x: d.x, z: d.z, r: d.r || 7, b: b, bitir: function () { if (b === B0) devBitti(); } }); }); b.devK = DEV.simdi || { x: d.x, z: d.z }; KAMERA.dev(b.devK);
   }
-  function devBitti() { if (!b || b.evre === 'bitti') return; b.evre = 'bitti'; if (window.GANIMET && GANIMET.topla) dene('topla', function () { GANIMET.topla(); }); KAMERA.dev(null); if (window.MUZIK && MUZIK.yogun) MUZIK.yogun(0); b.bitis = .8; b.yildiz = b.dusme <= 1 ? 3 : b.dusme <= 3 ? 2 : 1; olay('isik', { bolum: b.ad }); }
-  OLAY.on('dev', function (v) { if (b && v && v.evre === 'son') devBitti(); if (b && v && v.evre === 'dost') b.dostT = 0; });
+  function devBitti() { if (!b || b.evre === 'bitti') return; b.evre = 'bitti'; if (window.GANIMET && GANIMET.topla) dene('topla', function () { GANIMET.topla(); }); KAMERA.dev(null); if (window.MUZIK && MUZIK.yogun) MUZIK.yogun(0); b.bitis = .01; b.yildiz = b.dusme <= 1 ? 3 : b.dusme <= 3 ? 2 : 1; }   // uyanış hemen, kesmeden başlar
+  OLAY.on('dev', function (v) { if (b && v && v.evre === 'bitiris') b.dostT = 0; if (b && v && v.evre === 'son') { b.devSon = v.d || DEV.simdi || null; devBitti(); } });
   OLAY.on('esya', function (r) { if (b && r && r.e && (r.yeni || r.artti) && b.esyalar.indexOf(r.e.kod) < 0) b.esyalar.push(r.e.kod); });   // törende gösterilir
   OLAY.on('oyuncuDustu', function () { if (b) b.dusme++; }); OLAY.on('oyuncuVuruldu', function () { if (b) b.vurulma++; }); OLAY.on('dusmanYenildi', function () { if (b) { b.yenilen++; b.aylak = 0; } }); OLAY.on('vurus', function () { if (b) b.aylak = 0; });
 
@@ -72,21 +83,27 @@
     if (!b) return null; var i, L, en = 1e9, d, u; if (b.evre === 'savas') { L = DUSMAN.canli || []; hdf.tur = ''; for (i = 0; i < L.length; i++) { d = L[i]; u = uz(d.x, d.z, OYUNCU.x, OYUNCU.z); if (u < en) { en = u; hdf.x = d.x; hdf.z = d.z; hdf.tur = 'dusman'; } } return hdf.tur ? hdf : null; }
     if (b.evre === 'gez') { var a = siradaki(); if (a) { hdf.x = a.x; hdf.z = a.z; hdf.tur = 'alan'; return hdf; } if (b.tanim.devAlani) { hdf.x = b.tanim.devAlani.x; hdf.z = b.tanim.devAlani.z; hdf.tur = 'dev'; return hdf; } } return null;
   }
+  /* yol noktaları: altın çizim + söz, bir kez. Oyunu durdurmaz. */
+  function yolBakis() {
+    for (var i = 0; i < b.yol.length; i++) { var y = b.yol[i]; if (uz(OYUNCU.x, OYUNCU.z, y.x, y.z) > (y.r || 3.5)) continue; b.yol.splice(i, 1); var n = y.n || 1; if (KAYIT.araYaz) KAYIT.araYaz(b.ad, { yol: n });
+      if (window.MASAL && MASAL.ciz) dene('MASAL.ciz', function () { MASAL.ciz(b.ad + '_c' + n, { x: y.cx == null ? y.x : y.cx, z: y.cz == null ? y.z - 2 : y.cz, y: y.y, boy: y.boy }); }); if (!B.atla || !MV.sessiz) b.soyle(b.ad + '_yol' + n); olay('yol', { diyar: b.ad, n: n }); return; }
+  }
   function guncelle(dt) {
-    if (!b || !b.hazir) return; b.t += dt; var i, a, u, h;
+    if (!b || !b.hazir) return; b.t += dt; var i, a, u, h; if (KAYIP.durumu === 'sahne' && b.evre !== 'bitti') { if (b.tanim.guncelle) dene(b.ad + '.guncelle', function () { b.tanim.guncelle(b, dt); }); return; }   // hikâye sahnesi üstte: diyar canlı durur, akış bekler
     if (b.tanim.guncelle) dene(b.ad + '.guncelle', function () { b.tanim.guncelle(b, dt); });   // eslint-disable-line
     if (!b) return;
     if (b.evre === 'gez') {
+      if (b.yol.length) yolBakis();
       for (i = 0; i < b.alanlar.length; i++) { a = b.alanlar[i]; if (!a.bitti && uz(OYUNCU.x, OYUNCU.z, a.x, a.z) < a.r) { alanGir(a); break; } }
       var da = b.tanim.devAlani; if (b.evre === 'gez' && da && !siradaki() && uz(OYUNCU.x, OYUNCU.z, da.x, da.z) < (da.r || 7) - .8) devBasla();
       if (b.izBek > 0 && (b.izBek -= dt) <= 0 && (h = hedef())) izAkit(h.x, h.z, 3);
     } else if (b.evre === 'savas') {
       if (b.dalgaBek > 0) { if ((b.dalgaBek -= dt) <= 0) dalgaDogur(); }
-      else { a = bul(b.alan); u = canliSay(); var kalan = (a.a.dalga || []).length - b.dalgaNo; if (kalan > 0 && u <= (b.dalgaD.length <= 1 ? 0 : 1)) { b.dalgaBek = .7; } else if (kalan <= 0 && u === 0) alanBit(a); }
+      else { a = bul(b.alan); alanaTopla(a, dt); u = canliSay(); var kalan = (a.a.dalga || []).length - b.dalgaNo; if (kalan > 0 && u <= (b.dalgaD.length <= 1 ? 0 : 1)) { b.dalgaBek = .7; } else if (kalan <= 0 && u === 0) alanBit(a); }
     } else if (b.evre === 'dev') {
-      var dA = b.tanim.devAlani; if (dA && OYUNCU.durum === 'serbest' && OYUNCU.tasi && uz(OYUNCU.x, OYUNCU.z, dA.x, dA.z) > (dA.r || 7) + 3) { if ((b.disT = (b.disT || 0) + dt) > 1.5) { b.disT = 0; var ku = uz(OYUNCU.x, OYUNCU.z, dA.x, dA.z), kr = (dA.r || 7) - 1.6; OYUNCU.tasi({ x: dA.x + (OYUNCU.x - dA.x) / ku * kr, z: dA.z + (OYUNCU.z - dA.z) / ku * kr, yay: 3, sn: .9 }); } } else b.disT = 0;   // dev savaşında alanın dışında kalan Feza geri sıçrar
-      if (DEV.simdi && b.devK !== DEV.simdi) KAMERA.dev(b.devK = DEV.simdi); if (b.dostT != null && (b.dostT += dt) > 14) devBitti(); }
-    else if (b.evre === 'bitti' && b.bitis > 0 && (b.bitis -= dt) <= 0) { var S = { ad: b.ad, yildiz: b.yildiz, sure: b.t, dusme: b.dusme, vurulma: b.vurulma, yenilen: b.yenilen, esyalar: b.esyalar.slice() }; BOLUM.sonuclar.push(S); olay('bolumBitti', S); }
+      var dA = b.tanim.devAlani; if (dA && !(DEV.simdi && DEV.simdi.serbestAlan) && OYUNCU.durum === 'serbest' && OYUNCU.tasi && uz(OYUNCU.x, OYUNCU.z, dA.x, dA.z) > (dA.r || 7) + 3) { if ((b.disT = (b.disT || 0) + dt) > 1.5) { b.disT = 0; var ku = uz(OYUNCU.x, OYUNCU.z, dA.x, dA.z), kr = (dA.r || 7) - 1.6; OYUNCU.tasi({ x: dA.x + (OYUNCU.x - dA.x) / ku * kr, z: dA.z + (OYUNCU.z - dA.z) / ku * kr, yay: 3, sn: .9 }); } } else b.disT = 0;   // dev savaşında alanın dışında kalan Feza geri sıçrar
+      if (DEV.simdi && b.devK !== DEV.simdi) KAMERA.dev(b.devK = DEV.simdi); if (b.dostT != null && (b.dostT += dt) > 9) { b.devSon = DEV.simdi || null; devBitti(); } }
+    else if (b.evre === 'bitti' && b.bitis > 0 && (b.bitis -= dt) <= 0) { var S = { ad: b.ad, yildiz: b.yildiz, sure: b.t, dusme: b.dusme, vurulma: b.vurulma, yenilen: b.yenilen, esyalar: b.esyalar.slice(), dev: b.tanim.dev, d: b.devSon || DEV.simdi || null }; BOLUM.sonuclar.push(S); olay('bolumBitti', S); }
     if (!b) return;
     /* 8 sn ilerlemeyen çocuğa ayak ucunda altın ok */
     h = b.evre === 'gez' || b.evre === 'savas' ? hedef() : null; if (h) { u = uz(h.x, h.z, OYUNCU.x, OYUNCU.z); if (u < b.enIyi - 1.2 || b.evre === 'savas' && u < 4) { b.enIyi = Math.min(u, b.enIyi); b.aylak = 0; } b.aylak += dt; IZ.okVar = b.aylak > 8 || IZ.okVar && b.aylak > .8; if (IZ.okVar) { h = sonrakiNokta(OYUNCU.x, OYUNCU.z, h.x, h.z); var A = Math.atan2(h.x - OYUNCU.x, h.z - OYUNCU.z), f = Math.atan2(Math.sin(A - IZ.okA), Math.cos(A - IZ.okA)); IZ.okA += f * (1 - Math.exp(-8 * dt)); } } else IZ.okVar = false;
@@ -103,11 +120,12 @@
   function renkler(r) {
     r = r || {}; SAHNE.sahne.background = new THREE.Color(r.gok || r.perde || '#1a1440'); SAHNE.sahne.fog = r.sis ? new THREE.Fog(r.sis, r.sisYakin || 16, r.sisUzak || 34) : null; if (MV.ortam) MV.ortam.value.set('#ffffff').lerp(new THREE.Color(r.isik || '#ffffff'), .5);
   }
-  async function ac(ad, o) {
-    o = o || {}; kapat(); var t = T[ad] || yedekTanim(ad), c, i; izKur(); b = yeniB(ad, t, o); var bu = b; MV.kapali = true; SAHNE.ekle(b.grup); renkler(t.renk);
+  var acN = 0; async function ac(ad, o) { var n = ++acN; try { return await ac0(ad, o); } finally { if (n === acN) MV.kapali = false; } }
+  async function ac0(ad, o) {
+    o = o || {}; kapat(); MV.kapali = true; if (MV.paket) await MV.paket(ad); var t = T[ad] || yedekTanim(ad), c, i; izKur(); b = yeniB(ad, t, o); var bu = b; MV.kapali = true; SAHNE.ekle(b.grup); renkler(t.renk);
     if (window.DEKOR && DEKOR.tema) dene('DEKOR.tema', function () { DEKOR.tema(ad); });
     try { await DUNYA.kur(t.harita); var dy = DUNYA.y(0, 0); if (!isFinite(dy)) throw new Error('DUNYA.y sayı değil'); DUNYA.yakinBos && DUNYA.yakinBos(0, 0, .5); } catch (e) { KAYIP.hata('DUNYA.kur (kaba zemine geçildi)', e); if (!DUNYA.yedek) { yedekDunya(); await DUNYA.kur(t.harita); } } await MV.nefes(0); if (b !== bu) return null;
-    if (t.kur) await deneS(ad + '.kur', function () { return Promise.resolve(t.kur(bu)); }, 30); if (b !== bu) return null;
+    if (t.kur) await deneS(ad + '.kur', function () { return Promise.resolve(t.kur(bu)); }, 30); if (b !== bu) return null; if (MV.derle && MV.hazir && DUNYA.grup) await dene('derle', function () { return MV.derle(DUNYA.grup); });   // ekran kartı dünyayı arkada hazırlarken kurulum sürer (bölüm yerin boyasına ek yaptıktan sonra)
     if (window.DEKOR) {
       var kb = KAYIT.bolum(ad); (t.sandiklar || []).forEach(function (s, n) { if (!DEKOR.sandik) return; var q = Object.assign({}, s); if (kb.sandik.indexOf(n) >= 0) q.icerik = null; q.acildi = function () { if (kb.sandik.indexOf(n) < 0) { kb.sandik.push(n); KAYIT.yaz(); } }; b.sandiklar.push(dene('sandik', function () { return DEKOR.sandik(q); })); });
       if (DEKOR.comlek) (t.comlekler || []).forEach(function (s) { dene('comlek', function () { DEKOR.comlek(yoldanCek(Array.isArray(s) ? { x: s[0], z: s[1] } : Object.assign({}, s), t)); }); }); if (DEKOR.fener) (t.fenerler || []).forEach(function (s) { dene('fener', function () { DEKOR.fener(Array.isArray(s) ? { x: s[0], z: s[1] } : s); }); });
@@ -119,10 +137,17 @@
     /* başlangıç yeri */
     var bas = t.basla || { x: 0, z: 0, yon: 0 }, X = bas.x, Z = bas.z, yon = bas.yon || 0, da = t.devAlani; if (o.dev && da) { b.alanlar.forEach(function (a) { a.bitti = true; }); if (b.devKapi) b.devKapi.ac(); X = da.x; Z = da.z + (da.r || 7) - 1.6; yon = Math.PI; }
     else if (o.alan && bul(o.alan)) { for (i = 0; i < b.alanlar.length && b.alanlar[i].ad !== o.alan; i++) b.alanlar[i].bitti = true; c = bul(o.alan); X = c.x; Z = c.z; }
+    else if (o.bas || o.dev) { if (KAYIT.araSil && !o.dev) KAYIT.araSil(); }
+    else if (c = KAYIT.araOku && KAYIT.araOku(ad)) {                                                 // yarım kalan diyar: biten alanlar bitmiş, kapıları açık; Feza en son bitirdiği alanda uyanır
+      var sn0 = null; b.alanlar.forEach(function (a) { if (c.alan.indexOf(a.ad) < 0) return; a.bitti = a.girdi = true; if (a.kapi) dene('kapi', function () { a.kapi.ac(); }); if (t.alanBitti) dene('alanBitti', function () { t.alanBitti(bu, a.ad); }); }); c.alan.forEach(function (k) { var q = bul(k); if (q && (q.a.dalga && q.a.dalga.length || !sn0)) sn0 = q; });   /* gizli köşede (kapalı duvarın ardında) uyanmasın */
+       b.yol = b.yol.filter(function (y) { return c.yol.indexOf(y.n || 1) < 0; });
+      if (sn0) { X = sn0.x; Z = sn0.z; } if (!siradaki() && b.devKapi) b.devKapi.ac(); b.surdu = true;
+    }
     c = DUNYA.yakinBos ? DUNYA.yakinBos(X, Z, .5) : null; if (c) { X = c.x; Z = c.z; } OYUNCU.koy(X, Z, yon); b.kapaliYol = dene('yolBak', yolBak) || [];
     KAMERA.izle(OYUNCU, { ileri: 1.2 }); KAMERA.kur({ boy: 11.8, hedef: { x: X, z: Z }, sinir: t.harita && t.harita.sinir || null });
     if (window.EFEKT && EFEKT.hava) dene('hava', function () { EFEKT.hava(t.hava || null); });
-    if (MV.isitParca && MV.hazir) await deneS('ısıtma', function () { return MV.isitParca(SAHNE.sahne, null, true); }, 15); if (MV.hiz && MV.hiz.isin) await deneS('bölüm ısıtması', function () { return MV.hiz.isin(bu); }, 20); if (b !== bu) return null;   // ilk açılışta MV.isit zaten ısıtır
+    var isK = MV.hiz && MV.hiz.isinTopla ? await deneS('bölüm ısıtması', function () { return MV.hiz.isinTopla(bu, !o.dev); }, 20) : null; if (b !== bu) return null;
+    if (MV.isitParca && MV.hazir) await deneS('ısıtma', function () { return MV.isitParca(SAHNE.sahne, null, true); }, 15); if (MV.hiz && MV.hiz.isin) await deneS('bölüm ısıtması', function () { return MV.hiz.isin(bu, isK); }, 20); if (b !== bu) return null;   // ilk açılışta MV.isit zaten ısıtır
     if (window.MUZIK && MUZIK.calis) dene('muzik', function () { MUZIK.calis(t.muzik || ad); MUZIK.yogun && MUZIK.yogun(0); }); MV.kapali = false; b.evre = 'gez'; b.hazir = true; if (!o.dev && !o.alan) b.izBek = 1.2; if (t.basla_f) dene('basla_f', function () { t.basla_f(b); }); if (o.dev) devBasla(o.evre); return b;
   }
   function kapat() {
@@ -132,10 +157,10 @@
     SAHNE.cikar(x.grup); BOLUM.birak(x.grup); if (MV.hiz && MV.hiz.birakHep) MV.hiz.birakHep(PR.filter(function (o) { return !o.parent && o !== x.grup; })); if (MV.boyalar && MV.hazir) MV.boyalar.length = Math.min(MV.boyalar.length, boyaN || (boyaN = MV.boyalar.length)); SAHNE.sahne.fog = null; if (MV.ortam) MV.ortam.value.set('#ffffff');
   }
   /* bir ağacın geometri ve boyalarını ekran kartından bırak (userData.ortak = true olan kalır) */
-  function birak(g) { g.traverse(function (m) { if (m.geometry && !m.geometry.userData.ortak) m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); [].concat(m.material || []).forEach(function (a) { if (!a.userData.ortak) { a.dispose(); } }); }); }
+  function birak(g) { MV.birak(g); }
 
   window.BOLUM = {
-    tanim: function (ad, t) { T[ad] = t; t.ad = ad; }, tanimlar: T, sonuclar: [], ac: ac, kapat: kapat, birak: birak, hedef: hedef, get simdi() { return b; },
+    tanim: function (ad, t) { T[ad] = t; t.ad = ad; var q = DIYAR[ad]; if (q && q.dev) { t.dev = q.dev; t.yoldas = t.yoldas || q.yoldas; } }, tanimlar: T, sonuclar: [], ac: ac, kapat: kapat, birak: birak, hedef: hedef, get simdi() { return b; },
     bilgi: function () {
       if (!b) return { bolum: null }; var O = OYUNCU, o = { bolum: b.ad, alan: b.alan, evre: b.evre, x: +(+O.x).toFixed(2), z: +(+O.z).toFixed(2), can: O.can, canMax: O.canMax, dusme: b.dusme, vurulma: b.vurulma, yenilen: b.yenilen, dusman: (DUSMAN.canli || []).length, kalanAlan: b.alanlar.filter(function (a) { return !a.bitti; }).length, sure: +b.t.toFixed(1), kademe: b.kademe, kapaliYol: b.kapaliYol, yedek: Y.filter(function (k) { return window[k].yedek; }) };
       o.dev = DEV.bilgi ? dene('DEV.bilgi', function () { return DEV.bilgi(); }) || null : null; if (b.tanim.bilgi) Object.assign(o, dene('bilgi', function () { return b.tanim.bilgi(b); })); return o;
@@ -146,10 +171,10 @@
   /* ================= KABA YEDEKLER: gerçek dosya (dunya, oyuncu, dusman, dev) gelince hiç çalışmaz ================= */
   var Y = ['DUNYA', 'OYUNCU', 'DUSMAN', 'DEV'];
   function yedekTanim(ad) {
-    var R = { orman: ['#5f9a63', '#1f6b4a'], koy: ['#d9c08a', '#2c8fb0'], ocak: ['#7d6fa8', '#3b2c6e'], gok: ['#9ccf9a', '#7fc4ee'], kor: ['#8d5a4e', '#5a1f2c'], kale: ['#8b83b8', '#2c2560'] }[ad] || ['#6b8', '#246'], D = { orman: ['mantik', 'topkirpi', 'yaprakcin'], koy: ['kiskac', 'balonbalik', 'papagan'], ocak: ['takir2', 'yarasacik', 'kostebek'], gok: ['koyun', 'ucurtmacik', 'davulcu'], kor: ['yavruejder', 'firinkap', 'korcuk'], kale: ['kart', 'supurge', 'kukla2'] }[ad] || ['mantik'];
-    return { ad: ad, yedek: true, dev: { orman: 'virak', koy: 'kabuk', ocak: 'takir', gok: 'ucurtma', kor: 'harli', kale: 'hokus' }[ad], yoldas: { orman: 'piril', koy: 'bilbo', ocak: 'baba', gok: 'kartal', kor: 'hala', kale: 'piril' }[ad], renk: { gok: R[1], perde: R[1] },
+    var q = window.DIYAR && DIYAR[ad] || { renk: '#66bb88', perde: '#224466', dus: ['mantik'], dev: 'mese', yoldas: 'piril' }, x = function (r, h, k) { return '#' + new THREE.Color(r).lerp(new THREE.Color(h), k).getHexString(); }, R = [x(q.renk, '#8a7a6a', .35), q.perde], D = [q.dus[0], q.dus[1] || q.dus[0], q.dus[2] || q.dus[0]];
+    return { ad: ad, yedek: true, dev: q.dev, yoldas: q.yoldas, muzik: ad, renk: { gok: R[1], perde: R[1] }, yol: [{ x: 2, z: -7, r: 2.5, n: 1 }, { x: -1, z: -20, r: 2.5, n: 2 }, { x: 1, z: -35, r: 2.5, n: 3 }],
       harita: { tohum: 3, sinir: [-10, -52, 14, 9], alanlar: [{ ad: 'a0', tur: 'elips', x: 0, z: 0, rx: 6, rz: 5, y: 0 }, { ad: 'a1', tur: 'elips', x: 3, z: -13, rx: 6.5, rz: 5.5, y: 0 }, { ad: 'a2', tur: 'elips', x: -2, z: -27, rx: 6.5, rz: 5.5, y: 0 }, { ad: 'dev', tur: 'elips', x: 2, z: -43, rx: 8, rz: 7.5, y: 0 }], yollar: [{ nok: [[0, 0], [2, -7], [3, -13]], en: 3.4, y: 0 }, { nok: [[3, -13], [-1, -20], [-2, -27]], en: 3.4, y: 0 }, { nok: [[-2, -27], [1, -35], [2, -43]], en: 3.4, y: 0 }], boya: { ana: [R[0], R[0]], yol: ['#c9ad84', '#d8c09a'], kenar: '#efe6c8', yamac: ['#6b4a58', '#4a3350'], leke: '#ffffff' }, dis: { renk: R[1], tur: 'bosluk', y: -3 } },
-      basla: { x: 0, z: 1, yon: Math.PI }, devAlani: { x: 2, z: -43, r: 7 }, alanlar: [{ ad: 'a1', x: 3, z: -13, r: 4.5, dalga: [[[D[0], 3]], [[D[0], 2], [D[1], 1]]] }, { ad: 'a2', x: -2, z: -27, r: 4.5, dalga: [[[D[1], 2], [D[2], 1]]], seckin: D[0] }] };
+      basla: { x: 0, z: 1, yon: Math.PI }, devAlani: { x: 2, z: -43, r: 7.4 }, alanlar: [{ ad: 'a1', x: 3, z: -13, r: 4.5, dalga: [[[D[0], 3]], [[D[0], 2], [D[1], 1]]] }, { ad: 'a2', x: -2, z: -27, r: 4.5, dalga: [[[D[1], 2], [D[2], 1]]], seckin: D[0] }] };
   }
   BOLUM.ornekTanim = yedekTanim;
   function yedekDunya() {

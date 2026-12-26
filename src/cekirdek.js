@@ -1,4 +1,4 @@
-/* Çekirdek: MV (ortak araçlar, öteki oyunlarımızla aynı), KAYIP (sistemler, döngü, açılış), OLAY, ZAMAN, SAHNE. Klasik betik; ES module yok. Sahibi: motor. */
+/* Çekirdek: MV (ortak araçlar, öteki oyunlarımızla aynı), KAYIP (sistemler, döngü, açılış), OLAY, ZAMAN, SAHNE. Klasik betik; ES module yok. Sahibi: akis. */
 (function () {
   'use strict';
   var ADIM = 1 / 60, Q = new URLSearchParams(location.search), dokunmatik = /iPad|iPhone|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
@@ -33,25 +33,22 @@
   MV.yol = function (u) { if (window.KAYIP_KOK && !/^(\.\.\/|\/|[a-z]+:)/.test(u)) u = KAYIP_KOK + u; return MV.surum && /^https?:$/.test(location.protocol) ? u + (u.indexOf('?') < 0 ? '?' : '&') + 's=' + MV.surum : u; };
 
   /* ---------- URL bayrakları (KAYIP.bayrak) ---------- */
-  /* sessiz pc ipad atla bolum=orman alan=a3 dev evre=2 bitir kademe=1..3 zor=-2..3 oto=cocuk|iyi|rastgele|dur hiz=N tohum=N esya=kod,kod seviye=N acikhepsi canta harita toren hikaye=acilis kutu serit */
+  /* sessiz pc ipad atla bolum=orman alan=a3 dev evre=2 bitir kademe=1..3 zor=-2..3 oto=cocuk|iyi|rastgele|dur hiz=N tohum=N esya=kod,kod seviye=N acikhepsi canta harita hikaye=<sahne adı> uyanis isaret=N kutu serit */
   var B = { sessiz: false, atla: false, oto: false, hiz: 1, bolum: null, alan: null, evre: null, kademe: null, zor: null, seviye: null };
   Q.forEach(function (v, k) { B[k] = v === '' ? true : v; });
   B.hiz = MV.kis(parseFloat(B.hiz) || 1, .25, 16); ['kademe', 'zor', 'evre', 'seviye'].forEach(function (k) { if (B[k] != null) { var n = parseFloat(B[k]); B[k] = isNaN(n) ? null : n; } }); ['bolum', 'alan'].forEach(function (k) { if (typeof B[k] !== 'string') B[k] = null; });
 
   /* ---------- zaman ---------- */
-  var yavasK = 1, yavasKalan = 0, donKalan = 0, sonDon = -9;
   var ZAMAN = window.ZAMAN = {
     t: 0, gercekT: 0, dt: ADIM, adim: ADIM, gercekDt: ADIM, olcek: 1, kare: 0,      // t: oyun süresi · dt: bu adımın oyun süresi (ağır çekimde küçülür)
-    yavas: function () { },      // ebeveyn kararı (SINIF.md §8): oyunda ağır çekim YOK, çağrı etkisizdir
-    sonYavas: function () { yavasK = .6; yavasKalan = .25; },      // tek istisna: devin en son yenilişi (dev.js)
-    don: function (sn) { if (ZAMAN.gercekT - sonDon < .5 || !(sn > 0)) return; sonDon = ZAMAN.gercekT; donKalan = Math.min(sn, .03); },      // en çok 2 kare, .5 sn'de bir; vuruşta ÇAĞIRMA
+    yavas: function () { }, sonYavas: function () { }, don: function () { },      // ebeveyn kararı: ağır çekim ve donma YOK, bu çağrılar etkisizdir
   };
   MV.zaman = { get t() { return ZAMAN.t; }, get gercek() { return ZAMAN.gercekT; }, get olcek() { return ZAMAN.olcek; } };
 
   /* ---------- iş bölücü: uzun iş ekranı dondurmasın ----------
      await MV.nefes(ms): bu parçada ms'den çok çalışıldıysa ara verir. Açılışta 9 ms, girişte/molada/haritada 4, oyunda 2,5; bölüm perdesi kapalıyken (MV.kapali) 14; 0 = kesin ara ver. Ekran kartına çizen parça bir nefesin hemen ardından gelsin. */
   var kanal = new MessageChannel(), bek = [], dilim = 0, pompa = false, sonKare = 0, donguT = -1e9;
-  function dongude() { return !document.hidden && performance.now() - donguT < 250; }
+  function dongude() { return !MV.kapali && !document.hidden && performance.now() - donguT < 250; }
   function uyandir() { var f = bek.shift(); dilim = performance.now(); if (f) f(); }
   function iste() {
     if (pompa) return; pompa = true; var t = performance.now(); if (t - sonKare < 50 || document.hidden) return kanal.port2.postMessage(0);
@@ -98,7 +95,8 @@
   }
   (function (e) { if (e) e.classList.add('canli'); })(document.getElementById('acilis'));   // perdedeki canlandırma şimdi başlar
   MV.ctx = { cizici: r, sahne: sahne, kamera: kamera, dtGercek: 0 };
-  window.SAHNE = { sahne: sahne, kamera: kamera, cizici: r, renderer: r, tuval: r && r.domElement, ekle: function (o) { sahne.add(o); return o; }, cikar: function (o) { sahne.remove(o); } };
+  window.SAHNE = { sahne: sahne, kamera: kamera, cizici: r, renderer: r, tuval: r && r.domElement, ekle: function (o) { sahne.add(o); return o; }, cikar: function (o) { sahne.remove(o); },
+    baska: null };   // SAHNE.baska = {sahne, kamera} → ekrana oyun yerine bu çizilir (masal kitabı, harita); null → oyun
   function boyut() {
     var w = MV.en = kap.clientWidth || innerWidth, h = MV.boy = kap.clientHeight || innerHeight;
     if (MV.ekranOlcu) MV.ekranOlcu.value.x = h; kamera.aspect = w / h; kamera.updateProjectionMatrix(); guvenliOlc();
@@ -133,10 +131,10 @@
     git: function (d) { if (KAYIP.durumu !== d) OLAY.emit('durum', d); },
     /* mola: bütün oyun adımları durur (herKare sürer); kapatınca eski durum döner */
     mola: function (ac) { if (ac === undefined) ac = KAYIP.durumu !== 'mola'; if (ac === (KAYIP.durumu === 'mola')) return; if (ac) { molaOnce = KAYIP.durumu; KAYIP.git('mola'); } else KAYIP.git(molaOnce); },
-    sifirla: function () { ZAMAN.olcek = 1; yavasKalan = donKalan = 0; for (var i = 0; i < S.length; i++) if (S[i].s.sifirla) try { S[i].s.sifirla(); } catch (e) { hata(S[i].ad + '.sifirla', e); } },
+    sifirla: function () { ZAMAN.olcek = 1; for (var i = 0; i < S.length; i++) if (S[i].s.sifirla) try { S[i].s.sifirla(); } catch (e) { hata(S[i].ad + '.sifirla', e); } },
     adim: function (sn) { var n = Math.max(1, Math.round((sn || ADIM) / ADIM)); for (var i = 0; i < n; i++) { ilerle(ADIM); herKare(ADIM); } KAYIP.ciz(); return 0; },   // deneme: eşzamanlı ilerlet + bir kare çiz
     kos: function (sn) { var n = Math.max(1, Math.round((sn || ADIM) / ADIM)); for (var i = 0; i < n; i++) { ilerle(ADIM); if (i % 4 === 3) herKare(ADIM * 4); } modulKare(); return 0; },   // deneme: çizmeden, ~20 kat hızlı ilerlet (sayı ölçmek için)
-    ciz: function () { modulKare(); if (r && !MV.kayip) try { r.info.autoReset = true; r.render(sahne, kamera); SAY.c = r.info.render.calls; SAY.u = r.info.render.triangles; } catch (e) { hata('ciz', e); } },
+    ciz: function () { modulKare(); if (r && !MV.kayip) try { var bs = SAHNE.baska; r.info.autoReset = true; if (bs && bs.kamera && bs.sahne) { if (bs.kamera.isPerspectiveCamera && Math.abs(bs.kamera.aspect - MV.en / MV.boy) > 1e-3) { bs.kamera.aspect = MV.en / MV.boy; bs.kamera.updateProjectionMatrix(); } r.render(bs.sahne, bs.kamera); } else r.render(sahne, kamera); SAY.c = r.info.render.calls; SAY.u = r.info.render.triangles; } catch (e) { hata('ciz', e); } },
     bilgi: function () {
       var o = { durum: KAYIP.durumu }; Object.assign(o, bilgiOyun());
       o.hatalar = MV.hatalar.slice(); o.eksik = MV.eksik.slice(); o.fps = Math.round(fps); o.cizim = SAY.c; o.ucgen = SAY.u; o.doku = r ? r.info.memory.textures : 0; o.kalite = MV.kalite; o.t = +ZAMAN.t.toFixed(2);
@@ -145,8 +143,6 @@
   };
   /* bir oyun adımı: dtG gerçek süre (≤ 1/60) */
   function ilerle(dtG) {
-    if (donKalan > 0) { donKalan -= dtG; ZAMAN.olcek = 0; return; }
-    if (yavasKalan > 0) { yavasKalan -= dtG; ZAMAN.olcek = yavasK; } else ZAMAN.olcek = 1;
     if (KAYIP.durumu === 'mola' || KAYIP.durumu === 'canta') return;
     var dt = ZAMAN.dt = dtG * ZAMAN.olcek; ZAMAN.t += dt; ZAMAN.kare++; birik += dt;
     for (var i = 0; i < S.length; i++) { var k = S[i]; if (k.hazir && k.s.guncelle) try { k.s.guncelle(dt); } catch (e) { hata(k.ad + '.guncelle', e); } }
@@ -235,7 +231,7 @@
       fN++; fT += ham; if (fT >= 1) { fps = fN / fT; fN = fT = 0; }
       var dt = Math.min(ham, 1 / 20); if (Math.abs(ham - ADIM) < .0035) { borc += ham - ADIM; var o = borc * .08; borc -= o; dt = ADIM + o; if (Math.abs(o) < 3e-4) dt = ADIM; }
       var T = dt * B.hiz, n = Math.max(1, Math.ceil(T / ADIM - .05)); for (var i = 0; i < n; i++) ilerle(T / n);
-      herKare(dt); KAYIP.ciz(); uyarla(ham); if (bek.length) uyandir();
+      herKare(dt); if (MV.kapali && !SAHNE.baska) return; KAYIP.ciz(); uyarla(ham); if (bek.length) uyandir();   // bölüm perdesi altında arkası çizilmez: bütün güç hazırlığa
     })(0);
   }
 })();

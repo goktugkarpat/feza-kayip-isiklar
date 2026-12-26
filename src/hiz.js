@@ -5,19 +5,34 @@
 (function () {
   'use strict';
   /* bölüm ısıtması (iPad ve bilgisayar): o bölümde İLK KEZ savaş ortasında çıkacak her şey (düşman, dev ve parçaları, mermi, büyü, silah izi, kırık, taç) perde altında bir kez çizilir; oyunda gölgelendirici derlemesi (ölçülen 150-700 ms donma) kalmaz.
-     Sahipler: DUSMAN/SAVAS/SILAH/BUYU/DEKOR/DUNYA/YOLDAS.isit(tanım) ve dev/bölüm tanımında isteğe bağlı isit(d|b) → [Object3D…]. Yeni efekt eklersen oraya bir örnek koy. */
-  async function isin(b) {
-    const t = b.tanim, L = [], al = (ad, f) => { try { for (const o of f() || []) if (o && o.isObject3D && !L.includes(o)) L.push(o); } catch (e) { MV.hata(e, 'ısıtma ' + ad); } };
-    for (const ad of ['DUSMAN', 'SAVAS', 'SILAH', 'BUYU', 'DEKOR', 'DUNYA', 'YOLDAS', 'ESYA']) { const m = window[ad]; if (m && m.isit) { al(ad, () => m.isit(t)); await MV.nefes(); } }
-    if (t.dev && window.DEV && DEV.hazirla) { const d = await DEV.hazirla(t.dev); if (d) { L.push(d.grup, d.sahneGrup); tara(d, 0, L, new Set([d.b, d.tanim, d.alan, d.hedef])); if (d.tanim.isit) al(t.dev, () => d.tanim.isit(d)); await MV.nefes(); } } if (t.isit) al(t.ad, () => t.isit(b));
-    const K = L.filter(Boolean); for (const o of K) await MV.derle(o); for (const o of K) await MV.isitParca(o, null, true);   // önce hepsi yollanır: derlemeler koşut yürür
+     Sahipler: DUSMAN/SAVAS/SILAH/YETENEK/DEKOR/DUNYA/YOLDAS.isit(tanım) ve dev/bölüm tanımında isteğe bağlı isit(d|b) → [Object3D…]. Yeni efekt eklersen oraya bir örnek koy. */
+  /* yol çizimi (MASAL.ciz) ve kıvılcımı: gölgelendiricisi oyun boyunca hazır dursun diye birer kopyası saklanır (yoksa her çizimde yeniden derlenirdi) */
+  let sakli = null;
+  function cizimSakla() {
+    if (sakli) return [sakli]; if (!window.MASAL || !MASAL.kivilcim || !window.CIZIM || !CIZIM.kur) return []; const g = new THREE.Group(), sh = SAHNE.sahne, once = new Set(sh.children); g.name = 'cizim-sakli';
+    const al = n => n.traverse(m => { if ((m.isMesh || m.isPoints || m.isSprite) && m.material && !Array.isArray(m.material)) { const k = m.isSprite ? new THREE.Sprite(m.material.clone()) : m.isPoints ? new THREE.Points(m.geometry.clone(), m.material.clone()) : new THREE.Mesh(m.geometry.clone(), m.material.clone()); k.frustumCulled = false; k.renderOrder = m.renderOrder; g.add(k); } });
+    const c = CIZIM.kur(DIYAR.sira[0] + '_c1', { boy: 3.6, perde: 0 }); al(c.grup); c.birak(); const k = MASAL.kivilcim({ boy: .42 }); for (const n of sh.children.slice()) if (!once.has(n)) al(n); k.bosalt(); return [sakli = g];
+  }
+  /* isinTopla: her şeyi kurar ve gölgelendiricileri ekran kartına yollar, beklemez; isin: bekler, bir kez çizer. İkisi ayrı: dünyanın derlemesiyle koşut yürür */
+  async function isinTopla(b, arka) { // arka: yoldan açılışta koruyucunun ve uyanışın boyaları oyun başlayınca arkada hazırlanır (MV.arkaIsit)
+    const t = b.tanim, L = [], K0 = {}, al = (ad, f) => { try { for (const o of f() || []) if (o && o.isObject3D && !L.includes(o)) L.push(o); } catch (e) { MV.hata(e, 'ısıtma ' + ad); } };
+    let n0 = 0, n1 = 0; for (const ad of ['DUSMAN', 'SAVAS', 'SILAH', 'YETENEK', 'DEKOR', 'DUNYA', 'YOLDAS', 'ESYA', 'GANIMET', 'UYANIS']) { const m = window[ad]; if (ad === 'UYANIS') n0 = L.length; if (m && m.isit) { al(ad, () => m.isit(t)); await MV.nefes(); } }
+    if (t.dev && window.DEV && DEV.hazirla) { const d = await DEV.hazirla(t.dev); if (d) { L.push(d.grup, d.sahneGrup); tara(d, 0, L, new Set([d.b, d.tanim, d.alan, d.hedef])); if (d.tanim.isit) al(t.dev, () => d.tanim.isit(d)); K0.dev = d; await MV.nefes(); } } n1 = L.length; if (t.isit) al(t.ad, () => t.isit(b)); al('çizim', cizimSakla);
+    const A = arka && MV.arkaIsit ? L.slice(n0, n1).filter(Boolean) : [], K = L.filter(o => o && !A.includes(o)); K.arka = A; for (const o of K) await MV.derle(o); K.dev = K0.dev; return K;
+  }
+  async function isin(b, K) {
+    K = K || await isinTopla(b); for (const o of K) await MV.isitParca(o, null, true); if (K.dev && K.dev.perde) await K.dev.perde;
+    /* resimler: düşecek eşya ve uyanışta kazanılacak kılıç (kılıç düğmesi) oyun akarken çizilmesin */
+    if (window.GANIMET && GANIMET.hazirla) { await GANIMET.hazirla(); for (const d of GANIMET.dokular()) { await MV.nefes(3); MV.ctx.cizici.initTexture(d); } }
+    const ikonKilic = async () => { if (window.KAYIT && window.KILIC && window.IKON && IKON.esya) try { const n = KAYIT.isaretSay() + (KAYIT.oku().isaret.indexOf(b.ad) < 0 ? 1 : 0); await MV.nefes(0); IKON.esya(KILIC.kod(Math.min(10, n)), 176); } catch (e) { MV.hata(e, 'ısıtma kılıç'); } };
+    const acik = () => BOLUM.simdi === b; if (!K.arka || !K.arka.length) return ikonKilic(); MV.arkaIsit(K.arka, acik).then(async () => { while (acik() && MV.arkaKalan()) await new Promise(t => setTimeout(t, 300)); if (acik()) await ikonKilic(); }).catch(e => MV.hata(e, 'arka ısıtma'));
   }
   /* kapanan devin/bölümün parçalarını ekran kartından bırak: geometri, boya, kemik dokusu (paylaşılan geometri gerekirse kendiliğinden yeniden yüklenir) */
   function birakHep(L) { const S = new Set(); for (const n of L) if (n) n.traverse(m => S.add(m)); S.forEach(m => { if (m.geometry && !m.isSprite) m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); if (m.isSkinnedMesh && m.skeleton) m.skeleton.dispose(); if (m.material) for (const a of [].concat(m.material)) if (!a.userData.ortak) a.dispose(); }); }
   function parcalar(d) { const L = [d.grup, d.sahneGrup].filter(Boolean); tara(d, 0, L, new Set([d.b, d.tanim, d.alan, d.hedef])); const S = new Set(); for (const o of L) o.traverse(m => S.add(m)); return [...S]; }   // düz liste: sahibi parçayı söküp atsa da kaçmaz
   /* devin sakladığı bütün parçalar (yedek kabuk, dil, top, şapka …) */
   function tara(n, der, L, G) { if (!n || typeof n !== 'object' || G.has(n) || der > 6 || n.nodeType || ArrayBuffer.isView(n)) return; G.add(n); if (n.isObject3D) { let u = n; while (u.parent) u = u.parent; if (!u.isScene && !L.includes(u)) L.push(u); return; } if (n.isMaterial || n.isBufferGeometry || n.isTexture || n.isVector3) return; const K = Array.isArray(n) ? n : Object.values(n); if (K.length > 200) return; for (const k of K) tara(k, der + 1, L, G); }
-  const ACIK = !MV.pc && !MV.q.has('hiz0'), H = MV.hiz = { acik: ACIK, isin, parcalar, birakHep, karakter: async () => { }, cisim: g => g, topla() { }, bekle: async () => { }, blokDizin: () => null, birak() { } }; if (!ACIK) return;
+  const ACIK = !MV.pc && !MV.q.has('hiz0'), H = MV.hiz = { acik: ACIK, isin, isinTopla, parcalar, birakHep, karakter: async () => { }, cisim: g => g, topla() { }, bekle: async () => { }, blokDizin: () => null, birak() { } }; if (!ACIK) return;
 
   /* ---------- sadeleştirme: yarım kenar birleştirme, karesel hata konum + dikme + uv (+renk) uzayında; uv dikişi ve açık kenar korunur. Var olan noktalar kullanılır. ----------
      d: {n, D: boyut, X: Float64Array(n*D) (ilk 3'ü konum, birim boya indirilmiş), I, ag: nokta ağırlığı | null, oy: mimik oynaması | null, si, sw, hedef:[oran…], sinir: en büyük hata} → [Uint32Array…] */
@@ -111,6 +126,11 @@
   H.cisim = function (g, o = {}) { // hemen döner; hesap bitince dizin yerinde değişir (perde altında: MV.hiz.bekle())
     if (!g || !g.index || g.index.count < 900 || g.groups.length > 1 || g.drawRange.count !== Infinity || g.index.usage === THREE.DynamicDrawUsage || g.attributes.position.usage === THREE.DynamicDrawUsage) return g; if (CG.has(g)) return g; CG.set(g, 1);
     bek.push(yolla(veri(g, { hedef: [o.oran ?? .5], sinir: o.sinir ?? 2e-6, cizgi: o.cizgi, dik: o.dik, uv: o.uv })).then(L => { if (L[0].length < g.index.count * .95) { g.setIndex(new THREE.BufferAttribute(L[0], 1)); } })); return g;
+  };
+  /* yalnız bu nesnenin ağlarını sadeleştirir (asıl geometri olduğu gibi kalır: aynı beden başka yerde tam çizilir). Hesap işçide; geometri başına bir kez */
+  const SK = new WeakMap(); H.sadeKopya = async function (kok, oran = .6, cizgi = .6) {
+    const L = []; kok.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.geometry.index && m.geometry.index.count > 9000 && m.geometry.index.usage !== THREE.DynamicDrawUsage && !m.geometry.groups.length) L.push(m); });
+    for (const m of L) { const g = m.geometry, cz = m.name === 'kontur'; if (!SK.has(g)) { await MV.nefes(0); SK.set(g, yolla(veri(g, { hedef: [cz ? cizgi : oran], sinir: 1.2e-5, cizgi: cz })).then(J => { const y = es(g, J[0]); SK.set(y, Promise.resolve(y)); return y; })); } m.geometry = await SK.get(g); }
   };
   H.bekle = async function () { while (bek.length) { const B = bek; bek = []; await Promise.all(B); } };
   /* blok çizgisi/gövdesi: küçük ağ, hemen hesaplanır */
