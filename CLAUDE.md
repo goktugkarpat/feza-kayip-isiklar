@@ -39,7 +39,7 @@ Uyanan her koruyucu tahta kılıca bir **işaret** kazır (10 işaret, sonunda *
 - **ZOR (ayarlardan, ebeveyn için):** kısa uyarı, grup saldırısı, kalabalık dalga, çok zarar, gizli yardım kapalı, savunmanın %40'ı sayılmaz. Kurallar: kaçılamaz saldırı yok, düşünce ceza yok, oyun ortasında geçiş güvenli, **kayıt TEK** (zorluk ilerlemeye yazılmaz, ayrı kayıt açma).
 - **Ayarlar** (girişteki ve moladaki dişli): grafik, kare hızını göster, en yüksek kare hızı (60/120/Limitsiz), dört ses, zorluk, klavye-fare tuşları (tablette ÇIKMAZ), oyun kolu düğmeleri. Bu ekran ebeveyn içindir, yazı serbest.
 - **Dövüş kesintisiz akar:** ağır çekim ve vuruşta donma YOK.
-- **Vurdukça yerden bir şey ÇIKMAZ** (sarmaşık, kristal, taş diken…).
+- **Vurdukça yerden bir şey ÇIKMAZ** (sarmaşık, kristal, taş diken…). Dağ Atlayışında yer çatlar (ebeveyn isteği) ama hiçbir şey kopup çıkmaz; altın ışık kullanma.
 - **Yer işaretleri yumuşak ve ince:** düz boya gibi dolu parlak alan, kalın kenar YASAK.
 - **Mini harita** sağ üstte, küçük ve net, tek ince altın çizgiyle. **Koruyucu çubuğu** yüzüyle birlikte tam ortada. **Sabit açılı kamera**, hiç dönmez; yüksekten bakar.
 - İşaretler: altın halka = buraya · yumuşak turuncu-kırmızı yer ışığı = kaç · pembe kalp = can/dost · altın parıltı = değerli.
@@ -57,7 +57,7 @@ Bunlar hedeftir; değişiklikten sonra ölçüp doğrula.
 
 ## Ayarlar ve kontroller
 - `ayar.js` bütün ayarların TEK yeridir (`AYAR.oku/yaz`, saklandığı yer `fezaKayipAyar`, ilerlemeden ayrı). Değişince `OLAY 'ayar' {ad, deger}`. Yeni ayar buraya eklenir, başka dosya localStorage'a yazmaz.
-- Dokunmatik kontrol değişmez. Fare: sol tık imlece kılıç, sağ tuş basılı imlece yürür. Klavye: WASD/oklar, 1-2-3, Q iksir, I çanta, Esc mola. Oyun kolu: sol çubuk yürür, A kılıç, X/Y/B yetenekler, RB iksir, Görünüm çanta, Menü mola; menülerde altın halka gezer, haritada aşağı (dik ekranda sola) masal kitaplarını seçer.
+- Dokunmatik kontrol değişmez. Fare: sol tık imlece kılıç, sağ tuş basılı imlece yürür. Klavye: WASD/oklar, 1-2-3, Q iksir, I çanta, Esc mola. Oyun kolu: sol çubuk yürür, A kılıç, X/Y/B yetenekler, RB iksir, Görünüm çanta, Menü mola; menülerde altın halka gezer, haritada aşağı (dik ekranda sola) masal kitaplarını seçer. Ayarlardaki klavye ve Xbox kolu bölümleri bilgisayarda HER ZAMAN görünür (kol bağlı olmasa da); dokunmatikte klavye çıkmaz, kol bölümü kol bağlanınca çıkar.
 - İlk derste dokunmatikte el, fare/klavyede yürüme tuşları görünür.
 
 ## Dosya haritası
@@ -80,3 +80,8 @@ Sayfadan: `KAYIP.bilgi()` (hatalar, eksik dosyalar, çizim sayısı), `KAYIP.kos
 - Her değişiklikten sonra `python3 tools/sw_uret.py` (`yayinla.command` kendisi çalıştırır): dosya listesini ve sürüm damgasını yazar, eksik dosyayı söyler. Damga değişmezse iPad yeni dosyaları almaz.
 - Önbellek öneki `feza-kayip-isiklar-`; yalnız bu önek silinir, öteki oyunlara dokunulmaz.
 - GitHub'a **yalnız ebeveyn "gönder" deyince**; commit mesajının sonunda Codex ve Claude ortak yazar satırları.
+
+## Akıcılık (120 Hz, MacBook'ta görülen kayma)
+- FPS göstergesi ekran kartının bitirdiği kareleri sayar (cekirdek.js KART, fence). requestAnimationFrame sayısı akıcılık kanıtı DEĞİLDİR.
+- Kare süresi ekranın ölçülen süresinin tam katına oturtulur; 60'a özel sabit yazma. Ekranda kayan her şey (mini harita dahil) yürürken her karede yenilenir.
+- Bilgisayarda kart yetişmezse netlik kendiliğinden iner (localStorage fezaKayipNetlik), en altta düzenli yarım hız. Denemeler: atölyede h120.py, h_seri.py, h_kart.py.

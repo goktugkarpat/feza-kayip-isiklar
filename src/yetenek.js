@@ -56,12 +56,20 @@
   /* ═════════ YÜZEYLER ═════════ */
   const kasYap = () => { const a = new THREE.InstancedMesh(izgara(22, 2, (i, j) => { const q = i * 1.9, r = 1 + (j - .5) * .22; return [sin(q) * r, (j - .5) * .24, cos(q) * r]; }), yuzey('float w=pow(u.x,.8)*smoothstep(1.,.90,u.x), y=abs(u.y-.5)*2., n=gr(vec2(u.x*12.-uT*6.,u.y*3.+vS*2.)); float d=w-y-.60*n*(1.-u.x*.6); a=smoothstep(0.,.07,d)*(1.-p)*(.45+.52*u.x); c=mix(rmp(.18+.5*u.x),vec3(1.),smoothstep(.40,.65,d)*.75); c=mix(mix(kA,INK,.55),c,smoothstep(.05,.18,d));'), 18); a.frustumCulled = false; a.renderOrder = 7; const G = new THREE.Group(); G.add(a); G.userData = { a, u: a.material.uniforms }; return G; };
   /* ejder izi: +z boyunca pullu alev yolu; q baş, p kuyruk */
-  const izYap = () => ag(izgara(30, 6, (i, j) => [(j - .5) * 2 * (1 + .10 * sin(i * 14)) + .16 * sin(i * 9), .10 + .42 * sin(PI * j) * (.6 + .4 * sin(i * 21)), i]), yuzey('float x=abs(u.y-.5)*2., n=gr(vec2(u.x*11.-uT*4.,u.y*5.)); float w=sqrt(smoothstep(0.,.45,u.x))*(.70+.30*u.x)*smoothstep(q,q-.10,u.x); float d=w-x-.34*n*(.4+p); d-=smoothstep(u.x-.25,u.x+.25,p*1.5-.25)*1.1; a=smoothstep(0.,.04,d); vec2 s=vec2(u.y*7.,u.x*13.); s.x+=mod(floor(s.y),2.)*.5; vec2 f=vec2(fract(s.x)-.5,fract(s.y)); float pu=smoothstep(.50,.56,length(vec2(f.x,(f.y-.9)*.8))); c=rmp(.02+d*1.05+.16*n); c=mix(c,mix(c,kA,.55),pu*smoothstep(.1,.3,d)); c=mix(c,kC,smoothstep(.55,.70,d+.2*n)); c=mix(INK,c,smoothstep(.04,.13,d)); a*=.95;'));
+  const izYap = () => ag(izgara(30, 6, (i, j) => [(j - .5) * 2 * (1 + .10 * sin(i * 14)) + .16 * sin(i * 9), .10 + .42 * sin(PI * j) * (.6 + .4 * sin(i * 21)), i]), yuzey('float x=abs(u.y-.5)*2., n=gr(vec2(u.x*11.-uT*4.,u.y*5.)); float w=sqrt(smoothstep(0.,.45,u.x-p*1.12))*(.70+.30*u.x)*smoothstep(q,q-.10,u.x)*sqrt(1.-smoothstep(.84,1.,u.x)); float d=w-x-.34*n*(.4+p)-.5*p*p*gr(vec2(u.x*5.-uT*2.,u.y*9.)); a=smoothstep(0.,.04+.10*p,d)*(1.-smoothstep(.62,1.,p)); vec2 s=vec2(u.y*7.,u.x*13.); s.x+=mod(floor(s.y),2.)*.5; vec2 f=vec2(fract(s.x)-.5,fract(s.y)); float pu=smoothstep(.50,.56,length(vec2(f.x,(f.y-.9)*.8))); c=rmp(.02+d*1.05+.16*n); c=mix(c,mix(c,kA,.55),pu*smoothstep(.1,.3,d)); c=mix(c,kC,smoothstep(.55,.70,d+.2*n)); c=mix(INK,c,smoothstep(.04,.13,d)); a*=.95;'));
   /* yer resimleri: u.x açı, u.y yarıçap; p sönme, q çizilme */
   const golgeYap = zemin('float n=gr(vec2(u.x*26.,u.y*5.-uT*.6)); c=mix(INK*1.5,rmp(.8),smoothstep(.55,.95,u.y)); a=(.42*smoothstep(.95,.25,u.y)+.34*exp(-pow((u.y-.80)/.07,2.))*(.4+.8*n))*(1.-p);');
-  const dalgaYap = zemin('float e=u.y+.05*gr(vec2(u.x*22.,2.)), d=(e-q*.86)/.10; float n=gr(vec2(u.x*40.,u.y*9.)); a=(d<0.?exp(-d*d*.35):exp(-d*d*3.))*(.30+.55*n)*(1.-p)*smoothstep(1.,.9,u.y); c=mix(rmp(.62),vec3(1.),smoothstep(-.6,.1,d)*smoothstep(.6,.1,d)*.6);');
+  const dalgaYap = zemin('float g=u.x*6.2832; vec2 y=vec2(cos(g),sin(g)); float e=u.y+.05*gr(y*3.5+5.), d=(e-q*.86)/.10; float n=gr(y*6.4+vec2(9.,u.y*9.)); a=(d<0.?exp(-d*d*.35):exp(-d*d*3.))*(.30+.55*n)*(1.-p)*smoothstep(1.,.9,u.y); c=mix(rmp(.62),vec3(1.),smoothstep(-.6,.1,d)*smoothstep(.6,.1,d)*.6);');
+  /* dağ atlayışı: yer çatlar. Ortada kırık levhalar, dışarı zikzak çatlaklar (q yayılma, p sönme). Kopup uçan taş ya da bitki YOK. */
+  const CATLAK = `float zz(float i,float r,float k){ float a=floor(r*k); return mix(h2(vec2(i,a)),h2(vec2(i,a+1.)),fract(r*k))-.5; }
+   float kol(vec2 P,float N,float t,float ic,float g0){ float r=length(P), s=(atan(P.x,P.y)/6.2832+.5)*N, i=mod(floor(s),N), bo=(.62+.38*h2(vec2(i,t)))*smoothstep(0.,1.,q*1.15); float f=abs(fract(s)-.5+zz(i+t,r,7.)*.62)*r*6.2832/N; float w=g0*(1.-r/max(bo,.01)); return r<ic?-1.:w-f; }
+   vec3 lev(vec2 P){ vec2 x=P*6.2,n=floor(x); float a=9.,b=9.,id=0.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=n+vec2(float(i),float(j)); float d=length(g+vec2(h2(g),h2(g+7.3))-x); if(d<a){ b=a; a=d; id=h2(g+3.1); } else if(d<b) b=d; } return vec3(b-a,id,a); }
+   float cat(vec2 P){ float r=length(P), R1=(.60+.16*sin(atan(P.x,P.y)*3.+1.))*q; float v=(.05+.20*(1.-r/max(R1,.01))-lev(P).x)*.11; return max(max(kol(P,7.,1.,.10,.021),kol(P,11.,5.,.42,.013)),r<R1?v:-1.); }`;
+  const yerYap = () => { const a = zemin(`float g=u.x*6.2832; vec2 P=u.y*vec2(sin(g),cos(g)); float k=cat(P), k2=cat(P+vec2(0.,.016)), r=u.y; vec3 L=lev(P); float ic=smoothstep(.66*q,.52*q,r+.16*(L.y-.5)); float so=1.-smoothstep(0.,1.,p);
+    c=L.y<.5?vec3(.13,.07,.10):vec3(1.,.93,.80); a=ic*(L.y<.5?.12+.40*(.5-L.y)*2.:.10+.34*(L.y-.5)*2.); float cu=.30*smoothstep(.30*q,0.,r); c=mix(c,vec3(.15,.08,.12),cu); a=max(a,cu);
+    float ay=smoothstep(-.004,.004,k2)*.75; c=mix(c,vec3(1.,.94,.82),ay); a=max(a,ay); float ka=smoothstep(-.004,.003,k); c=mix(c,mix(vec3(.20,.10,.13),vec3(.07,.03,.08),smoothstep(0.,.022,k)),ka); a=max(a,ka*.96); a*=so;`)(); a.material.fragmentShader = a.material.fragmentShader.replace('void main()', CATLAK + '\nvoid main()'); return a; };
   const yapI = () => { const n = inst(yapG, 40, 1.8)(), c = new THREE.Color('#ffffff'); for (let i = 0; i < 40; i++) n.userData.a.setColorAt(i, c); return n; };
-  const HV = { y_yaprak: yapI, y_ejder: ejYap, y_kas: kasYap, y_iz: izYap, y_golge: golgeYap, y_dalga: dalgaYap, y_bos: () => new THREE.Group() };
+  const HV = { y_yaprak: yapI, y_ejder: ejYap, y_kas: kasYap, y_iz: izYap, y_golge: golgeYap, y_dalga: dalgaYap, y_yer: yerYap, y_bos: () => new THREE.Group() };
   for (const k in HV) SILAH.ornek(k, HV[k]); const K1 = (ad, f) => koy(ad, HV[ad], f);
 
   /* ═════════ VURUŞ ═════════ */
@@ -110,11 +118,14 @@
     const x = p.x, z = p.z, UC = .62; beklenti(C, .8); anim(o, 'atlayis', { cabuk: 1.4 }); ses('yet_atlayis', { guc: 1 }); o.koru(1.1); E().toz(N(o.x, o.y + .1, o.z), eo(.45, undefined, 9));
     sonra(.10, () => { if (!ayakta(o)) return; 
       K1('y_golge', (n, t) => { if (t < .02) oturt(n, x, z, 1); const k = t / UC; n.scale.setScalar(.5 + 2.1 * k * k); n.scale.y = 1; n.rotation.y = t * 2; return k >= 1; });
-      o.tasi({ x, z, yay: 3.1, sn: UC, anim: '-', bitince: () => { const y = yerY(x, z); o.koru(.5); ses('yet_atlayis_vur', { guc: 1 }); it(6, .35); if (KAMERA.yaklas) KAMERA.yaklas(1.05, .4); for (let i = 0; i < 3; i++) nota(i * 2, .5);
-        E().patla(N(x, y + .3, z), eo(.9, R.b, 6)); dalga(x, z, RR, .40); const bir = new Set(); let r = 1;
-        /* yerden yaprak, sap ya da taş ÇIKMAZ (ebeveyn kararı): yalnız ışık halkası, toz ve altın kıvılcımlar */
+      o.tasi({ x, z, yay: 3.1, sn: UC, anim: '-', bitince: () => { const y = yerY(x, z); o.koru(.5); ses('yet_atlayis_vur', { guc: 1 }); it(9, .38); if (KAMERA.yaklas) KAMERA.yaklas(1.06, .4);
+        ses('vurAgir', { guc: .9, hiz: .6 }); E().isima(N(x, y + .3, z), eo(2.2, '#fff6e6', 1, { sure: .12 })); dalga(x, z, RR * 1.1, .30);
+        K1('y_yer', (n, t) => { if (t < .02) oturt(n, x, z, RR * 1.02); n.material.uniforms.q.value = cik(t / .20); n.material.uniforms.p.value = max(0, (t - 1.0) / .7); return t > 1.7; });
+        for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + rnd() * .5; E().toz(N(x + sin(a) * .8, y + .15, z + cos(a) * .8), eo(.55 + .4 * rnd(), '#dcc3a4', 1, { yon: [sin(a), -cos(a) * .7] })); }
+        const bir = new Set(); let r = 1;
+        /* yer çatlar (ebeveyn isteği, 26 Aralık 2026): altın ışık yok; kopup uçan yaprak, sap, taş da yok. Toz dalgası çatlakla birlikte dışarı yürür */
         let toz = 0; K1('y_bos', (n, t) => { if (t < .30) { r = cik(t / .26) * RR; vur(C, { tur: 'daire', x, z, r }, 1.9, { itme: 1, agir: true, sersem: 1.1, bir }); }
-          if (t > toz && t < .36) { toz += .04; for (let j = 0; j < 5; j++) { const a = rnd() * TAU, d = 1 + t / .36 * (RR - 1); if (j < 3) E().toz(N(x + sin(a) * d, y + .2, z + cos(a) * d), eo(.42, undefined, 1)); if (j < 2) E().kivilcim(N(x + sin(a) * d, y + .9, z + cos(a) * d), eo(.5, j ? '#ffe06a' : R.b, 3)); } } return t > .4; });
+          if (t > toz && t < .36) { toz += .04; for (let j = 0; j < 4; j++) { const a = rnd() * TAU, d = .8 + cik(t / .30) * (RR - .6); E().toz(N(x + sin(a) * d, y + .12, z + cos(a) * d), eo(.40 + .22 * rnd(), j % 2 ? '#e9d8c0' : '#cdb193', 1)); } } return t > .4; });
         if (C.lv > 0) sonra(.42, () => { dalga(x, z, RR * 1.3, .5); vur(C, { tur: 'daire', x, z, r: RR * 1.2 }, .5 * C.lv, { itme: 1.2, agir: true }); it(4, .15); ses('vurAgir', { guc: .8, hiz: .75 }); }); } }); });
     return { sure: UC + .32 };
   });

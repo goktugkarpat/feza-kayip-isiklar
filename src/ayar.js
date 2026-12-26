@@ -16,7 +16,7 @@
   function sakla() { z = 0; if (!SUS) try { localStorage.setItem(AD, JSON.stringify(d)); } catch (e) { } }
   var q = new URLSearchParams(location.search).get('tablet');
   window.AYAR = {
-    ilk: ILK, tablet: q !== null ? q !== '0' : !B.pc,
+    ilk: ILK, tablet: q !== null ? q !== '0' : !MV.pc,
     oku: function (a) { return d[a] === undefined ? ILK[a] : d[a]; },
     yaz: function (a, v) { if (!koy(a, v)) return false; if (!z) z = setTimeout(sakla, 200); OLAY.emit('ayar', { ad: a, deger: d[a] }); return true; },
     sifirla: function (on) { for (var a in ILK) if (!on || a.indexOf(on) === 0) { delete d[a]; OLAY.emit('ayar', { ad: a, deger: ILK[a] }); } sakla(); },

@@ -98,7 +98,7 @@ yuzCiz();
   function parca(c, q) { // yalnız görünen dilim
     const r = R / sc + .5, a = max(0, Math.floor((OYUNCU.x - r - X0) * q)), b = max(0, Math.floor((OYUNCU.z - r - Z0) * q)), e = min(c.width, Math.ceil((OYUNCU.x + r - X0) * q)) - a, f = min(c.height, Math.ceil((OYUNCU.z + r - Z0) * q)) - b; if (e > 0 && f > 0) x.drawImage(c, a, b, e, f, (X0 + a / q - OYUNCU.x) * sc, (Z0 + b / q - OYUNCU.z) * sc, e / q * sc, f / q * sc);
   }
-  const PT = { x: 0, y: 0 };
+  const PT = { x: 0, y: 0 }; let cx0 = 1e9, cz0 = 0;   // yürürken harita her karede kayar, dururken saniyede 15 kez yenilenir
   function ciz() {
     const O = OYUNCU, B = BOLUM.simdi, w = tuv.width; if (!B) return;
     if (hyp(O.x - sonX, O.z - sonZ) > .6) { sonX = O.x; sonZ = O.z; fx.save(); fx.translate(O.x, O.z); fx.fillStyle = acik; fx.fillRect(-13, -13, 26, 26); fx.restore(); }
@@ -117,9 +117,9 @@ yuzCiz();
   function herKare(dt) {
     const B = window.BOLUM && BOLUM.simdi, var_ = !!(Z && B && B.hazir); if (!kok) { if (!var_ || !window.ARAYUZ || !ARAYUZ.kok) return; elKur(); }
     if (var_ !== kok.var_) { kok.var_ = var_; kok.classList.toggle('yok', !var_); } if (!var_ || !/^(oyun|dev)$/.test(KAYIP.durumu)) { if (buyuk && KAYIP.durumu !== 'mola') buyut(false); return; }
-    t += dt; kareN++; if (boyW !== innerWidth || boyH !== innerHeight) olc(); if (buyuk && B.evre !== 'gez' && B.evre !== 'savas') buyut(false); yolBek -= dt; if ((bek -= dt) > 0) return; bek = 1 / 15; const a = performance.now(); ciz(); sure += performance.now() - a; cizN++;
+    t += dt; kareN++; if (boyW !== innerWidth || boyH !== innerHeight) olc(); if (buyuk && B.evre !== 'gez' && B.evre !== 'savas') buyut(false); yolBek -= dt; const kay = hyp(OYUNCU.x - cx0, OYUNCU.z - cz0) * sc > .2; if ((bek -= dt) > 0 && !kay) return; if (bek <= 0) dersT += 1 / 15; if (bek <= 0) bek = 1 / 15; cx0 = OYUNCU.x; cz0 = OYUNCU.z; const a = performance.now(); ciz(); sure += performance.now() - a; cizN++;
     /* ilk kez: el + tek söz */
-    if ((dersT += 1 / 15) > 1 && B.evre === 'gez' && B.t > 5 && window.DERS && DERS.biliyor('yuru') && !DERS.biliyor('harita')) { dersT = 0; const t0 = t; DERS.ver({ ad: 'harita', soz: 'harita_mini', dugme: 'mini', hak: 2, sn: 9, ok: () => buyuk || t - t0 > 5.5 }); }
+    if (dersT > 1 && B.evre === 'gez' && B.t > 5 && window.DERS && DERS.biliyor('yuru') && !DERS.biliyor('harita')) { dersT = 0; const t0 = t; DERS.ver({ ad: 'harita', soz: 'harita_mini', dugme: 'mini', hak: 2, sn: 9, ok: () => buyuk || t - t0 > 5.5 }); }
   }
   OLAY.on('durum', () => { if (kok && buyuk && window.KAYIP && !/^(oyun|mola)$/.test(KAYIP.durumu)) buyut(false); });
   if (window.DUNYA && DUNYA.kur) { const eski = DUNYA.kur; DUNYA.kur = async function (h) { try { await isit(window.BOLUM && BOLUM.simdi); } catch (e) { MV.hata(e, 'minimap ısıtma'); } const r = await eski.apply(this, arguments); try { await kur(h); } catch (e) { Z = null; KAYIP.hata('MINIMAP.kur', e); } return r; }; }

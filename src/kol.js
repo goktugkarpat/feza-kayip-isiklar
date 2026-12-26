@@ -161,14 +161,14 @@
   /* ---------- ayar ekranındaki "Oyun kolu" bölümü ---------- */
   const RES = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 13H33C40 13 43 21 44 31C44.500 37 38 38.500 35 34L32 30H16L13 34C10 38.500 3.500 37 4 31C5 21 8 13 15 13Z"/><path d="M16 18V25M12.500 21.500H19.500M31 19.500H31.500M35 24H35.500"/></svg>', NOT = 'Satırı seç, sonra koldaki yeni düğmeye bas. Yürümek için sol çubuk ya da yön tuşları.';
   let bol = null, mes = null, bekleyen = null, bekT = 0, mesZ = 0; const SAT = {};
-  function yazi(s, kal) { if (!mes) return; clearTimeout(mesZ); mes.textContent = s || NOT; mes.classList.toggle('var', !!s); if (s && !kal) mesZ = setTimeout(() => yazi(''), 4500); }
+  function yazi(s, kal) { if (!mes) return; clearTimeout(mesZ); mes.textContent = s || (bagli ? NOT : 'Kol bağlı değil. Kolu bağla ve bir düğmesine bas, sonra düğmeleri buradan değiştirebilirsin.'); mes.classList.toggle('var', !!s); if (s && !kal) mesZ = setTimeout(() => yazi(''), 4500); }
   function satirlar() { for (const a in SAT) { const b = bekleyen === a; SAT[a].classList.toggle('bekle', b); SAT[a].lastChild.textContent = b ? 'Düğmeye bas…' : ad(AYAR.oku('kol.' + a)); } }
   function bolumBak() {
     const ic = D.querySelector('#ayar .ay-ic'); if (!ic) return; if (!halka) halkaKur(); iptal(); if (odak && bol && bol.contains(odak)) odak = null; for (const a in SAT) delete SAT[a]; if (bol) bol.remove(); bol = mes = null; if (!bagli && AYAR.tablet) return;
     const el = (e, s, h, u) => { const d = D.createElement(e); d.className = s; if (e === 'button') d.type = 'button'; if (h) d.innerHTML = h; u.appendChild(d); return d; };
-    bol = el('section', 'ay-b ay-kol', '<h3>' + RES + '<span>Oyun kolu</span></h3>', ic); bol.setAttribute('aria-label', 'Oyun kolu'); if (!bagli) { el('p', 'ay-not', 'Kolu bağla ve bir düğmesine bas.', bol); return; }
+    bol = el('section', 'ay-b ay-kol', '<h3>' + RES + '<span>Xbox kolu</span></h3>', ic); bol.setAttribute('aria-label', 'Oyun kolu'); 
     el('button', 'ay-sifir', 'Varsayılana dön', bol.firstChild).onclick = () => { iptal(); cal('tik'); AYAR.sifirla('kol.'); yazi('Kolun düğmeleri ilk hâline döndü.'); };
-    const g = el('div', 'ay-tuslar', '', bol); IS.forEach(x => { const d = SAT[x[0]] = el('button', 'ay-tus', '<span>' + x[1] + '</span><kbd></kbd>', g); d.onclick = () => { cal('tik'); bekleyen = x[0]; bekT = t; satirlar(); yazi(x[1] + ' için koldaki yeni düğmeye bas.', true); const f = bol.getBoundingClientRect().bottom - ic.getBoundingClientRect().bottom; if (f > 0 && bol.offsetHeight < ic.clientHeight) ic.scrollTop += f + 4; }; });
+    const g = el('div', 'ay-tuslar', '', bol); IS.forEach(x => { const d = SAT[x[0]] = el('button', 'ay-tus', '<span>' + x[1] + '</span><kbd></kbd>', g); d.onclick = () => { cal('tik'); if (!bagli) return yazi('Önce Xbox kolunu bağla ve bir düğmesine bas.'); bekleyen = x[0]; bekT = t; satirlar(); yazi(x[1] + ' için koldaki yeni düğmeye bas.', true); const f = bol.getBoundingClientRect().bottom - ic.getBoundingClientRect().bottom; if (f > 0 && bol.offsetHeight < ic.clientHeight) ic.scrollTop += f + 4; }; });
     mes = el('p', 'ay-not ay-mes', '', bol); mes.setAttribute('aria-live', 'polite'); satirlar(); yazi('');
   }
   function iptal() { if (!bekleyen) return; bekleyen = null; satirlar(); yazi(''); }

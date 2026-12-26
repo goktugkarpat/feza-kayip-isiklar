@@ -51,7 +51,7 @@ Feza'nın üç yeteneği vardır; sırayla açılır, işaretler çoğaldıkça 
 
 - **Ejder Hamlesi:** ışıktan bir ejderhayla ileri atılır.
 - **Kılıç Kasırgası:** hortum gibi döner.
-- **Dağ Atlayışı:** göğe zıplar, yere inince ışık dalgası yayılır.
+- **Dağ Atlayışı:** göğe zıplar, yere inince yer çatlar ve toz dalgası yayılır.
 
 ## Üç gözlü çanta
 
