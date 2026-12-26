@@ -1,11 +1,11 @@
-/* Kayıt: tek yazan burası. localStorage.fezaKayip4 (eski anahtar okunmaz, silinmez); &sessiz'de yalnız bellekte. Sahibi: akis.
+/* Kayıt: tek yazan burası. localStorage.fezaKayip5 (eski anahtar okunmaz, silinmez); &sessiz'de yalnız bellekte. Sahibi: akis.
    KAYIT.oku() → canlı nesne (üstünde değiştir, sonra KAYIT.yaz()): {bolum:{<diyar>:{bitti,kademe:1..3,yildiz,sandik:[…]}}, isaret:[diyar…], takili:{silah,baslik,zirh}, canta:{kod:{duzey}}, seviye, isilti, para, zor, yetenekN:0..3, kanat, sahne:{ad:izlenme}, ders:{anahtar:n}, son, ara:{ad,alan:[…],yol:[…]}}
    .yaz() (yarım saniyede bir topluca; .yaz(true) hemen) · .bolum(ad) · .acik(ad) önceki diyar bitti mi · .ders(anahtar) → kaçıncı kez (1'den) · .sahne(ad) → kaçıncı izlenme, .sahneSay(ad) · .sil() · .bitir(ad,{yildiz}) → ilk mi · .ilk() yeni oyun mu
    .isaretSay() kılıçtaki işaret sayısı 0..10 · .isaretVer(diyar) → yeni sayı · .sira = DIYAR.sira
    Deneme: &isaret=N → N işaret; &bolum=<ad> tek başına → önceki diyarların işaretleri verilmiş sayılır; &acikhepsi → hepsi */
 (function () {
   'use strict';
-  var AD = 'fezaKayip4', SIRA = DIYAR.sira, d = null, z = 0, B = KAYIP.bayrak, SUS = MV.sessiz && !B.kayitli;   // &kayitli: sessiz denemede de gerçekten kaydet
+  var AD = 'fezaKayip5', SIRA = DIYAR.sira, d = null, z = 0, B = KAYIP.bayrak, SUS = MV.sessiz && !B.kayitli;   // &kayitli: sessiz denemede de gerçekten kaydet
   function nesne(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } function sayi(x, v) { x = +x; return isFinite(x) ? x : v; }
   function duzelt(x) {
     x = nesne(x); x.bolum = nesne(x.bolum); SIRA.forEach(function (a) { var b = x.bolum[a] = nesne(x.bolum[a]); b.bitti = !!b.bitti; b.kademe = MV.kis(sayi(b.kademe, 1), 1, 3); b.yildiz = MV.kis(sayi(b.yildiz, 0), 0, 3); if (!Array.isArray(b.sandik)) b.sandik = []; });

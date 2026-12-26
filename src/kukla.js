@@ -36,8 +36,21 @@
     dur: [0, 0, 0, 0, 0, 0], mutlu: [.4, .55, 1, 0, 0, 0], sevinc: [.5, .8, 1, 0, 0, 1], kizgin: [-1, .25, -.8, 0, .06, 0], hinzir: [-.6, .3, .9, 0, .14, 0], saskin: [1, .3, 0, 1, 0, 0], uzgun: [.95, 0, -1, 0, .12, 0], uykulu: [.2, .1, 0, 0, .5, 0], yorgun: [.7, .6, -.3, 0, .34, 0], bagir: [-.9, 1, -.2, 0, 0, 0], sersem: [.8, .5, -.4, 0, 0, 0] };
   const Q0 = new THREE.Quaternion(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), va = V(), vb = V(), vc = V(), m1 = new THREE.Matrix4(), TEK = V(1, 1, 1);
   class Kemik extends THREE.Bone { // ek: nefes ve yay eklentisi; senin verdiğin dönüşe karışmaz
-    constructor() { super(); this.ekQ = new THREE.Quaternion(); this.ekS = V(1, 1, 1); this.ekP = V(); }
-    updateMatrix() { qa.copy(this.quaternion).multiply(this.ekQ); va.copy(this.scale).multiply(this.ekS); vb.copy(this.position).add(this.ekP); this.matrix.compose(vb, qa, va); this.matrixWorldNeedsUpdate = true; }
+    constructor() { super(); this.ekQ = new THREE.Quaternion(); this.ekS = V(1, 1, 1); this.ekP = V(); this.iQ = new THREE.Quaternion(); this.iP = V(); this.sQ = new THREE.Quaternion(); this.sP = V(); this.sS = 1; this.hA = this.hP = 0; this.iv = false; }
+    updateMatrix() { qa.copy(this.quaternion); qa.multiply(this.ekQ); if (this.iv) qa.multiply(this.iQ); va.copy(this.scale).multiply(this.ekS); vb.copy(this.position).add(this.ekP); if (this.iv) vb.add(this.iP); this.matrix.compose(vb, qa, va); this.matrixWorldNeedsUpdate = true; }
+  }
+  /* SIÇRAMA YUMUŞATICI (her ekran karesi, çizimden hemen önce): bir kemik tek karede birden başka duruşa geçerse (sersemleme, dirsek dönmesi, evre değişimi) aradaki fark ~0.1 sn'de erir. Süregelen hızlı harekete karışmaz; duruş kodları olduğu gibi kalır. */
+  const BIR = new THREE.Quaternion(), aci = (a, b) => 2 * Math.acos(Math.min(1, Math.abs(a.dot(b))));
+  function yumusat(kk, dt, R) {
+    const K = kk.ag.skeleton.bones, e = Math.exp(-24 * dt), o = dt * 120, taze = kk.taze; kk.taze = false;
+    for (let i = 0; i < K.length; i++) { const b = K[i], sc = Math.min(b.scale.x, b.scale.y, b.scale.z);
+      if (taze || sc < .06 || b.sS < .06) { b.iv = false; b.iQ.identity(); b.iP.set(0, 0, 0); b.hA = b.hP = 0; }
+      else { const a = aci(b.sQ, qa.copy(b.quaternion).multiply(b.ekQ)), u = vc.copy(b.position).add(b.ekP).sub(b.sP).length();
+        if (b.iv) { b.iQ.slerp(BIR, 1 - e); b.iP.multiplyScalar(e); }
+        if (a > .07 * o && a > 2.4 * b.hA) { qb.copy(qa).invert().multiply(b.sQ).multiply(b.iQ); b.iQ.copy(qb).slerp(BIR, 1 - e); b.iv = true; }
+        if (u > .012 * R * o && u > 2.4 * b.hP && u < 1.5 * R) { b.iP.sub(vc).multiplyScalar(e); b.iv = true; }
+        if (b.iv && aci(b.iQ, BIR) < .004 && b.iP.lengthSq() < 1e-7 * R * R) { b.iv = false; b.iQ.identity(); b.iP.set(0, 0, 0); } b.hA = a; b.hP = u; }
+      b.sQ.copy(b.quaternion).multiply(b.ekQ); b.sP.copy(b.position).add(b.ekP); b.sS = sc; }
   }
   function ac(L) { // cift parçaları L / R diye ikiye ayır
     const cift = new Set(L.filter(p => p.cift).map(p => p.ad)), Y = [];
@@ -84,7 +97,7 @@
         saydam(k) { const s = k < .995; mat.opacity = k; cz.opacity = k; if (mat.transparent !== s) { mat.transparent = cz.transparent = s; mat.needsUpdate = cz.needsUpdate = true; } grup.visible = k > .01; return kk; },
         ekle(ad, n) { p[ad].add(n); return n; },
         yay(k, a) { return KUKLA.yay(typeof k === 'string' ? p[k] : k, a, YL); },
-        sifirla() { S.forEach((s, i) => { K[i].position.copy(K[i].userData.ilk); K[i].quaternion.identity(); K[i].scale.set(1, 1, 1); }); YL.forEach(a => { a.ilk = true; }); yuz.hal('dur'); yuz.don(false).bak(0, 0).kirp(0); kk.renk(null, 0); if (mat.transparent) kk.saydam(1); return kk; },
+        sifirla() { kk.taze = true; S.forEach((s, i) => { K[i].position.copy(K[i].userData.ilk); K[i].quaternion.identity(); K[i].scale.set(1, 1, 1); }); YL.forEach(a => { a.ilk = true; }); yuz.hal('dur'); yuz.don(false).bak(0, 0).kirp(0); kk.renk(null, 0); if (mat.transparent) kk.saydam(1); return kk; },
         bosalt() { CANLI.delete(kk); grup.removeFromParent(); mat.dispose(); cz.dispose(); isk.dispose(); if (!o.ad) { b.g.dispose(); b.cg.dispose(); } },
         guncelle(dt) {
           son = KUKLA.kare; const h = don ? 0 : dt; t += h; u.uDon.value = yak(u.uDon.value, don ? 1 : 0, 9, dt); if (!dt) return;
@@ -94,7 +107,7 @@
             const ks = u.uKas.value, ss = u.uSas.value; for (let i = 0; i < G.length; i++) { const z = G[i], k = p['kas' + i], g = p['goz' + i], a = 1 + .16 * ss; g.ekS.set(a, a, a); k.ekP.copy(z.u).multiplyScalar(z.r * (ks > 0 ? ks * .26 : ks * .24) + z.r * .22 * ss - z.r * .16 * u.uKirp.value).addScaledVector(z.x, (z.s || 0) * z.r * (ks < 0 ? ks * .10 : 0)); k.ekQ.setFromAxisAngle(z.z, (z.s || 0) * (ks < 0 ? -ks * .48 : -ks * .30)); } }
           for (const a of YL) a.f(h);
         } };
-      S.forEach(s => { if (s.yay) kk.yay(s.ad, s.yay); }); kk.guncelle(0); CANLI.add(kk); return kk;
+      S.forEach(s => { if (s.yay) kk.yay(s.ad, s.yay); }); kk.guncelle(0); kk.taze = true; kk.R = b.g.boundingSphere.radius / 1.6; CANLI.add(kk); return kk;
     },
     /* gecikmeli yay: kulak, kuyruk, sarkık parça gövdenin arkasından gelir. a: {sert:90, sonum:9, guc:1, uc:[x,y,z] parçanın ucu (milden, birim), sallan:0 kendi kendine salınım (radyan), hiz:2} */
     yay(k, a = {}, L) {
@@ -110,5 +123,6 @@
   };
   /* oyunda kendiliğinden canlanır (görünen her kukla); deneme sayfasında KUKLA.canlan(dt) çağır */
   KUKLA.canlan = dt => { CANLI.forEach(kk => { let n = kk.grup, g = true; while (n) { if (!n.visible) g = false; if (!n.parent) break; n = n.parent; } if (g && n.isScene) try { kk.guncelle(dt); } catch (e) { MV.hata(e, 'kukla ' + kk.grup.name); } }); };
-  if (window.KAYIP && KAYIP.sistem) KAYIP.sistem('kukla', { sira: 36, guncelle(dt) { KUKLA.canlan(dt); } });
+  if (window.KAYIP && KAYIP.sistem) KAYIP.sistem('kukla', { sira: 36, guncelle(dt) { KUKLA.canlan(dt); },
+    herKare(dt) { if (!(dt > 0)) return; CANLI.forEach(kk => { let n = kk.grup, g = true; while (n) { if (!n.visible) g = false; if (!n.parent) break; n = n.parent; } if (g && n.isScene) yumusat(kk, dt, kk.R); else kk.taze = true; }); } });
 })();

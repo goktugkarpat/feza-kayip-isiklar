@@ -3,7 +3,7 @@
    Eski önbellekleri silerken YALNIZ 'feza-kayip-isiklar-' ile başlayanları siler (aynı sitedeki diğer oyunlara dokunmaz). */
 'use strict';
 const PREFIX = 'feza-kayip-isiklar-';
-const SURUM = '9eccf4bc59';
+const SURUM = '44f1aacf07';
 const CACHE = PREFIX + 'v' + SURUM;
 const DOSYALAR = [
   './',

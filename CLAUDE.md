@@ -41,6 +41,7 @@ Uyanan her koruyucu tahta kılıca bir **işaret** kazır (10 işaret, sonunda *
 - **Dövüş kesintisiz akar:** ağır çekim ve vuruşta donma YOK.
 - **Vurdukça yerden bir şey ÇIKMAZ** (sarmaşık, kristal, taş diken…). Dağ Atlayışında yer çatlar (ebeveyn isteği) ama hiçbir şey kopup çıkmaz; altın ışık kullanma.
 - **Hiçbir şey kare sayısına bağlı olmasın** (60/120/180 Hz aynı güç): sayaçlar `t` ya da `ZAMAN.dt` ile; kare başına şans yerine `rnd() < 18 * ZAMAN.dt`.
+- **Hareketlerde tek karelik sıçrama olmasın:** eşikle (`if`) açılan düzeltmeler ağırlıkla/zamanla girsin. Kuklalarda `yumusat` (kukla.js) sıçramayı ~0.1 sn'de eritir; Feza'nın iskeletinde kalça inişi, kol esnemesi ve dirsek yönü zamana yayılır. Dolum halkası her karede ilerler, basamaklama.
 - **Yer işaretleri yumuşak ve ince:** düz boya gibi dolu parlak alan, kalın kenar YASAK.
 - **Mini harita** sağ üstte, küçük ve net, tek ince altın çizgiyle. **Koruyucu çubuğu** yüzüyle birlikte tam ortada. **Sabit açılı kamera**, hiç dönmez; yüksekten bakar.
 - İşaretler: altın halka = buraya · yumuşak turuncu-kırmızı yer ışığı = kaç · pembe kalp = can/dost · altın parıltı = değerli.
@@ -57,7 +58,7 @@ Bunlar hedeftir; değişiklikten sonra ölçüp doğrula.
 - Zarar çarpanı `ESYA.azalt(s) = 90/(s+90)`; en dolu giysi zararı üçte bir azaltır, bir vuruş en az yarım kalp. `50` ile ileri diyarlar kolay kalmıştı.
 
 ## Ayarlar ve kontroller
-- `ayar.js` bütün ayarların TEK yeridir (`AYAR.oku/yaz`, saklandığı yer `fezaKayipAyar`, ilerlemeden ayrı). Değişince `OLAY 'ayar' {ad, deger}`. Yeni ayar buraya eklenir, başka dosya localStorage'a yazmaz.
+- `ayar.js` bütün ayarların TEK yeridir (`AYAR.oku/yaz`, saklandığı yer `fezaKayipAyar2`, ilerlemeden ayrı). Değişince `OLAY 'ayar' {ad, deger}`. Yeni ayar buraya eklenir, başka dosya localStorage'a yazmaz.
 - Dokunmatik kontrol değişmez. Fare: sol tık imlece kılıç, sağ tuş basılı imlece yürür. Klavye: WASD/oklar, 1-2-3, Q iksir, I çanta, Esc mola. Oyun kolu: sol çubuk yürür, A kılıç, X/Y/B yetenekler, RB iksir, Görünüm çanta, Menü mola; menülerde altın halka gezer, haritada aşağı (dik ekranda sola) masal kitaplarını seçer. Ayarlardaki klavye ve Xbox kolu bölümleri bilgisayarda HER ZAMAN görünür (kol bağlı olmasa da); dokunmatikte klavye çıkmaz, kol bölümü kol bağlanınca çıkar.
 - İlk derste dokunmatikte el, fare/klavyede yürüme tuşları görünür.
 
@@ -65,7 +66,7 @@ Bunlar hedeftir; değişiklikten sonra ölçüp doğrula.
 - `index.html` perde ve ilk dosyalar · `src/yukle.js` yükleme sırası (yeni çekirdek dosya buraya) · `src/cekirdek.js` döngü, bayraklar, açılış.
 - **`src/diyar.js`: on diyarın tek ortak tablosu** (sıra, koruyucu, yoldaş, yaramazlar, renk, işaret). Başka dosyaya diyar listesi yazma.
 - Ayar ve giriş: `ayar.js`, `ayar_ekran.js` (+ kökteki `ayar.css`), `girdi.js` (parmak, fare, klavye), `kol.js` (oyun kolu), `fps.js` (kare hızı göstergesi). Kare sınırı ve grafik düzeyi `cekirdek.js` + `goruntu.js`.
-- Akış: `oyun.js`, `bolum.js`, `giris.js`, `harita.js` + `harita_maket_1/2.js` (diyarlar) + `harita_cevre.js` (çevre), `kayit.js` (kayıt anahtarı `fezaKayip4`).
+- Akış: `oyun.js`, `bolum.js`, `giris.js`, `harita.js` + `harita_maket_1/2.js` (diyarlar) + `harita_cevre.js` (çevre), `kayit.js` (kayıt anahtarı `fezaKayip5`).
 - Hikâye: `masal.js` (ışıklı kitap), `masal_1.js` `masal_2.js` (girişler), `masal_ucus.js`, `kanat.js`, `masal_son.js`, `cizim.js` (yolda beliren altın çizimler), `uyanis.js` (uyanış ve kılıca işaret).
 - Diyar gelince inen dosyalar (adları kodda kurulur, aramada görünmez): `bolum_<diyar>.js` `dekor_<diyar>.js` `dus_<yaramaz>.js` `dev_<koruyucu>.js` (beden) `dev_<koruyucu>_2.js` (karşılaşma), tepede ayrıca `dev_ulu_dost.js`.
 - Ortak: `dunya.js` `zemin.js` `dekor.js` `sekil.js` `kukla.js` · `dusman.js` `dev.js` `savas.js` `zorluk.js` `oyuncu.js` `yoldas.js` `sinif.js` `yetenek.js`.
@@ -85,4 +86,4 @@ Sayfadan: `KAYIP.bilgi()` (hatalar, eksik dosyalar, çizim sayısı), `KAYIP.kos
 ## Akıcılık (120 Hz, MacBook'ta görülen kayma)
 - FPS göstergesi ekran kartının bitirdiği kareleri sayar (cekirdek.js KART, fence). requestAnimationFrame sayısı akıcılık kanıtı DEĞİLDİR.
 - Kare süresi ekranın ölçülen süresinin tam katına oturtulur; 60'a özel sabit yazma. Ekranda kayan her şey (mini harita dahil) yürürken her karede yenilenir.
-- Bilgisayarda kart yetişmezse netlik kendiliğinden iner (localStorage fezaKayipNetlik), en altta düzenli yarım hız. Denemeler: atölyede h120.py, h_seri.py, h_kart.py.
+- Bilgisayarda kart yetişmezse netlik kendiliğinden iner (localStorage fezaKayipNetlik2), en altta düzenli yarım hız. Denemeler: atölyede h120.py, h_seri.py, h_kart.py.

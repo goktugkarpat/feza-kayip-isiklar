@@ -55,7 +55,7 @@
   function yetKare() {
     if (!window.SINIF || !SINIF.durum) return;
     for (let i = 0; i < 3; i++) { const y = YET[i], s = SINIF.durum(i), a = s.acik && !(tor && tor.i === i); if (a !== y.acik) { y.acik = a; y.d.classList.toggle('yok', !a); } if (!a) continue;
-      const p = Math.round(s.dolu * 72) / 72; if (p !== y.p) { y.p = p; y.d.style.setProperty('--p', p); } if (s.hazir !== y.hazir) { y.hazir = s.hazir; y.d.classList.toggle('bekler', !s.hazir); } const yine = !!(s.cift || s.yeniden); if (yine !== y.yine) { y.yine = yine; y.d.classList.toggle('yine', yine); } }
+      const p = Math.round(s.dolu * 1e5) / 1e5; /* her karede akar; basamak görünmez */ if (p !== y.p) { y.p = p; y.d.style.setProperty('--p', p); } if (s.hazir !== y.hazir) { y.hazir = s.hazir; y.d.classList.toggle('bekler', !s.hazir); } const yine = !!(s.cift || s.yeniden); if (yine !== y.yine) { y.yine = yine; y.d.classList.toggle('yine', yine); } }
   }
   /* açılış töreni: resim ekranın ortasında doğar, döner, kendi yuvasına uçar; sonra DERS eli gösterir */
   function toren(i) {
