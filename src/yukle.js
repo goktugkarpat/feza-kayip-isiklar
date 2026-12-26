@@ -21,9 +21,9 @@
   function dokuBirak(a) { for (var k in a) if (a[k] && a[k].isTexture) doku(a[k]); [a.uniforms, a.userData.u].forEach(function (u) { if (u) for (var k in u) if (u[k]) doku(u[k].value); }); }
   MV.dokuBirak = dokuBirak;
 
-  var L = ('goruntu hiz diyar kayit girdi kamera iskelet hareket_oyun hareket_sevinc hareket_hava hareket_savas hareket_masal kar_feza kar_piril kar_bilbo kar_baba kar_hala hareket_dost kar_kartal ' +
+  var L = ('ayar goruntu hiz fps diyar kayit girdi kol kamera iskelet hareket_oyun hareket_sevinc hareket_hava hareket_savas hareket_masal kar_feza kar_piril kar_bilbo kar_baba kar_hala hareket_dost kar_kartal ' +
     'sekil kukla efekt isaret sozler anlatici muzik ses zemin dunya dekor zorluk savas silah kilic giysi giysi_zirh esya sinif yetenek ganimet oyuncu yoldas dusman dev bolum ' +
-    'ikon arayuz minimap canta kanat masal cizim masal_1 masal_2 masal_ucus masal_son uyanis harita_maket_1 harita_maket_2 harita giris oto oyun').split(' '), n = 0;
+    'ikon arayuz minimap canta kanat masal cizim masal_1 masal_2 masal_ucus masal_son uyanis harita_maket_1 harita_maket_2 harita_cevre harita ayar_ekran giris oto oyun').split(' '), n = 0;
   MV.parcali = true;
   L.forEach(function (u) { tek(u).then(function () { MV.yuk(.05 + .3 * ++n / L.length); }); });
   Promise.all(L.map(tek)).then(function () { MV.bolumler = window.DIYAR ? DIYAR.sira : []; return MV.kurulumBitir(); }).then(KAYIP.basla);

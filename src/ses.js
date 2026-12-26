@@ -16,6 +16,8 @@
    Bellek: kısa sesler hep hazır; koruyucu, yaramaz, ortam ve sahne sesleri gerekince çözülür (ilk çalışta ~20-60 ms), eski diyarınki bırakılır. SES.hazirla('s_ulu_uyan sisAltin …' | diyar adı) önceden hazırlar.
    Kendiliğinden: on diyarın ortam sesi; koruyucunun gelişte, evrede, zayıf anda ve arada mırıltısı, uyanış/eğilme sesleri; çözülen yaramazın selamı ('dev', 'uyanis', 'dusmanYenildi' olayları), Feza'nın vuruş nefesi ve 'ay' sesi; büyük seslerde müzik yer açar.
    Anlatıcı için: SES.baglam() → AudioContext|null · SES.sozCal(AudioBuffer) → Promise (true/false) · SES.sozSus() · SES.coz(base64, hz) → AudioBuffer · SES.betik(yol); söz çalarken müzik ve efekt kısılır.
+   Ses düzeyi: AYAR 'ses.ana' 'ses.muzik' 'ses.efekt' 'ses.anlatici' (0..1; duyulan güç = değerin karesi) kendi yoluna yumuşakça uygulanır. SES.acik() → duyuluyor mu (kapa düğmesi ya da ana ses 0 ise false); SES.acik(true) ana ses 0 ise eski düzeyine getirir; ana ses kaydırılınca kapalı ses açılır. Bunlar açılışa saklanmaz, yalnız AYAR saklanır.
+   SES.ornek('efekt'|'anlatici') → ayar ekranı için kısa örnek (molada anlatıcı örneği kendiliğinden)
    ?sessiz: ses bağlamı hiç açılmaz, ses dosyası yüklenmez.  ?sessiz&seskayit: hoparlöre BAĞLANMADAN çalışır; SES.kaydet(true)…SES.kaydet() çıkan sesi, SES.olaylar çalınanları verir. */
 (function () {
   'use strict';
@@ -69,13 +71,18 @@
   function suz(tur, f, q, g) { var b = c.createBiquadFilter(); b.type = tur; b.frequency.value = f; if (q) b.Q.value = q; if (g) b.gain.value = g; return b; }
   function yak(p, v, sn) { p.setTargetAtTime(v, c.currentTime, sn); }
   function oturum() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { } } // iPad sessiz anahtarı açıkken de çalsın
+  /* ayarlardaki düzeyler: kulağa eşit adımla artsın diye kare eğrisi; geçiş ~.1 sn (tık sesi olmaz) */
+  var YOL = { 'ses.ana': 'ana', 'ses.muzik': 'aMuz', 'ses.efekt': 'aEf', 'ses.anlatici': 'aSoz' }, sonAna = 1;
+  function duzey(a) { var v = window.AYAR ? +AYAR.oku(a) : 1; return isFinite(v) ? kis(v, 0, 1) : 1; }
+  function kazanc(a) { var v = duzey(a); return a === 'ses.ana' && !acikMi ? 0 : v * v; }
+  function uygula(a) { if (c && N[YOL[a]]) yak(N[YOL[a]].gain, kazanc(a), .03); }
   function kurBaglam() {
     oturum(); c = new AC({ latencyHint: 'interactive' }); N = {}; canli = []; sur = {}; sonCal = {};
     N.cikis = K(1); if (KAYIT) kayitKur(); else N.cikis.connect(c.destination);
-    var lim = KS(-4, 20, .002, .1, 0); lim.connect(K(.86, N.cikis)); N.son = K(.8, lim);
-    var sk = KS(-15, 3.2, .006, .14, 9); sk.connect(K(.72, N.son)); N.efKis = K(1, sk); N.efekt = K(1, N.efKis);
-    N.mSuz = suz('lowpass', 18000, .5); N.mSuz.connect(N.son); N.mVur = K(1, N.mSuz); N.mKis = K(1, N.mVur); N.muzik = K(.78, N.mKis);
-    var s1 = suz('highpass', 130, .7), s2 = suz('peaking', 2700, .8, 3), s3 = KS(-22, 2.2, .005, .15, 10); s1.connect(s2); s2.connect(s3); s3.connect(K(.95, N.son)); N.soz = K(1, s1);
+    var lim = KS(-4, 20, .002, .1, 0); N.ana = K(kazanc('ses.ana'), N.cikis); lim.connect(K(.86, N.ana)); N.son = K(.8, lim);
+    var sk = KS(-15, 3.2, .006, .14, 9); N.aEf = K(kazanc('ses.efekt'), N.son); sk.connect(K(.72, N.aEf)); N.efKis = K(1, sk); N.efekt = K(1, N.efKis);
+    N.mSuz = suz('lowpass', 18000, .5); N.mSuz.connect(N.son); N.mVur = K(1, N.mSuz); N.mKis = K(1, N.mVur); N.aMuz = K(kazanc('ses.muzik'), N.mKis); N.muzik = K(.78, N.aMuz);
+    var s1 = suz('highpass', 130, .7), s2 = suz('peaking', 2700, .8, 3), s3 = KS(-22, 2.2, .005, .15, 10); s1.connect(s2); s2.connect(s3); N.aSoz = K(kazanc('ses.anlatici'), N.son); s3.connect(K(.95, N.aSoz)); N.soz = K(1, s1);
   }
 
   /* ---------- tek seferlik sesler ---------- */
@@ -118,7 +125,8 @@
   }
   var ms = {};
   function kisYuru() {
-    var s = !!soz || simdi() < kisSon, u = window.KAYIP && KAYIP.durumu, d = u === 'mola', q = u === 'canta', m = s ? .5 : d ? .6 : q ? .75 : 1, e = s ? .65 : 1, f = d ? 700 : q ? 1500 : 18000;
+    var s = (!!soz || simdi() < kisSon) && duzey('ses.anlatici') > .02, u = window.KAYIP && KAYIP.durumu, ay = !!(window.AYAR_EKRAN && AYAR_EKRAN.acik), d = u === 'mola' && !ay, q = u === 'canta' && !ay,   /* anlatıcı kapalıysa müzik boşuna kısılmaz; ayar ekranında müzik gerçek gücüyle duyulur */
+      m = s ? .5 : d ? .6 : q ? .75 : 1, e = s ? .65 : 1, f = d ? 700 : q ? 1500 : 18000;
     if (m !== ms.m) { ms.m = m; yak(N.mKis.gain, m, m < 1 ? .07 : .35); } if (e !== ms.e) { ms.e = e; yak(N.efKis.gain, e, .08); } if (f !== ms.f) { ms.f = f; yak(N.mSuz.frequency, f, .12); }
   }
 
@@ -132,7 +140,19 @@
   }
   function yenidenKur() { sozSus(); try { c.close(); } catch (e) { } c = null; ms = {}; sur = {}; if (window.MUZIK) MUZIK._koptu(); }
   function gizle(g) { if (g === gizli) return; gizli = g; if (!c) return; if (g) { sozSus(); try { c.suspend(); } catch (e) { } } else setTimeout(function () { if (!gizli) ac(); }, 60); }
-  function acik(v) { if (v === undefined) return acikMi; acikMi = v !== false && v !== 0; if (c) { if (!acikMi) { sozSus(); try { c.suspend(); } catch (e) { } } else ac(); } return acikMi; }
+  function acik(v) { if (v === undefined) return acikMi && duzey('ses.ana') > 0;
+    acikMi = v !== false && v !== 0; if (acikMi && window.AYAR && !duzey('ses.ana')) AYAR.yaz('ses.ana', sonAna);
+    if (c) { if (acikMi) ac(); else { sozSus(); var b = c; setTimeout(function () { if (!acikMi && c === b) try { c.suspend(); } catch (e) { } }, 220); } uygula('ses.ana'); } return acikMi;   // önce yumuşakça söner, sonra durur
+  }
+  /* ayar ekranında kısa örnek: parmak durunca bir kez */
+  var ornZ = 0, ornB = null; function ornek(a) {
+    if (KAPALI || !calisir()) return; if (a !== 'anlatici') { cal('para', { sabit: true, ara: .15 }); return; } if (soz) return; if (ornB) { sozCal(ornB); return; }
+    var P = window.SES_ANLATICI, k = P && ['yeniesya1', 'ov1', 'ov2', 'sis1'].filter(function (x) { return P[x]; })[0]; if (k) coz(P[k].b, 24000).then(function (b) { ornB = b; if (b && !soz) sozCal(b); });
+  }
+  function ayarDegisti(v) {
+    if (!v || !YOL[v.ad]) return; if (v.ad === 'ses.ana') { if (duzey(v.ad) > 0) { sonAna = duzey(v.ad); if (!acikMi) { acik(true); return; } } } uygula(v.ad);
+    if (v.ad === 'ses.anlatici' && duzey(v.ad) > 0 && window.AYAR_EKRAN && AYAR_EKRAN.acik && window.KAYIP && KAYIP.durumu === 'mola') { clearTimeout(ornZ); ornZ = setTimeout(function () { if (AYAR_EKRAN.acik) ornek('anlatici'); }, 260); }   // molada anlatıcı durur, örneği buradan; öteki örnekler ayar_ekran.js'te
+  }
 
   /* ---------- deneme: hoparlöre gitmeden çıkan sesi topla ---------- */
   var kay = null;
@@ -142,9 +162,10 @@
   var SES = window.SES = {
     kapali: KAPALI, hazir: KAPALI ? undefined : false, sessiz: sessiz, ac: ac, acik: acik, ayarla: acik, cal: cal, surekli: surekli, nota: function (i, o) { o = o || {}; return cal('nota', { nota: i, guc: o.guc === undefined ? .8 : o.guc, gecik: o.gecik, pan: o.pan, x: o.x }); }, yerAc: yerAc,
     sustur: function (ad) { if (sur[ad]) sur[ad].son = -9; if (c) canli.forEach(function (z) { if (z.ad === ad) try { yak(z.k.gain, 0, .05); z.s.stop(c.currentTime + .35); } catch (e) { } }); },
-    baglam: function () { return calisir() ? c : null; }, muzikYolu: function () { return N.muzik; }, sozYolu: function () { return N.soz; }, sozCal: sozCal, sozSus: sozSus, coz: coz, betik: betik, kaydet: kaydet, olaylar: KAYIT ? [] : null, var: function (ad) { return !!(cesit(ad) || BASKA[ad] && cesit(BASKA[ad])); }, hazirla: hazirla, birak: birak,
-    get durumu() { return { baglam: c && c.state, hz: c && c.sampleRate, ses: canli.length, surekli: Object.keys(sur), tampon: Object.keys(T).length, cozulu: +Object.keys(T).reduce(function (s, a) { return s + T[a].duration; }, 0).toFixed(1), diyar: bol, soz: !!soz, kisik: ms.m, gizli: gizli, acik: acikMi, muzik: window.MUZIK && MUZIK.durumu }; }
+    baglam: function () { return calisir() ? c : null; }, muzikYolu: function () { return N.muzik; }, sozYolu: function () { return N.soz; }, ornek: ornek, sozCal: sozCal, sozSus: sozSus, coz: coz, betik: betik, kaydet: kaydet, olaylar: KAYIT ? [] : null, var: function (ad) { return !!(cesit(ad) || BASKA[ad] && cesit(BASKA[ad])); }, hazirla: hazirla, birak: birak,
+    get durumu() { return { baglam: c && c.state, hz: c && c.sampleRate, ses: canli.length, surekli: Object.keys(sur), tampon: Object.keys(T).length, cozulu: +Object.keys(T).reduce(function (s, a) { return s + T[a].duration; }, 0).toFixed(1), diyar: bol, soz: !!soz, kisik: ms.m, duzey: c && { ana: N.ana.gain.value, muzik: N.aMuz.gain.value, efekt: N.aEf.gain.value, anlatici: N.aSoz.gain.value, mKis: N.mKis.gain.value }, gizli: gizli, acik: acikMi, muzik: window.MUZIK && MUZIK.durumu }; }
   };
+  sonAna = duzey('ses.ana') || 1; if (window.OLAY) OLAY.on('ayar', ayarDegisti);
   if (KAPALI) return;
   document.addEventListener('visibilitychange', function () { gizle(document.hidden); }); addEventListener('pagehide', function () { gizle(true); }); addEventListener('pageshow', function () { gizle(document.hidden); });
   ['pointerdown', 'pointerup', 'touchend', 'keydown'].forEach(function (a) { addEventListener(a, function () { if (!c || c.state !== 'running') { if (gizli && !document.hidden) gizli = false; ac(); } }, { capture: true, passive: true }); });

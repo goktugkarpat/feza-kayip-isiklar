@@ -97,10 +97,23 @@
   MV.ctx = { cizici: r, sahne: sahne, kamera: kamera, dtGercek: 0 };
   window.SAHNE = { sahne: sahne, kamera: kamera, cizici: r, renderer: r, tuval: r && r.domElement, ekle: function (o) { sahne.add(o); return o; }, cikar: function (o) { sahne.remove(o); },
     baska: null };   // SAHNE.baska = {sahne, kamera} → ekrana oyun yerine bu çizilir (masal kitabı, harita); null → oyun
+  /* ---------- görüntü düzeyi (AYAR 'grafik'), oyun sürerken değişir ----------
+     MV.graf = {ad, sus: küçük süs payı 0..1, toz: uçuşan parıltı payı, parilti: 0 yalnız alev | 1 haleler | 2 ışık huzmeleri de, golge: 1 yumuşak leke | 2 gerçek gölge, esik: uzaktaki karakterin sadeleşme katı (iPad)} · değişince OLAY 'grafik'
+     oto: eskiden beri olan davranış (tam netlik; iPad yavaşlarsa netlik kendiliğinden iner). Ötekilerde netlik sabittir. */
+  var GRAF = { oto: { sus: 1, toz: 1, parilti: 2, golge: 1, esik: 1 }, dusuk: { sus: .45, toz: .4, parilti: 0, golge: 1, esik: 1.7 }, orta: { sus: .75, toz: .7, parilti: 1, golge: 1, esik: 1.25 }, yuksek: { sus: 1, toz: 1, parilti: 2, golge: 2, esik: .75 } };
+  for (var ga in GRAF) GRAF[ga].ad = ga; MV.graf = GRAF.oto;
+  function oran() {
+    var t = Math.min(devicePixelRatio || 1, MV.pc ? 3 : 2), a = MV.graf.ad; if (a === 'dusuk') return Math.max(Math.min(t, .7), t * .6); if (a === 'orta') return Math.max(Math.min(t, .85), t * .8);
+    if (a === 'yuksek') return MV.pc ? Math.max(t, Math.min(3, Math.max(1.5, t * 1.25), Math.sqrt(12e6 / Math.max(1, MV.en * MV.boy)))) : t; return t * MV.kalite;
+  }
+  /* yalnız netlik değişir (kamera ve ekran düzeni yerinde kalır); tuval boşaldığı için aynı anda yeniden çizilir, siyah kare görünmez */
+  function netlik() { if (!r || !MV.en || MV.kayip) return; var o = oran(); if (Math.abs(r.getPixelRatio() - o) < 1e-4) return; r.setPixelRatio(o); if (MV.hazir && !(MV.kapali && !SAHNE.baska)) KAYIP.ciz(); }
+  function grafKur() { var g = GRAF[window.AYAR ? AYAR.oku('grafik') : 'oto'] || GRAF.oto; if (g === MV.graf) return; MV.graf = g; MV.kalite = 1; UY.i = UY.n = UY.top = UY.once = UY.iyi = UY.dene = 0; UY.ara = 20; UY.bekle = 2; OLAY.emit('grafik', g); netlik(); }
+  OLAY.on('ayar', function (v) { if (v && v.ad === 'grafik') grafKur(); });
   function boyut() {
     var w = MV.en = kap.clientWidth || innerWidth, h = MV.boy = kap.clientHeight || innerHeight;
     if (MV.ekranOlcu) MV.ekranOlcu.value.x = h; kamera.aspect = w / h; kamera.updateProjectionMatrix(); guvenliOlc();
-    if (r) { r.setPixelRatio(Math.min(devicePixelRatio || 1, MV.pc ? 3 : 2) * MV.kalite); r.setSize(w, h, false); }
+    if (r) { r.setPixelRatio(oran()); r.setSize(w, h, false); }
     for (var i = 0; i < S.length; i++) if (S[i].s.boyut && S[i].hazir) try { S[i].s.boyut(w, h); } catch (e) { hata(S[i].ad + '.boyut', e); }
   }
 
@@ -137,7 +150,7 @@
     ciz: function () { modulKare(); if (r && !MV.kayip) try { var bs = SAHNE.baska; r.info.autoReset = true; if (bs && bs.kamera && bs.sahne) { if (bs.kamera.isPerspectiveCamera && Math.abs(bs.kamera.aspect - MV.en / MV.boy) > 1e-3) { bs.kamera.aspect = MV.en / MV.boy; bs.kamera.updateProjectionMatrix(); } r.render(bs.sahne, bs.kamera); } else r.render(sahne, kamera); SAY.c = r.info.render.calls; SAY.u = r.info.render.triangles; } catch (e) { hata('ciz', e); } },
     bilgi: function () {
       var o = { durum: KAYIP.durumu }; Object.assign(o, bilgiOyun());
-      o.hatalar = MV.hatalar.slice(); o.eksik = MV.eksik.slice(); o.fps = Math.round(fps); o.cizim = SAY.c; o.ucgen = SAY.u; o.doku = r ? r.info.memory.textures : 0; o.kalite = MV.kalite; o.t = +ZAMAN.t.toFixed(2);
+      o.hatalar = MV.hatalar.slice(); o.eksik = MV.eksik.slice(); o.fps = Math.round(fps); o.cizim = SAY.c; o.ucgen = SAY.u; o.doku = r ? r.info.memory.textures : 0; o.kalite = MV.kalite; o.grafik = MV.graf.ad; o.netlik = r ? r.getPixelRatio() : 0; o.t = +ZAMAN.t.toFixed(2);
       o.sistemler = S.map(function (k) { return k.ad; }); return o;
     }
   };
@@ -162,9 +175,9 @@
   /* Yavaşlayınca netlik bir basamak iner (en çok 1,5 sn'de bir), 20 sn düzgün akarsa bir basamak geri çıkmayı dener; tutmazsa hemen iner ve sonraki deneme iki kat geç olur (en çok 5 dk).
      İnmek işe yaramıyorsa (iPad düşük güç kipi 30 kare verir) netlik geri gelir, 1 dk dokunulmaz. */
   var BAS = [1, .92, .85, .78, .72], UY = MV.uyar = { i: 0, n: 0, top: 0, bekle: 2, once: 0, iyi: 0, ara: 20, dene: 0 };
-  function uyarBas(i, bekle) { UY.i = i; MV.kalite = BAS[i]; UY.bekle = bekle; UY.n = UY.top = UY.iyi = 0; boyut(); }
+  function uyarBas(i, bekle) { UY.i = i; MV.kalite = BAS[i]; UY.bekle = bekle; UY.n = UY.top = UY.iyi = 0; netlik(); }
   function uyarla(dt) {
-    if (MV.pc || bek.length || !/^(oyun|dev)$/.test(KAYIP.durumu)) return; if (dt > .1) { UY.n = UY.top = 0; return; }
+    if (MV.pc || MV.graf.ad !== 'oto' || bek.length || !/^(oyun|dev)$/.test(KAYIP.durumu)) return; if (dt > .1) { UY.n = UY.top = 0; return; }
     if (UY.bekle > 0) { UY.bekle -= dt; return; } UY.n++; UY.top += dt; if (UY.dene > 0) UY.dene -= dt; if (UY.top < 1.5) return;
     var o = UY.top / UY.n, sn = UY.top; UY.n = UY.top = 0;
     if (UY.once) { var e = UY.once; if (o > .0195 && o > e * .97 && UY.i === BAS.length - 1) { UY.once = 0; uyarBas(0, 60); return; } if (o <= .0195) UY.once = 0; }
@@ -207,7 +220,7 @@
   KAYIP.basla = async function () {
     if (basladi) return; basladi = true; document.addEventListener('visibilitychange', function () { if (MV.kayip) yenile(); }); if (!r) return yenile();
     if (navigator.serviceWorker && navigator.serviceWorker.controller) internetsiz();
-    hazirla(); var L = M.concat(S), i; yuk(.35);
+    grafKur(); hazirla(); var L = M.concat(S), i; yuk(.35);
     for (i = 0; i < L.length; i++) { await MV.nefes(3); await kurBir(L[i]); if (MV.derle) MV.derle(sahne).catch(function (e) { hata('derleme', e); }); yuk(.36 + .24 * (i + 1) / L.length); }
     for (i = 0; i < MV.hazirlik.length; i++) { await MV.nefes(0); try { await sinirli(MV.hazirlik[i](MV.ctx), 'hazırlık ' + i); } catch (e) { hata('hazırlık', e); } yuk(.6 + .05 * (i + 1) / MV.hazirlik.length); }
     await MV.nefes(0); boyut(); if (MV.isit) try { await sinirli(MV.isit(function (k) { yuk(.65 + .33 * k); }), 'ısıtma'); } catch (e) { hata('ısıtma', e); } if (MV.kayip) return;
@@ -223,15 +236,26 @@
     /* zaman damgası titremesini düzelt (60 Hz'e yakınsa tam 1/60 ver, farkı yavaşça öde). Kare süresi eşit parçalara bölünür: her ekranda (60/120 Hz) kare başına düzgün ilerler.
        iPad 120 Hz verir ve kareler yetişmezse her ikinci kare atlanır → düzenli 60. */
     var son = 0, borc = 0, yari = false, tek = false, yavas = 0, hizli = 0;
+    /* kare sınırı (AYAR 'kareSinir': 60 | 120 | limitsiz): erken gelen ekran karesi çizilmeden geçilir. Ekranın kendi süresi (EK) son 48 karenin hızlılarından ölçülür.
+       Sınır ekran süresinin tam katıysa her k. kare çizilir (kayma birikmez, 60 Hz ekranda 60 seçiliyken kare kaçmaz); değilse (144 Hz'de 60) birikimli saatle ortalama tutturulur. */
+    var sinir = 0, sonraki = 0, tam = true, EK = 0, eN = 0, eT = 0, E = new Float32Array(48), Es = new Float32Array(48);
+    function sinirOku() { var s = window.AYAR && AYAR.oku('kareSinir'); sinir = s === '60' || s === '120' ? 1000 / +s : 0; sonraki = 0; yari = tek = false; yavas = hizli = 0; }
+    OLAY.on('ayar', function (v) { if (v && v.ad === 'kareSinir') sinirOku(); }); sinirOku();
+    function erken(t) {
+      var a = t - eT; eT = t; if (a > 1 && a < 60) { E[eN++ % 48] = a; if (eN === 12 || eN % 48 === 0) { var n = Math.min(eN, 48), q, i; for (i = 0; i < 48; i++) Es[i] = i < n ? E[i] : 1e3; Es.sort(); q = Es[n >> 2]; for (var o = 0, m = 0, j = 0; j < n; j++) if (Es[j] > q * .7 && Es[j] < q * 1.4) { o += Es[j]; m++; } EK = o / m; q = sinir / EK; tam = q < 1.04 || Math.abs(q - Math.round(q)) < .04 * q; } }
+      if (!sinir || !EK || !son) return false; if (tam) { sonraki = 0; return t - son < sinir - EK * .5; }
+      if (!sonraki || t - sonraki > sinir) sonraki = t; if (t < sonraki - 1) return true; sonraki += sinir; return false;
+    }
+    MV.kareSinir = function () { return { sinir: sinir, ekran: EK, tam: tam }; };   // deneme
     (function dongu(t) {
       requestAnimationFrame(dongu); if (document.hidden || MV.kayip) { son = 0; borc = 0; if (bek.length) iste(); return; } donguT = performance.now();
-      if (yari && (tek = !tek)) return;
+      if (erken(t)) return; if (yari && (tek = !tek)) return;
       var ham = son ? (t - son) / 1000 : ADIM; son = t; if (ham <= 0) return;
-      if (!MV.pc && !yari) { if (ham < .0105) hizli++; else if (ham < .03) { if (hizli > 60 && ++yavas > 40) yari = true; } if (hizli > 1200) { hizli = 61; yavas = 0; } }
+      if (!MV.pc && !yari && (tam || !sinir)) { if (ham < .0105) hizli++; else if (ham < .03) { if (hizli > 60 && ++yavas > 40) yari = true; } if (hizli > 1200) { hizli = 61; yavas = 0; } }
       fN++; fT += ham; if (fT >= 1) { fps = fN / fT; fN = fT = 0; }
-      var dt = Math.min(ham, 1 / 20); if (Math.abs(ham - ADIM) < .0035) { borc += ham - ADIM; var o = borc * .08; borc -= o; dt = ADIM + o; if (Math.abs(o) < 3e-4) dt = ADIM; }
+      var dt = Math.min(ham, 1 / 20); if ((tam || !sinir) && Math.abs(ham - ADIM) < .0035) { borc += ham - ADIM; var o = borc * .08; borc -= o; dt = ADIM + o; if (Math.abs(o) < 3e-4) dt = ADIM; }
       var T = dt * B.hiz, n = Math.max(1, Math.ceil(T / ADIM - .05)); for (var i = 0; i < n; i++) ilerle(T / n);
-      herKare(dt); if (MV.kapali && !SAHNE.baska) return; KAYIP.ciz(); uyarla(ham); if (bek.length) uyandir();   // bölüm perdesi altında arkası çizilmez: bütün güç hazırlığa
+      herKare(dt); if (MV.kapali && !SAHNE.baska) return; KAYIP.ciz(); if (MV.kareSay) MV.kareSay(t); uyarla(ham); if (bek.length) uyandir();   // bölüm perdesi altında arkası çizilmez: bütün güç hazırlığa
     })(0);
   }
 })();

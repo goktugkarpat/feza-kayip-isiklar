@@ -1,6 +1,8 @@
 /* 7. diyar: KAYIP KÜTÜPHANE. Kalp salonunun çevresinde yükselen sarmal; uçurumlar kitap dolu raf, yollar halı. Nesneler: src/dekor_kitap.js. Sahibi: b_kitap */
 (function () {
   'use strict';
+  /* zor kip: alana fazladan dalga; okunurken bakılır, ayar oyun ortasında değişebilir */
+  function zorDalga(a, ek) { var n = a.dalga, z = n.concat(ek); Object.defineProperty(a, 'dalga', { get: function () { return window.ZORLUK && ZORLUK.zorMu ? z : n; }, enumerable: true, configurable: true }); return a; }
   var PI = Math.PI, sin = Math.sin, cos = Math.cos, hyp = Math.hypot, G = window.ZEMIN ? ZEMIN.g3 : function () { return 'vec3(1.)'; };
   /* ---------- yer ---------- */
   var ALAN = [['a0', 0, 0, 7, 6, 0], ['a1', 23, -13, 9, 8, .8], ['a2', 41, -36, 9, 8, 1.6], ['a3', 39, -63, 9, 8, 2.4], ['a4', 13, -84, 10, 8, 3.2], ['fn', -13, -80, 6, 5, 3.8], ['g1', -43, -72, 5, 4.5, 4.4], ['a5', -31, -57, 9, 8, 4.4], ['dev', 4, -42, 9.2, 9, 5], ['beden', 4, -59.5, 15.5, 8.6, 5]].map(function (q) { return { ad: q[0], tur: 'elips', x: q[1], z: q[2], rx: q[3], rz: q[4], y: q[5], dalga: .05 }; });
@@ -103,12 +105,12 @@
     yol: [{ x: 36.6, z: -20.6, r: 3.2, n: 1 }, { x: 30, z: -77.6, r: 3.2, n: 2 }, { x: -18.4, z: -47.8, r: 3.2, n: 3 }],
     alanlar: [
       { ad: 'a0', x: 0, z: -.6, r: 5, kapi: kapi(0, 'a0', .5), dalga: dalga('A1') },
-      { ad: 'a1', x: 23, z: -13, r: 6.4, kapi: kapi(1, 'a1', .5), dalga: dalga('A2|A3|A4') },
+      zorDalga({ ad: 'a1', x: 23, z: -13, r: 6.4, kapi: kapi(1, 'a1', .5), dalga: dalga('A2|A3|A4') }, dalga('A3 B2')),
       { ad: 'a2', x: 41, z: -36, r: 6.4, kapi: kapi(2, 'a2', .5), dalga: dalga('B2|A2 B2|A4|A2 B3') },
-      { ad: 'a3', x: 39, z: -63, r: 6.4, kapi: kapi(3, 'a3', .5), dalga: dalga('C2|B2 C2|A3 B1|A2 C3') },
-      { ad: 'a4', x: 13, z: -84, r: 6.8, kapi: kapi(4, 'a4', .5), dalga: dalga('A3 C2|B3 D2|A2 B2 C1 D1') },
+      { ad: 'a3', x: 39, z: -63, r: 6.4, kapi: kapi(3, 'a3', .5), dalga: dalga('C2|B2 C2|A3 B1|A2 C3|B2 C2') },
+      zorDalga({ ad: 'a4', x: 13, z: -84, r: 6.8, kapi: kapi(4, 'a4', .5), dalga: dalga('A3 C2|B3 D2|A2 B2 C1 D1') }, dalga('B2 C2 D2')),
       { ad: 'fn', x: -13, z: -80, r: 4, dinlen: true },
-      { ad: 'a5', x: -31, z: -57, r: 6.6, dalga: dalga('B2 C3|A4 D1|A3 D2'), seckin: 'murekkep' }],
+      zorDalga({ ad: 'a5', x: -31, z: -57, r: 6.6, dalga: dalga('B2 C3|A4 D1|A3 D2|B2 D2'), seckin: 'murekkep' }, dalga('A2 C2 D2'))],
     sandiklar: [{ x: 45.2, z: -60.4, tur: 'gumus', icerik: 'yildiz' }, { x: 6.6, z: -80, tur: 'tahta', icerik: null }, { x: -43.4, z: -72.6, tur: 'gizli', icerik: null }],
     comlekler: [[-3.4, 1.6], [-4.1, .8], [3.6, 2.4], [17.2, -9.8], [16.6, -10.7], [28.6, -8.6], [29.4, -9.3], [35, -39.8], [34.6, -38.8], [47, -32.6], [33, -66.6], [32.6, -65.6], [33.6, -58.4], [20.4, -81.6], [20.8, -86.4], [5.4, -87.4], [6.1, -88.2], [-9.6, -82.8], [-36.8, -53], [-37.4, -54], [-25, -61.4], [-2.4, -37.6], [-1.6, -36.8], [10.4, -37], [9.6, -36.2], [-26.4, -52.4]],
     fenerler: [[-13, -81.2]],

@@ -111,9 +111,9 @@
     const kat = n / 10, dal_ = n === 2 ? .085 : n === 3 ? .035 : 0, w = t => { const a = (n === 1 ? .50 : .64) + .10 * kat, u = t < a ? 0 : (t - a) / (1 - a), bel = .80 - .06 * kat; return o.W * (t < .5 ? bel + (1 - bel) * yum(.05, .5, t) + (n > 3 ? .16 * (1 - yum(0, .10, t)) : 0) : 1) * pow(max(0, 1 - pow(u, (n === 1 ? 1.35 : 1.9) - .45 * kat)), n ? .74 + .10 * kat : .5) * (1 + dal_ * sin(t * 19) * yum(0, .1, t) * (1 - yum(.72, .95, t))) + .002; };
     y.ek(agiz({ y0: o.y0, y1: o.y1, w, d: t => (.052 + .0012 * n) * pow(max(0, 1 - pow(max(0, (t - .72) / .28), 2.2)), .5) + .004, oyuk: n > 1, c: n ? undefined : t => .012 * sin(t * 5), n: n ? 40 : 22 }), { tur: 'agiz', renk: R });
     /* kabza: sargı, topuz */
-    const kb = .046 + .0006 * n, ky = -.20 - .004 * n; y.ek(L([[kb * .9, ky], [kb * 1.08, (ky + .08) / 2], [kb * .92, .08]], { n: 8, k: 12, v: n ? 5 : 4 }), { tur: 'sargi', renk: [SAP[n], '#' + new THREE.Color(SAP[n]).lerp(new THREE.Color('#fff'), .28).getHexString()] });
+    const kb = .034 + .0005 * n, ky = -.20 - .004 * n; y.ek(L([[kb * .9, ky], [kb * 1.08, (ky + .08) / 2], [kb * .92, .08]], { n: 8, k: 12, v: n ? 5 : 4 }), { tur: 'sargi', renk: [SAP[n], '#' + new THREE.Color(SAP[n]).lerp(new THREE.Color('#fff'), .28).getHexString()] });
     const bilezik = (h, r, renk, e = .013) => y.ek(L([[r * .7, -e], [r, -e * .8], [r * 1.05, 0], [r, e * .8], [r * .7, e]], { keskin: true, k: 14 }), { tur: 'altin', renk, k: [0, h, 0] });
-    if (n > 2) { bilezik(ky, kb * 1.45, ALT); bilezik(.066, kb * 1.45, ALT); } if (n > 4) bilezik((ky + .08) / 2, kb * 1.28, '#fff0c0', .009);
+    if (n > 2) { bilezik(ky, kb * 1.45, ALT); bilezik(.066, kb * 1.45, ALT); } if (n > 4) bilezik(ky + .042, kb * 1.28, '#fff0c0', .009);
     const ty = ky - .045;
     if (n < 2) y.ek(O(.060, { ez: [1, .92, 1] }), { tur: 'tahta', renk: K2, k: [0, ty, 0] });
     else if (n < 4) { y.ek(L([[.03, .05], [.066, .012], [.05, -.02], [.02, -.04]], { k: 12, n: 8 }), { tur: 'oyma', renk: K2, k: [0, ty + .01, 0] }); y.ek(O(.042), { tur: 'isik', renk: ['#ffd8e8', '#ffffff'], k: [0, ty - .040, 0] }); }

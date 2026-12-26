@@ -1,4 +1,4 @@
-/* Ganimet: havaya fışkırır, seker, ışığıyla parlar, Feza'ya uçar; yeni eşyada ekranın altında tek büyük "tak!" kartı (tek dokunuş). Sahibi: esya.
+/* Ganimet: havaya fışkırır, seker, ışığıyla parlar, Feza'ya uçar; yeni eşyada ekranın altında "tak!" kartı: büyük eşya resmi + artan her özellik için simge, "5 → 6" ve yeşil ok (tek dokunuş; sayılar ESYA.fark'tan). Sahibi: esya.
    GANIMET.sac({x,z,kaynak:'dusman'|'seckin'|'sandik'|'dev'|'comlek', bolum, tur, altin, icerik:kod|'*toz'}) — sandikta tur:'tahta'|'gumus'|'altin'|'gizli'; icerik yalnız öneri
    GANIMET.koy(kod|'*toz',x,z) · GANIMET.para(x,z,n) · GANIMET.kalp(x,z) · GANIMET.kart(kod) · GANIMET.topla() (yerdekiler uçup gelir) · GANIMET.temizle() (yerde kalan eşya yine de çantaya girer) · GANIMET.sec(diyar) → sıradaki kod | '*toz' (yıldız tozu) | null
    Düşme planı (PLAN §4.2): her diyarın TEK eşyası a3 sandığından; kaçırılırsa a5 bitince ya da koruyucudan sonra kendiliğinden gelir. Öteki sandık ve gizli köşe: yıldız tozu (takılı eşya parlar).
@@ -56,7 +56,7 @@
     else if (tur === 'kalp') { const f = F(); if (f && f.iyi) f.iyi(1); ses('kalp'); V.x = o.x; V.y = o.y; V.z = o.z; ef('kalp', V); }
   }
   function gelen(kod) {
-    if (kod === TOZ) { const e = ESYA.buyut(), f = F(); if (!e) return al('para', null, 5); if (f) { V.x = f.x; V.y = f.y || 0; V.z = f.z; ef('isikSut', V, '#ffd23a', { sure: .9, boy: 3.6, en: .7 }); V.y += .8; ef('patla', V, { tur: 'yildiz', boy: 1.3 }); } OLAY.emit('ganimet', { toz: e }); sira.push(TOZ + e.kod); return; }
+    if (kod === TOZ) { const e = ESYA.buyut(), f = F(); if (!e) return al('para', null, 5); if (f) { V.x = f.x; V.y = f.y || 0; V.z = f.z; ef('isikSut', V, '#ffd23a', { sure: .9, boy: 3.6, en: .7 }); V.y += .8; ef('patla', V, { tur: 'yildiz', boy: 1.3 }); } OLAY.emit('ganimet', { toz: e }); sira.push(TOZ + e.kod + '|' + ESYA.toplam().goster.savunma); return; }
     const f = F(), r = ESYA.ver(kod), n = r.e.nadir; ses(n >= 3 ? 'esyaNadir' : 'esya'); if (f) { V.x = f.x; V.y = (f.y || 0) + .1; V.z = f.z; ef('halka', V, { boy: 1.3, renk: rk(r.e), yatik: true, sure: .4 }); V.y += .9; ef('kivilcim', V, { renk: rk(r.e), n: 9 }); }
     OLAY.emit('ganimet', { e: r.e, yeni: r.yeni }); if (r.yeni || r.daha) sira.push(kod); if (window.ARAYUZ && ARAYUZ.parlat) ARAYUZ.parlat('canta');
   }
@@ -76,11 +76,30 @@
 
   /* ═════════ "tak!" kartı: oyunu durdurmaz ═════════ */
   const sira = []; let kart = null, K = null, ara = 0;
-  function kartKur() { K = document.createElement('div'); K.id = 'tak'; document.body.appendChild(K); K.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (kart && !kart.bitti) giy(true); }); }
+  const EK = `body #tak{width:auto;height:auto;margin:0;transform:translateX(-50%);--y:calc(var(--k)*.31)}
+body #tak.acik{display:flex;align-items:center;gap:calc(var(--k)*.13);padding:calc(var(--k)*.09);max-width:94vw;border-radius:calc(var(--k)*.22);background:linear-gradient(#fffdf6,#ffefcb);box-shadow:0 0 0 2px #e6bd70,0 10px 26px #3a1d5a59;animation:ek-gel .42s cubic-bezier(.2,1.5,.4,1) both}
+body #tak.acik.git{animation:ek-git .28s ease-in both}body #tak.acik.kac{animation:ek-git .3s ease-in both}
+@keyframes ek-gel{from{transform:translate(-50%,120%) scale(.6)}to{transform:translate(-50%,0)}}@keyframes ek-git{from{transform:translate(-50%,0)}to{transform:translate(-50%,-30%) scale(1.12);opacity:0}}
+body #tak .ek-res{position:relative;flex:none;width:var(--k);height:var(--k)}body #tak .cn-kare{animation:none}body #tak .cn-roz{display:none}
+body #tak .ek-say{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--k)*.035);padding-right:calc(var(--k)*.06)}
+body #tak .ek-sat{display:flex;align-items:center;height:var(--y);gap:calc(var(--k)*.06);font:800 calc(var(--y)*.82)/1 ui-rounded,"SF Pro Rounded","Baloo 2",Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#4a2a63;animation:ek-sat .3s ease-out both}
+body #tak .ek-sat svg{width:var(--y);height:var(--y);flex:none}body #tak .ek-sat i{font-style:normal;color:#a08bab;min-width:1.15em;text-align:right}body #tak .ek-sat svg.ek-ok{width:calc(var(--y)*.62);height:calc(var(--y)*.62)}
+body #tak .ek-sat b{color:#1f9a3c;font-size:1.22em;min-width:1.15em;text-align:center;animation:ek-pat .42s .5s cubic-bezier(.2,1.8,.4,1) both}body #tak .ek-sat svg.ek-yuk{width:calc(var(--y)*.8);height:calc(var(--y)*.8);animation:ek-yuk .8s ease-in-out infinite}
+@keyframes ek-sat{from{opacity:0;transform:translateX(-18px)}}@keyframes ek-pat{from{transform:scale(.2);opacity:0}}@keyframes ek-yuk{50%{transform:translateY(-14%)}}`,
+    OK1 = '<svg class="ek-ok" viewBox="0 0 100 100"><path d="M10 50H82M54 20L86 50L54 80" fill="none" stroke="#b79fc4" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>', OK2 = '<svg class="ek-yuk" viewBox="0 0 100 100"><path d="M50 8L90 52H66V92H34V52H10Z" fill="#43c95c" stroke="#1b7a33" stroke-width="7" stroke-linejoin="round"/></svg>';
+  const satirlar = R => R.length ? '<div class="ek-say">' + R.map((r, i) => `<div class="ek-sat" style="animation-delay:${.12 + i * .1}s" data-ad="${r.ad}">${ESYA.simge(r.ad)}<i>${r.eski}</i>${OK1}<b>${r.yeni}</b>${OK2}</div>`).join('') + '</div>' : '';
+  function kartKur() { const st = document.createElement('style'); st.textContent = EK; document.head.appendChild(st); K = document.createElement('div'); K.id = 'tak'; document.body.appendChild(K); K.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (kart && !kart.bitti) giy(true); }); }
   function goster(kod) {
-    if (!K) kartKur(); const toz = kod.startsWith(TOZ); if (toz) kod = kod.slice(TOZ.length); const e = ESYA.liste[kod], sv = CANTA.svg, kc = Math.min(innerWidth, innerHeight) < 560, k = kc ? 96 : 168; K.className = ''; K.style.setProperty('--k', k + 'px'); K.style.bottom = (MV.guvenli ? MV.guvenli.altPx : 64) + (kc ? 12 : 34) + 'px';
-    const daha = !toz && ESYA.daha(e) > 0, dz = toz ? (ESYA.kayit(kod) || {}).duzey | 0 : 0; K.innerHTML = `<div class="tk-isin">${sv('isin')}</div><div class="cn-kare${daha ? ' daha' : ''}"></div><div class="tk-halka"></div>` + (!toz && ders('tak') < 3 ? `<div class="cn-el">${sv('el')}</div>` : ''); CANTA.kareYap(K.querySelector('.cn-kare'), e, { daha, duzey: dz }); void K.offsetWidth; K.classList.add('acik');
+    if (!K) kartKur(); const toz = kod.startsWith(TOZ); let ts = 0; if (toz) { const p = kod.slice(TOZ.length).split('|'); kod = p[0]; ts = +p[1] || 0; } const e = ESYA.liste[kod], sv = CANTA.svg, kc = Math.min(innerWidth, innerHeight) < 560, k = kc ? 80 : 156; K.className = ''; K.style.setProperty('--k', k + 'px'); K.style.bottom = (MV.guvenli ? MV.guvenli.altPx : 64) + (kc ? 12 : 34) + 'px';
+    const daha = !toz && ESYA.daha(e) > 0, dz = toz ? (ESYA.kayit(kod) || {}).duzey | 0 : 0; const R = toz ? ts ? [{ ad: 'savunma', eski: ts - 1, yeni: ts }] : [] : daha ? ESYA.fark(e.kod).filter(r => r.artis > 0) : [];
+    K.innerHTML = '<div class="ek-res"><div class="cn-kare"></div>' + (!toz && ders('tak') < 3 ? `<div class="cn-el">${sv('el')}</div>` : '') + '</div>' + satirlar(R); CANTA.kareYap(K.querySelector('.cn-kare'), e, { daha, duzey: dz }); void K.offsetWidth; K.classList.add('acik'); yerles();
     kart = { kod, e, t: 0, daha, toz, bitti: false }; ses(toz || e.nadir >= 3 ? 'esyaNadir' : 'esya'); if (toz) { const f = F(); if (f && f.durum === 'serbest' && f.anim && !(f.hiz > .5)) f.anim('kaldir'); soz('toz1'); } else soz('yeniesya1');
+  }
+  /* kart ortada durur; sağ alttaki düğmelerin (iksir, yetenek, kılıç) üstüne binecekse yalnız gerektiği kadar sola kayar */
+  function yerles() {
+    const w = K.offsetWidth, h = K.offsetHeight, ust = innerHeight - parseFloat(K.style.bottom) - h; let x = innerWidth / 2, sag = innerWidth - 10;
+    for (const d of document.querySelectorAll('.ar-d')) { const l = d.offsetLeft, u = d.offsetTop; if (d.offsetWidth && l > innerWidth * .4 && u + d.offsetHeight > ust - 8 && u < ust + h + 8) sag = Math.min(sag, l - 12); }   // offset: gizliyken küçülmüş iksir düğmesinin yeri de sayılır
+    K.style.left = Math.round(Math.max(w / 2 + 10, Math.min(x, sag - w / 2))) + 'px';
   }
   const dersS = {}; function ders(a) { dersS[a] = (dersS[a] || 0) + 1; return dersS[a]; }
   function giy(elle) {
@@ -92,7 +111,7 @@
     if (!kart) { if (ara > 0) ara -= dt; else if (sira.length && !(window.DERS && DERS.mesgul) && /^(oyun|dev)$/.test(KAYIP.durumu)) goster(sira.shift()); return; }
     if (KAYIP.durumu === 'canta' || KAYIP.durumu === 'mola') { K.style.visibility = 'hidden'; if (!kart.bitti && KAYIP.durumu === 'canta') { kart = null; K.className = ''; } return; } K.style.visibility = ''; kart.t += dt;
     if (kart.bitti) { if (kart.t > .36) { kart = null; K.className = ''; ara = .25; } return; }
-    if (kart.t > (sira.length ? 2.4 : 3.6)) { if (kart.daha && ESYA.daha(kart.e) > 0 && !ESYA.kilitli(kart.e.yuva)) giy(false); else { kart.bitti = true; kart.t = 0; K.style.setProperty('--cx', innerWidth * .42 + 'px'); K.style.setProperty('--cy', -innerHeight * .8 + 'px'); K.classList.add('kac'); if (window.ARAYUZ && ARAYUZ.parlat) ARAYUZ.parlat('canta'); } }
+    if (kart.t > (sira.length ? 2.4 : 3.6)) { if (kart.daha && ESYA.daha(kart.e) > 0 && !ESYA.kilitli(kart.e.yuva)) giy(false); else { kart.bitti = true; kart.t = 0; K.classList.add('kac'); if (window.ARAYUZ && ARAYUZ.parlat) ARAYUZ.parlat('canta'); } }
   }
   /* bölüm başlayınca o bölümün eşya resimleri boş anlarda hazırlanır: düşerken takılma olmasın */
   let isinan = null; async function isit(b) { if (isinan === b || !window.IKON || !IKON.esya) return; isinan = b; for (const k of ESYA.havuz(b)) { await MV.nefes(0); if (isinan !== b) return; doku(k); } }
@@ -113,6 +132,6 @@
   }
   async function hazirla() { const b = ESYA.bolum(); await isit(b); if (window.CANTA && CANTA.ikon) for (const k of ESYA.havuz(b)) if (!ESYA.var(k)) { await MV.nefes(0); CANTA.ikon(k, 320); } }
   /* kartın ışıltısı, halkası ve eli açılış perdesinin altında bir kez boyanır (ARAYUZ.isit) */
-  async function kartIsit(kare) { if (kart || !window.CANTA || !CANTA.kareYap) return; const e = ESYA.liste[ESYA.havuz(ESYA.bolum())[0] || 'mesebas']; if (!e) return; if (!K) kartKur(); const sv = CANTA.svg; K.style.setProperty('--k', '168px'); K.innerHTML = `<div class="tk-isin">${sv('isin')}</div><div class="cn-kare daha"></div><div class="tk-halka"></div><div class="cn-el">${sv('el')}</div>`; CANTA.kareYap(K.querySelector('.cn-kare'), e, { daha: true, duzey: 1 }); K.className = 'acik'; await kare(6); K.classList.add('git'); await kare(5); K.className = ''; K.innerHTML = ''; }
+  async function kartIsit(kare) { if (kart || !window.CANTA || !CANTA.kareYap) return; const e = ESYA.liste[ESYA.havuz(ESYA.bolum())[0] || 'mesebas']; if (!e) return; if (!K) kartKur(); const sv = CANTA.svg; K.style.setProperty('--k', '156px'); K.innerHTML = `<div class="ek-res"><div class="cn-kare daha"></div><div class="cn-el">${sv('el')}</div></div>` + satirlar(['kalp', 'savunma', 'guc'].map(ad => ({ ad, eski: 5, yeni: 6 }))); CANTA.kareYap(K.querySelector('.cn-kare'), e, { daha: true, duzey: 1 }); K.className = 'acik'; await kare(6); K.classList.add('git'); await kare(5); K.className = ''; K.innerHTML = ''; }
   window.GANIMET = { isit: ornek, kartIsit, hazirla, dokular: () => Object.values(DOKU), sac, koy, para, kalp, kart: kod => { sira.push(kod); }, sec, temizle, topla() { for (const A of [PA, KA, ES]) for (const o of A) if (o.on) o.zorla = 1; }, get yerde() { let n = 0; for (const A of [PA, KA, ES]) for (const o of A) n += o.on; return n; } };
 })();

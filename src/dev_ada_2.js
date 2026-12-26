@@ -23,7 +23,7 @@
   const EMEK = { s: 0, b: 9, k: 0, e: 0 };
   function emekAdim(d, dt) {
     if (!/^(gez|uyari|saldiri|acik|zayif)$/.test(d.durum)) return; if (EMEK.e !== d.evre) { EMEK.s = EMEK.e && EMEK.s > 42 ? 14 : 0; EMEK.e = d.evre; }
-    const g = window.GIRDI && GIRDI.yurume; EMEK.b = g && g.guc > .25 || OYUNCU.vurus ? 0 : EMEK.b + dt; if (EMEK.b < 2.5) EMEK.s += dt; EMEK.k = kis((EMEK.s - 24) / 18, 0, 1);
+    const g = window.GIRDI && GIRDI.yurume; EMEK.b = g && g.guc > .25 || OYUNCU.vurus ? 0 : EMEK.b + dt; if (EMEK.b < 2.5) EMEK.s += dt; if (window.ZORLUK && ZORLUK.yardim && !ZORLUK.yardim()) EMEK.s = 0; EMEK.k = kis((EMEK.s - 24) / 18, 0, 1);
   }
   const emekSil = () => { EMEK.s = EMEK.k = EMEK.e = 0; EMEK.b = 9; };
 
@@ -146,13 +146,13 @@
   /* ================= saldırılar ================= */
   const guvenli = i => V.tas[i].hedef > -.2;
   function enYakinTas(x, z) { let e = 1e9, b = null; V.tas.forEach((t, i) => { if (!guvenli(i)) return; const u = hyp(t.x - x, t.z - z); if (u < e) { e = u; b = t; } }); return b; }
-  const topAt = (d, x, z, r, sn) => { const el = d.h.nokta(V.sag ? 'elL' : 'elR'), q = { x, z }, m = d.alan, u = hyp(x - m.x, z - m.z); if (u > m.r - 1) { q.x = m.x + (x - m.x) / u * (m.r - 1); q.z = m.z + (z - m.z) / u * (m.r - 1); } const g = V.top[V.topI = (V.topI + 1) % V.top.length]; SAVAS.mermi({ x: el.x, y: V.y0 + 1, z: el.z, hedef: q, yay: 3.4, sure: sn * ZORLUK.uyari() + V.yardimSn, r, guc: 1, kaynak: null, gorunus: g, izli: false, renk: '#7fe6ff', itme: 1.2, bitince(a, b) { suSicra(a, b, 1.7); ses('su', { guc: .9 }); d.sarsinti(2); } }); };
+  const topAt = (d, x, z, r, sn) => { const el = d.h.nokta(V.sag ? 'elL' : 'elR'), q = { x, z }, m = d.alan, u = hyp(x - m.x, z - m.z); if (u > m.r - 1) { q.x = m.x + (x - m.x) / u * (m.r - 1); q.z = m.z + (z - m.z) / u * (m.r - 1); } const g = V.top[V.topI = (V.topI + 1) % V.top.length]; SAVAS.mermi({ x: el.x, y: V.y0 + 1, z: el.z, hedef: q, yay: 3.4, sure: max(sn * ZORLUK.uyari(), ZORLUK.zorMu ? .98 : 0) + V.yardimSn, r, guc: 1, kaynak: null, gorunus: g, izli: false, renk: '#7fe6ff', itme: 1.2, bitince(a, b) { suSicra(a, b, 1.7); ses('su', { guc: .9 }); d.sarsinti(2); } }); };
   const sapirti = { ad: 'sapirti', uyari: .8, sure: 1.25, acik: .9, bekle: 0, don: 0, ses: 'homur',
     basla(d) { V.sag = OYUNCU.x > d.alan.x; d.h.poz(V.sag ? 'saldiri1h' : 'saldiri1hR'); this.n = 0; },
-    yap(d, p) { if (d.ilk) d.h.poz(V.sag ? 'saldiri1' : 'saldiri1R'); const N = d.evre === 1 && V.tur === 0 ? 1 : 2; if (this.n < N && p > .10 + this.n * .42) { this.n++; const el = d.h.nokta(V.sag ? 'elL' : 'elR'); suSicra(el.x, el.z, 1.5); ses('dalga', { guc: .5, hiz: 1.4 }); topAt(d, OYUNCU.x + (this.n > 1 ? OYUNCU.vx * .5 : 0), OYUNCU.z + (this.n > 1 ? OYUNCU.vz * .5 : 0), 2.2, 1.15); } }, bitir(d) { d.h.poz('dalgin'); } };
+    yap(d, p) { if (d.ilk) d.h.poz(V.sag ? 'saldiri1' : 'saldiri1R'); const N = ZORLUK.zorMu ? 3 : d.evre === 1 && V.tur === 0 ? 1 : 2; if (this.n < N && p > .10 + this.n * .42) { this.n++; const el = d.h.nokta(V.sag ? 'elL' : 'elR'); suSicra(el.x, el.z, 1.5); ses('dalga', { guc: .5, hiz: 1.4 }); topAt(d, OYUNCU.x + (this.n > 1 ? OYUNCU.vx * .5 : 0), OYUNCU.z + (this.n > 1 ? OYUNCU.vz * .5 : 0), 2.2, 1.15); } }, bitir(d) { d.h.poz('dalgin'); } };
   const baloncuk = { ad: 'baloncuk', uyari: 1.0, sure: 1.5, acik: 2.6, bekle: 0, don: 0, ses: 'nefes',
     basla(d) { d.h.poz('dinle'); this.n = 0; }, uyar(d, p) { d.h.kk.yuz.agiz(.2 + .5 * p); d.h.hedef('bas', { x: 0, y: 4 + .8 * p, z: 7 - .7 * p }); },
-    yap(d, p) { if (d.ilk) d.h.hedef('bas', { x: 0, y: 3.2, z: 7.7 }); if (this.n < 3 && p > this.n * .3) { const q = d.h.nokta('burun'), b = V.balon.find(k => !k.acik); if (b) { balonAc(b, q.x + (this.n - 1) * .5, q.y, q.z, undefined); b.a = (this.n - 1) * .7; } this.n++; d.h.kk.yuz.agiz(.7); ses('baloncuk', { guc: .8, hiz: .8 + .15 * this.n }); } }, acikta(d, p) { if (p < .1) d.h.kk.yuz.agiz(.15); }, bitir(d) { d.h.poz('dur'); } };
+    yap(d, p) { if (d.ilk) d.h.hedef('bas', { x: 0, y: 3.2, z: 7.7 }); if (this.n < 3 && p > this.n * .3) { const q = d.h.nokta('burun'), b = V.balon.find(k => !k.acik); if (b) { balonAc(b, q.x + (this.n - 1) * .5, q.y, q.z, undefined); b.a = (this.n - 1) * .7; } this.n++; d.h.kk.yuz.agiz(.7); ses('baloncuk', { guc: .8, hiz: .8 + .15 * this.n }); if (ZORLUK.zorMu && this.n !== 2) topAt(d, OYUNCU.x, OYUNCU.z, 1.7, 1.4); } }, acikta(d, p) { if (p < .1) d.h.kk.yuz.agiz(.15); }, bitir(d) { d.h.poz('dur'); } };
   /* DALGA: deniz geri çekilir, yüzgeçler kalkar, güvenli taşların üstünde altın oklar zıplar */
   const dalgaS = (o) => Object.assign({ ad: 'dalga', uyari: 2.3, sure: 2.7, acik: .2, bekle: 0, don: 0, ses: 'dalga', ara: 0, isaret: null,
     basla(d) {

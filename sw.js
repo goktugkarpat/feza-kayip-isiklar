@@ -3,11 +3,12 @@
    Eski önbellekleri silerken YALNIZ 'feza-kayip-isiklar-' ile başlayanları siler (aynı sitedeki diğer oyunlara dokunmaz). */
 'use strict';
 const PREFIX = 'feza-kayip-isiklar-';
-const SURUM = '2e2a6a9337';
+const SURUM = 'a9bd65aa9b';
 const CACHE = PREFIX + 'v' + SURUM;
 const DOSYALAR = [
   './',
   'arayuz.css',
+  'ayar.css',
   'canta.css',
   'giris.css',
   'index.html',
@@ -70,6 +71,8 @@ const DOSYALAR = [
   'sesler/anlatici_vadi.js',
   'src/anlatici.js',
   'src/arayuz.js',
+  'src/ayar.js',
+  'src/ayar_ekran.js',
   'src/bolum.js',
   'src/bolum_batik.js',
   'src/bolum_bozkir.js',
@@ -158,6 +161,7 @@ const DOSYALAR = [
   'src/dusman.js',
   'src/efekt.js',
   'src/esya.js',
+  'src/fps.js',
   'src/ganimet.js',
   'src/girdi.js',
   'src/giris.js',
@@ -171,6 +175,7 @@ const DOSYALAR = [
   'src/hareket_savas.js',
   'src/hareket_sevinc.js',
   'src/harita.js',
+  'src/harita_cevre.js',
   'src/harita_maket_1.js',
   'src/harita_maket_2.js',
   'src/hiz.js',
@@ -187,6 +192,7 @@ const DOSYALAR = [
   'src/kar_piril.js',
   'src/kayit.js',
   'src/kilic.js',
+  'src/kol.js',
   'src/kukla.js',
   'src/masal.js',
   'src/masal_1.js',

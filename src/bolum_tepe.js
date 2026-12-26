@@ -2,6 +2,8 @@
    Koruyucu (s_ulu): devAlani {x:0,z:-95,r:8.5} + yol z -95→-146 (eni 12, y 7→12, dümdüz ve boş) + teras (0,-154,r9,y12); terasın kuzeyi (z<-164) boş gök: beden oraya. Kule: tanim.kuleKoy(x,z,olcek) taşır. */
 (function () {
   'use strict';
+  /* zor kip: alana fazladan dalga; okunurken bakılır, ayar oyun ortasında değişebilir */
+  function zorDalga(a, ek) { var n = a.dalga, z = n.concat(ek); Object.defineProperty(a, 'dalga', { get: function () { return window.ZORLUK && ZORLUK.zorMu ? z : n; }, enumerable: true, configurable: true }); return a; }
   var PI = Math.PI, sin = Math.sin, cos = Math.cos, T = function () { return window.DEKOR && DEKOR.tepe; };
   var ALAN = [];
   function el(ad, x, z, rx, rz, y, o) { ALAN.push(Object.assign({ ad: ad, tur: 'elips', x: x, z: z, rx: rx, rz: rz, y: y, dalga: .22 }, o)); }
@@ -96,9 +98,9 @@
     devAlani: { x: 0, z: -95, r: 8.5, yol: [[0, -95], [0, -146]], teras: { x: 0, z: -154, r: 9 } }, devKapi: { x: 0, z: -85.6, yon: PI, en: 4.2, tur: 'dev' },
     yol: [{ x: -5.2, z: -36.4, r: 6.6, n: 1 }, { x: 2.2, z: -45, r: 8.4, n: 2 }, { x: 8.2, z: -72.6, r: 7.6, n: 3 }] /* çizim yolun yanındaki boşlukta canlanır, Feza'yı örtmez */,
     alanlar: [
-      { ad: 'a1', x: 0, z: -21, r: 7, kapi: { x: -6.7, z: -27.3, yon: -2.33, en: 4 }, dalga: [[['yildizcik', 1], ['kozalak', 1]], [['kozalak', 4], ['yildizcik', 1]], [['yildizcik', 3], ['kozalak', 3]]] },
-      { ad: 'a2', x: -20, z: -40, r: 7, kapi: { x: -12.4, z: -45.6, yon: 2.2, en: 4.2 }, dalga: [[['ruyacik', 1], ['paten', 2]], [['simsekcik', 2], ['paten', 3]], [['ruyacik', 2], ['simsekcik', 2], ['paten', 2]]] },
-      { ad: 'a3', x: 5, z: -57, r: 7.4, kapi: { x: 2.9, z: -65.6, yon: PI + .15, en: 4.4 }, dalga: [[['yildizcik', 2], ['kozalak', 3]], [['ruyacik', 2], ['simsekcik', 2], ['kitapcik', 2]], [['yildizcik', 2], ['paten', 2], ['ruyacik', 2]], [['kitapcik', 2], ['simsekcik', 1], ['kozalak', 2]]], seckin: 'ruyacik' },
+      zorDalga({ ad: 'a1', x: 0, z: -21, r: 7, kapi: { x: -6.7, z: -27.3, yon: -2.33, en: 4 }, dalga: [[['yildizcik', 1], ['kozalak', 1]], [['kozalak', 4], ['yildizcik', 1]], [['yildizcik', 3], ['kozalak', 3]]] }, [[['kozalak', 3], ['paten', 2]]]),
+      zorDalga({ ad: 'a2', x: -20, z: -40, r: 7, kapi: { x: -12.4, z: -45.6, yon: 2.2, en: 4.2 }, dalga: [[['ruyacik', 1], ['paten', 2]], [['simsekcik', 2], ['paten', 3]], [['ruyacik', 2], ['simsekcik', 2], ['paten', 2]]] }, [[['yildizcik', 3], ['ruyacik', 1], ['paten', 1]]]),
+      zorDalga({ ad: 'a3', x: 5, z: -57, r: 7.4, kapi: { x: 2.9, z: -65.6, yon: PI + .15, en: 4.4 }, dalga: [[['yildizcik', 2], ['kozalak', 3]], [['ruyacik', 2], ['simsekcik', 2], ['kitapcik', 2]], [['yildizcik', 2], ['paten', 2], ['ruyacik', 2]], [['kitapcik', 2], ['simsekcik', 1], ['kozalak', 2]]], seckin: 'ruyacik' }, [[['yildizcik', 2], ['simsekcik', 2], ['ruyacik', 1]]]),
       { ad: 'fn', x: 0, z: -76, r: 4.2, dinlen: true }],
     sandiklar: [{ x: 9.8, z: -62.2, tur: 'altin', icerik: 'safakz' }, { x: 28, z: -51.8, tur: 'gizli', icerik: '*toz' }, { x: -26.2, z: -43.2, tur: 'gumus', icerik: '*toz' }],
     comlekler: [[-3.2, -1.4], [-4.0, -.6], [3.4, -1.9], [-7.2, -22.4], [-7.4, -21.3], [6.6, -24.6], [6.9, -17.2], [-26.4, -37.4], [-27, -38.3], [-14, -37.6], [9.8, -51], [8.8, -50.4], [-1.4, -61.2], [-2.2, -60.3], [30.8, -49], [25.4, -48.6], [-4.4, -76.6], [4.6, -75.2], [-6.4, -92.6], [-6.8, -93.6], [6.4, -97.6], [6.9, -96.6]],

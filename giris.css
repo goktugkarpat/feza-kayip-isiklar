@@ -25,3 +25,5 @@
 [data-duzen=dikey] .gbaslik{top:calc(48px + 40px*var(--b))}[data-duzen=dikey] .goyna{bottom:84px;width:calc(270px*var(--b));margin-left:calc(-95px*var(--b))}
 .gir-el{position:absolute;left:54%;top:52%;width:52%;opacity:0;pointer-events:none;transition:opacity .3s}.gir-el.var{opacity:1;animation:gir-el 1.1s ease-in-out infinite}.gir-el>*{display:block;width:100%!important;height:auto!important}@keyframes gir-el{0%,100%{transform:translate(14%,16%)}50%{transform:none}}
 [data-duzen=simge]>*{visibility:hidden}
+/* ayarlar: ebeveynin küçük dişlisi, sağ üstte (üst 36 px boş) */
+.gayar{right:max(env(safe-area-inset-right),24px);top:max(calc(env(safe-area-inset-top) + 12px),46px);width:64px;opacity:.94;transition:opacity .3s}.gitti .gayar{opacity:0;pointer-events:none}[data-duzen=kisa] .gayar{width:52px;top:42px}[data-duzen=dikey] .gayar{width:54px;top:max(env(safe-area-inset-top),38px);right:18px}

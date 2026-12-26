@@ -13,6 +13,15 @@
     const al = n => n.traverse(m => { if ((m.isMesh || m.isPoints || m.isSprite) && m.material && !Array.isArray(m.material)) { const k = m.isSprite ? new THREE.Sprite(m.material.clone()) : m.isPoints ? new THREE.Points(m.geometry.clone(), m.material.clone()) : new THREE.Mesh(m.geometry.clone(), m.material.clone()); k.frustumCulled = false; k.renderOrder = m.renderOrder; g.add(k); } });
     const c = CIZIM.kur(DIYAR.sira[0] + '_c1', { boy: 3.6, perde: 0 }); al(c.grup); c.birak(); const k = MASAL.kivilcim({ boy: .42 }); for (const n of sh.children.slice()) if (!once.has(n)) al(n); k.bosalt(); return [sakli = g];
   }
+  /* savaşın ortasında ilk kez görünen, sahibi ısıtmaya vermemiş boyalar (ışık tüyü, ışıktan kanat): oyun başlayınca arkada bir kez hazırlanır, birer kopyası oyun boyunca saklı kalır (perde süresi uzamaz) */
+  const EK = {};
+  const kopya = n => { const g = new THREE.Group(); n.traverse(m => { if (!m.isMesh || !m.material || Array.isArray(m.material)) return; const k = new THREE.Mesh(m.geometry, m.material); k.frustumCulled = false; g.add(k); }); return g; };
+  async function ekIsit(ad, b) {
+    const acik = () => BOLUM.simdi === b, L = [], koy = (k, f) => { if (!EK[k]) { const o = f(); if (o) EK[k] = o; } if (EK[k]) L.push(EK[k]); }; if (ad !== 'anka' && ad !== 'ulu') return;
+    for (let i = 0; i < 100 && acik() && !(window.ANKA && ANKA.tuy); i++) await new Promise(t => setTimeout(t, 300)); if (!acik()) return;   // tepede Zümrüdüanka'nın dosyası sonradan iner
+    if (window.ANKA && ANKA.tuy) koy('tuy', () => kopya(ANKA.tuy().grup)); if (ad === 'ulu' && window.KANAT && KANAT.olustur) koy('kanat', () => kopya(KANAT.olustur().grup));
+    if (MV.arkaIsit && L.length) await MV.arkaIsit(L, acik);
+  }
   /* isinTopla: her şeyi kurar ve gölgelendiricileri ekran kartına yollar, beklemez; isin: bekler, bir kez çizer. İkisi ayrı: dünyanın derlemesiyle koşut yürür */
   async function isinTopla(b, arka) { // arka: yoldan açılışta koruyucunun ve uyanışın boyaları oyun başlayınca arkada hazırlanır (MV.arkaIsit)
     const t = b.tanim, L = [], K0 = {}, al = (ad, f) => { try { for (const o of f() || []) if (o && o.isObject3D && !L.includes(o)) L.push(o); } catch (e) { MV.hata(e, 'ısıtma ' + ad); } };
@@ -21,6 +30,7 @@
     const A = arka && MV.arkaIsit ? L.slice(n0, n1).filter(Boolean) : [], K = L.filter(o => o && !A.includes(o)); K.arka = A; for (const o of K) await MV.derle(o); K.dev = K0.dev; return K;
   }
   async function isin(b, K) {
+    if (b.tanim.dev) ekIsit(b.tanim.dev, b).catch(e => MV.hata(e, 'ek ısıtma'));
     K = K || await isinTopla(b); for (const o of K) await MV.isitParca(o, null, true); if (K.dev && K.dev.perde) await K.dev.perde;
     /* resimler: düşecek eşya ve uyanışta kazanılacak kılıç (kılıç düğmesi) oyun akarken çizilmesin */
     if (window.GANIMET && GANIMET.hazirla) { await GANIMET.hazirla(); for (const d of GANIMET.dokular()) { await MV.nefes(3); MV.ctx.cizici.initTexture(d); } }
@@ -103,7 +113,7 @@
     const c = MV.ctx.kamera, ta = 2 * Math.tan(c.fov * Math.PI / 360) / c.zoom; c.updateMatrixWorld(); fr.setFromProjectionMatrix(mt.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse));
     for (const k of KL) {
       const g = k.o.grup; if (!gorunur(g)) continue; g.updateWorldMatrix(true, false); const ol = g.matrixWorld.getMaxScaleOnAxis(); kr.center.set(0, k.boy * .5, 0).applyMatrix4(g.matrixWorld); kr.radius = k.yari * ol; const gor = fr.intersectsSphere(kr); if (gor !== k.gor) { k.gor = gor; for (const m of k.hep) m.layers.mask = gor ? 1 : 0; } if (!gor) continue;
-      const z = -vb.copy(kr.center).applyMatrix4(c.matrixWorldInverse).z, s = k.boy * ol / (Math.max(.1, z) * ta), E = H.esik, d = s > E[0] * (k.d === 0 ? .95 : 1.05) ? 0 : s > E[1] * (k.d <= 1 ? .95 : 1.05) ? 1 : s > E[2] * (k.d <= 2 ? .95 : 1.05) ? 2 : 3; k.s = s; if (d !== k.d) { k.d = d; for (const q of k.L) q.m.geometry = q.G[k.ad === 'piril' && q.m.name === 'kontur' ? Math.max(0, d - 1) : d]; } // Pırıl'ın baş üstü çizgisi kopmasın: çizgi gövdeden bir kademe ince
+      const z = -vb.copy(kr.center).applyMatrix4(c.matrixWorldInverse).z, s = k.boy * ol / (Math.max(.1, z) * ta), E = H.esik, d = (s /= MV.graf ? MV.graf.esik : 1) > E[0] * (k.d === 0 ? .95 : 1.05) ? 0 : s > E[1] * (k.d <= 1 ? .95 : 1.05) ? 1 : s > E[2] * (k.d <= 2 ? .95 : 1.05) ? 2 : 3; k.s = s; if (d !== k.d) { k.d = d; for (const q of k.L) q.m.geometry = q.G[k.ad === 'piril' && q.m.name === 'kontur' ? Math.max(0, d - 1) : d]; } // Pırıl'ın baş üstü çizgisi kopmasın: çizgi gövdeden bir kademe ince
     }
   }
 

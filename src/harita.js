@@ -1,66 +1,98 @@
-/* Macera haritası: gece mavisi örtünün üstünde uzun bir parşömen; on diyar minik maket olarak üstünde durur, parmakla kaydırılır. Kendi sahnesi ve kamerası var (açıkken oyunun sahnesi yerine çizilir). Sahibi: harita.
+/* Macera haritası: gece mavisi örtünün üstünde uzun bir parşömen; on diyar küçük maketler olarak kıvrılan altın yolun üstünde durur, arasını harita_cevre.js doldurur. Kendi sahnesi ve kamerası var (açıkken oyunun sahnesi yerine çizilir). Sahibi: harita.
    await HARITA.ac({yeni:'batik', biten:'orman'}) · HARITA.kapat() · HARITA.acik · HARITA.sec(ad) (dokunulmuş gibi) · HARITA.git(ad) oraya kaydır · HARITA.yer(ad) → {x,y,r} ekran px · HARITA.bilgi()
-   Ekranda üç diyar. Yatay ekranda soldan sağa, dikey ekranda aşağıdan yukarı gider. Biten diyar: renkli, koruyucusu uyanık, işaret madalyası ve masal kitabı (dokun = masalı yeniden izle).
-   Sıradaki: altın halka, Feza orada, sis kenara çekilmiş. Kapalı: mor pırıltılı sisin içinde solgun kâğıt gibi. 6 sn dokunulmazsa kendiliğinden sıradakine döner, el gösterir. */
+   HARITA.kara(x,z) kıyıya uzaklık (+kara, -deniz) · HARITA.yolUzak(x,z) altın yola uzaklık (çevre dosyası kullanır).
+   Ekranda 4-5 diyar. Yatay ekranda soldan sağa, dikey ekranda aşağıdan yukarı gider. Biten diyar ve çevresi: bulutsuz, koruyucusu uyanık, işaret madalyası ve masal kitabı (dokun = masalı yeniden izle).
+   Bitmeyenlerin hepsi mor-beyaz bulutun altında (belli belirsiz görünür); sıradakinde altın halka, aralıktan süzülen ışık, yanında Feza. Diyar bitince bulutlar o yerin üstünden iki yana dağılır. */
 (function () {
   'use strict';
   const D = window.DIYAR || {}, SIRA = D.sira || (window.KAYIT && KAYIT.sira) || [], N = SIRA.length, al = (a, k, y) => D[a] && D[a][k] || y;
   const PI = Math.PI, sin = Math.sin, cos = Math.cos, kis = MV.kis, kar = MV.kar, yum = MV.yum, V = (x, y, z) => new THREE.Vector3(x || 0, y || 0, z || 0), cal = (a, o) => { if (window.SES && SES.cal) try { SES.cal(a, o); } catch (e) { } };
-  const EGIM = 42 * PI / 180, UZ = 40, FOV = 20, SE = sin(EGIM), CE = cos(EGIM), TG = Math.tan(FOV / 2 * PI / 180), IPAD = !!(KAYIP.bayrak && KAYIP.bayrak.ipad), SISN = IPAD ? 9 : 13, YOLN = 7;
-  /* ekran biçimleri: gb = görünen boy (birim), ara = iki diyar arası, sal = yolun kıvrımı (ekran birimi), alt = ortayı aşağı kaydırma */
-  const DUZEN = [{ en: 1.75, gb: 5.6, ara: 4.2, sal: .26, alt: .52, pay: 2.75 }, { en: 1.0, gb: 7.9, ara: 3.75, sal: .95, alt: .72, pay: 3.6 }, { en: 0, gb: 9.9, ara: 3.1, sal: 1.12, alt: .1, pay: 3.4 }];
-  let S = null, kam = null, yer = null, sis = null, yol = null, susl = null, acik = false, t = 0, dz = null, dik = false, W = 1, H = 1, kay = 0, hiz = 0, hedef = null, kay0 = 0, kay1 = 0, bos = 0, simdi = SIRA[0], secildi = false, ucus = null, yeniA = null, kok = null, elD = null, kuruyor = null, feza = null, piril = null, kanat = null, bekle = 0, sayac = 0;
-  const ADA = {}, KITAP = [], v0 = V(), v1 = V(), v2 = V(), ob = new THREE.Object3D(), ck = new THREE.Color(), KN = V(); let konA = null, hopT = 3, konS = 1;
+  const EGIM = 42 * PI / 180, FOV = 20, SE = sin(EGIM), CE = cos(EGIM), TG = Math.tan(FOV / 2 * PI / 180), IPAD = !!(KAYIP.bayrak && KAYIP.bayrak.ipad), YOLN = 12, BOY = 1.2, KAYMA = 1.0;
+  /* yerleşim (dünya birimi): [yatay, dikey]. Değişirse harita_cevre.js de bakmalı. */
+  const YER = [[[0, 4.4], [3.4, -2.6], [8.4, -6.2], [10.8, 1.6], [15.7, 4.6], [18.7, -2.4], [23.8, -6.4], [26.4, 1.4], [31.3, 4.4], [34.9, -3.2]], [[-2.3, 0], [1.9, -3.2], [2.5, -9.6], [-1.7, -13.2], [-2.5, -19.6], [1.8, -23.4], [2.5, -29.8], [-1.8, -33.6], [-2.5, -40], [1.4, -45]]],
+    KAGIT = [[-4.6, 39.6, -11.2, 7.4], [-5.3, 5.3, -50.5, 6]], KITAPY = [[[-2.4, -1.6], [37.6, 1.4]], [[2.6, 2.6], [-2.6, -46.5]]], PUSULA = [[-2.3, -8.6], [-3.2, 3.6]], KITAPI = [[-2.5, 6.0], [.9, 1.7]];
+  let S = null, kam = null, yer = null, ortulu = null, pus = null, halka = null, huzme = null, yol = null, susl = null, acik = false, t = 0, dz = null, dik = false, W = 1, H = 1, kay = 0, yan = 0, hiz = 0, hedef = null, kay0 = 0, kay1 = 0, bos = 0, simdi = SIRA[0], sekme = 0, secildi = false, ucus = null, yeniA = null, kok = null, elD = null, kuruyor = null, feza = null, piril = null, kanat = null, bekle = 0, isik = 0;
+  const ADA = {}, KITAP = [], CEV = [], ALANLAR = [], v0 = V(), v1 = V(), v2 = V(), ob = new THREE.Object3D(), ck = new THREE.Color(), KN = V(); let konA = null, hopT = 3, cv = null, al_ = null;
+
+  /* ---------- kara, deniz ve yol: iki yön için bir kez hesaplanır ---------- */
+  const hs = (x, y) => { const s = sin(x * 12.71 + y * 31.17) * 4375.545; return s - Math.floor(s); }, gr = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return kar(kar(hs(i, j), hs(i + 1, j), f), kar(hs(i, j + 1), hs(i + 1, j + 1), f), g); };
+  function alanYap(n) {
+    const Y = YER[n], K = KAGIT[n], yollar = []; for (let i = 0; i < N - 1; i++) { const a = Y[i], b = Y[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], u = Math.hypot(dx, dz), L = [], k = (i % 2 ? 1 : -1) * .10 * u; for (let j = 0; j <= 28; j++) { const e = j / 28, s = sin(e * 2 * PI) * k * .75 + sin(e * PI) * k * .5; L.push([a[0] + dx * e - dz / u * s, a[1] + dz * e + dx / u * s]); } yollar.push(L); }
+    const yolUzak = (x, z) => { let en = 99; for (const L of yollar) for (let j = 0; j < 28; j++) { const a = L[j], b = L[j + 1], ux = b[0] - a[0], uz = b[1] - a[1], h = kis(((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz), 0, 1), u = Math.hypot(x - a[0] - ux * h, z - a[1] - uz * h); if (u < en) en = u; } return en; };
+    const KR = SIRA.map(a => a === 'batik' ? 2.35 : a === 'bulut' ? 2.7 : 3.5), kara = (x, z) => { let f = 1.75 - yolUzak(x, z); for (let i = 0; i < N; i++) f = Math.max(f, KR[i] - Math.hypot(x - Y[i][0], z - Y[i][1])); return f + (gr(x * .42 + 5, z * .42 + 9) - .5) * 2.5 + (gr(x * 1.25, z * 1.25 + 3) - .5) * .8; };
+    const w = n ? 128 : 448, h = n ? 512 : 192, A = new Uint16Array(w * h * 4), hf = THREE.DataUtils.toHalfFloat, R = SIRA.map(a => new THREE.Color().setStyle(al(a, 'renk', '#8fd07a'), THREE.LinearSRGBColorSpace));
+    for (let j = 0, o = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = kar(K[0], K[1], (i + .5) / w), z = kar(K[2], K[3], (j + .5) / h); let W = 1e-9, r = 0, g = 0, b = 0; for (let q = 0; q < N; q++) { const u = (x - Y[q][0]) ** 2 + (z - Y[q][1]) ** 2, k = Math.exp(-u * .13) + 1e-7 / (1 + u); W += k; r += k * R[q].r; g += k * R[q].g; b += k * R[q].b; } A[o++] = hf(kara(x, z)); A[o++] = hf(r / W); A[o++] = hf(g / W); A[o++] = hf(b / W); }
+    const d = new THREE.DataTexture(A, w, h, THREE.RGBAFormat, THREE.HalfFloatType); d.minFilter = d.magFilter = THREE.LinearFilter; d.needsUpdate = true; return { yollar, yolUzak, kara, doku: d, K };
+  }
+  /* bulut örtüsü: uD = her diyar (x, z, bitti), uB = şimdi açılan (x, z, ilerleme, no). x: örtü 0..1, y: dağılma 0..1 */
+  const U = { uT: { value: 0 }, uD: { value: SIRA.map(() => new THREE.Vector3()) }, uB: { value: new THREE.Vector4(0, 0, 0, -1) }, uS: { value: new THREE.Vector3() }, uH: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector4(9, 9, .1, 1)) }, uE: { value: 1 }, uKp: { value: new THREE.Vector4() } };
+  const ORTU = `
+      #define N ${N}
+      uniform vec3 uD[N]; uniform vec4 uB;
+      vec3 ortu(vec2 p){ float a=1e3,b=1e3,a1=1e3,b1=1e3; for(int i=0;i<N;i++){ float d=length(p-uD[i].xy); if(uD[i].z>.5){ a=min(a,d); a1=min(a1,d); } else { b=min(b,d); if(abs(float(i)-uB.w)<.5) a1=min(a1,d); else b1=min(b1,d); } }
+        float c=1.-smoothstep(-1.2,.2,min(b,900.)-min(a,800.)); if(a>999.) c=1.; if(b>999.) c=0.; float k=0.; if(uB.w>-.5){ float c1=1.-smoothstep(-1.2,.2,min(b1,900.)-min(a1,800.)); if(b1>999.) c1=0.; k=clamp((uB.z*18.-length(p-uB.xy))/5.,0.,1.); float e=c-c1; c=mix(c,c1,k); k*=e; } return vec3(c,k,b); }`;
 
   /* ---------- parşömen ---------- */
   function parsomen() {
-    const L = SIRA.map(() => new THREE.Vector4()), R = SIRA.map(a => { const c = new THREE.Color().setStyle(al(a, 'renk', '#8fd07a'), THREE.LinearSRGBColorSpace); return new THREE.Vector3(c.r, c.g, c.b); });
-    const m = new THREE.ShaderMaterial({ depthWrite: false, uniforms: { uT: { value: 0 }, uD: { value: L }, uR: { value: R }, uK: { value: new THREE.Vector4() }, uDik: { value: 0 }, uI: { value: 0 } },
+    const m = new THREE.ShaderMaterial({ depthWrite: false, uniforms: Object.assign({ uK: { value: new THREE.Vector4() }, uDik: { value: 0 }, uI: { value: 0 }, uC: { value: 0 }, uA: { value: null } }, U),
       vertexShader: 'varying vec2 q; void main(){ vec4 w=modelMatrix*vec4(position,1.); q=w.xz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: `
-      #define N ${N}
-      varying vec2 q; uniform float uT,uDik,uI; uniform vec4 uD[N],uK; uniform vec3 uR[N];
+      varying vec2 q; uniform float uT,uDik,uI,uC; uniform vec4 uK; uniform sampler2D uA; ${ORTU}
       float hs(vec2 p){ p=mod(p,289.); return fract(sin(dot(p,vec2(12.71,31.17)))*4375.545); }
       float gr(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
       float cz(float d,float k){ float w=fwidth(d); return 1.-smoothstep(k,k+w*1.5,abs(d)); }
       void main(){
-        vec2 e=uDik>.5?q.yx:q; float n1=gr(q*.9), n2=gr(q*3.1+7.), n3=gr(q*vec2(9.,13.));
+        float n1=gr(q*.7), n2=gr(q*2.6+7.), n3=gr(q*vec2(7.,10.));
         /* kâğıdın yırtık kenarı ve altındaki gece örtüsü */
-        float kx=min(e.x-uK.x,uK.y-e.x), ky=min(e.y-uK.z,uK.w-e.y), kk=min(kx,ky), k=kk+(n1-.5)*.22+(n2-.5)*.10+(n3-.5)*.04;
-        vec2 g=q*1.6; vec2 gi=floor(g); float s=hs(gi); vec2 gf=fract(g)-.5-(vec2(hs(gi+7.),hs(gi+3.))-.5)*.6; float yd=length(gf)*5.+abs(gf.x*gf.y)*160.;
-        float yl=clamp((e.x-uK.x)/(uK.y-uK.x),0.,1.); if(uDik>.5) yl=1.-yl; float sf=clamp(yl*.55+uI*.75-.15,0.,1.); vec3 ort=mix(mix(vec3(.105,.085,.26),vec3(.20,.15,.42),gr(q*.35+3.)),mix(vec3(.86,.45,.56),vec3(1.,.74,.52),gr(q*.35+3.)),sf*sf)+vec3(1.,.9,.65)*step(.72,s)*smoothstep(1.,0.,yd)*(.5+.4*sin(uT*1.6+s*80.)); ort*=1.-.55*smoothstep(-.75,.0,k)*step(k,0.);
-        if(k<0.){ gl_FragColor=vec4(mix(ort,vec3(.42,.24,.14),smoothstep(-fwidth(k)*1.2,0.,k)),1.); return; }
-        vec3 kag=mix(vec3(.965,.875,.68),vec3(.93,.80,.58),smoothstep(.35,.85,n1)); kag*=.965+.06*n3; kag=mix(kag,vec3(.80,.58,.36),smoothstep(.38,0.,k)*.75);
-        /* kara parçası: diyarların birleşimi */
-        float f=-9., wt=0., ca=0.; vec3 rk=vec3(0.); float pu=(n1-.5)*.75+(n2-.5)*.28;
-        for(int i=0;i<N;i++){ vec4 d=uD[i]; float u=length((q-d.xy)*vec2(1.,1.12)); f=max(f,d.z-u);
-          if(i<N-1){ vec2 a=d.xy,b=uD[i+1].xy-a; float h=clamp(dot(q-a,b)/dot(b,b),0.,1.); f=max(f,.80-length(q-a-b*h)); }
-          float w=exp(-u*u*.30), r=smoothstep(-.55,.55,d.w*4.7-u-.55+pu*.8); wt+=w; ca+=w*r; rk+=w*uR[i]; }
-        rk/=wt+1e-5; ca=clamp(ca/(wt+1e-5),0.,1.)*smoothstep(0.,.02,wt); f+=pu;
-        vec3 kapali=mix(kag,vec3(.76,.66,.82),.30), deniz=mix(kag,vec3(.47,.80,.80),.62), kara=mix(kag,rk,.50+.14*n2);
-        kara=mix(kara,kara*vec3(.86,.90,.80),smoothstep(.52,.60,gr(q*1.7+20.))*.6);
-        vec3 c=mix(mix(kapali,deniz,ca),mix(mix(kag,vec3(.80,.70,.84),.38),kara,ca),smoothstep(-.02,.03,f));
-        vec3 mur=mix(vec3(.45,.33,.50),vec3(.36,.21,.20),ca);
-        c=mix(c,mur,cz(f,.026)*.95); c=mix(c,c*vec3(.84,.74,.66),smoothstep(.24,0.,f)*step(0.,f)*.7);
-        /* kıyıdan açılan ince dalga çizgileri */
-        for(int i=1;i<4;i++){ float n=float(i); c=mix(c,mur,cz(f+n*.17+.02*sin(uT*.9+n),.007)*(.55-.13*n)); }
+        float kx=min(q.x-uK.x,uK.y-q.x), ky=min(q.y-uK.z,uK.w-q.y), kk=min(kx,ky), k=kk+(n1-.5)*.30+(n2-.5)*.14+(n3-.5)*.05;
+        if(k<0.){ vec2 g=q*1.2, gi=floor(g); float s=hs(gi); vec2 gf=fract(g)-.5-(vec2(hs(gi+7.),hs(gi+3.))-.5)*.6; float yd=length(gf)*5.+abs(gf.x*gf.y)*160.;
+          float yl=uDik>.5?1.-(q.y-uK.z)/(uK.w-uK.z):(q.x-uK.x)/(uK.y-uK.x), sf=clamp(yl*.55+uI*.75-.15,0.,1.); vec3 ort=mix(mix(vec3(.105,.085,.26),vec3(.20,.15,.42),gr(q*.35+3.)),mix(vec3(.86,.45,.56),vec3(1.,.74,.52),gr(q*.35+3.)),sf*sf)+vec3(1.,.9,.65)*step(.72,s)*smoothstep(1.,0.,yd)*(.5+.4*sin(uT*1.6+s*80.)); ort*=1.-.55*smoothstep(-.9,.0,k);
+          gl_FragColor=vec4(mix(ort,vec3(.42,.24,.14),smoothstep(-fwidth(k)*1.2,0.,k)),1.); return; }
+        vec3 kag=mix(vec3(.965,.875,.68),vec3(.93,.80,.58),smoothstep(.35,.85,n1)); kag*=.965+.06*n3; kag=mix(kag,vec3(.80,.58,.36),smoothstep(.45,0.,k)*.75);
+        vec3 c=kag; if(uC<.5){ vec4 A=texture2D(uA,(q-uK.xz)/(uK.yw-uK.xz)); float f=A.r+(n2-.5)*.10, ca=1.-ortu(q).x*.75;
+        vec3 deniz=mix(kag,mix(vec3(.45,.80,.82),vec3(.36,.68,.80),smoothstep(-.8,-3.2,f)),.72), kara=mix(kag,A.gba,.46+.16*n2);
+        kara=mix(kara,kara*vec3(.86,.90,.80),smoothstep(.52,.60,gr(q*1.2+20.))*.55); kara=mix(kara,vec3(.98,.90,.68),smoothstep(.42,.10,f)*.8);
+        c=mix(mix(deniz,vec3(.86,.97,.94),smoothstep(-.42,-.05,f)*.7),kara,smoothstep(-.02,.03,f));
+        vec3 mur=vec3(.36,.21,.20); c=mix(c,mur,cz(f,.022)*.85);
+        for(int i=1;i<4;i++){ float n=float(i); c=mix(c,vec3(.95,1.,.98),cz(f+n*.26+.04*sin(uT*.9+n),.012)*(.62-.15*n)); }
         /* denizde küçük dalgacıklar */
-        { vec2 w=q*vec2(1.3,1.9); w.x+=.5*mod(floor(w.y),2.); vec2 wi=floor(w), wf=fract(w)-.5; float hh=hs(wi+31.); wf.x+=.08*sin(uT*.7+hh*20.); float a=abs(wf.y+.10*cos(wf.x*17.)); float wv=(1.-smoothstep(.022,.022+fwidth(w.y)*1.4,a))*step(abs(wf.x),.27)*step(.76,hh)*smoothstep(-.60,-.85,f); c=mix(c,mix(mur,vec3(1.),ca*.75),wv*.60); }
+        { vec2 w=q*vec2(1.05,1.6); w.x+=.5*mod(floor(w.y),2.); vec2 wi=floor(w), wf=fract(w)-.5; float hh=hs(wi+31.); wf.x+=.08*sin(uT*.7+hh*20.); float a=abs(wf.y+.10*cos(wf.x*17.)); float wv=(1.-smoothstep(.022,.022+fwidth(w.y)*1.4,a))*step(abs(wf.x),.27)*step(.70,hh)*smoothstep(-1.0,-1.3,f); c=mix(c,vec3(.93,1.,1.),wv*.7); }
+        c=mix(mix(kag,vec3(.72,.62,.84),.55),c,ca); }
         /* çerçeve: çift çizgi ve altın kareler */
-        { float b=kk-.40; c=mix(c,vec3(.50,.29,.17),cz(b,.016)); c=mix(c,vec3(.50,.29,.17),cz(b-.17,.010)); if(b>.016&&b<.16){ float z=step(.5,fract((kx<ky?e.y:e.x)*.8)); c=mix(c,mix(vec3(.97,.90,.72),vec3(.88,.62,.25),z),.9); } }
-        gl_FragColor=vec4(c,1.); }` });
+        { float b=kk-.40; c=mix(c,vec3(.50,.29,.17),cz(b,.016)); c=mix(c,vec3(.50,.29,.17),cz(b-.20,.010)); if(b>.016&&b<.19){ float z=step(.5,fract((kx<ky?q.y:q.x)*.6)); c=mix(c,mix(vec3(.97,.90,.72),vec3(.88,.62,.25),z),.9); } }
+        c=mix(kag*vec3(1.,.97,.93),c,smoothstep(.34,.40,kk)); gl_FragColor=vec4(c,1.); }` });
     const a = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), m); a.frustumCulled = false; a.renderOrder = -10; return a;
   }
-  /* ---------- mor pırıltılı sis: yumuşak, dönen tüller ---------- */
-  function sisYap() {
-    const g = new THREE.InstancedBufferGeometry(), p = new THREE.PlaneGeometry(1, 1); g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv); const say = N * SISN; g.instanceCount = say;
-    const A = new THREE.InstancedBufferAttribute(new Float32Array(say * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(say * 2), 2); A.setUsage(THREE.DynamicDrawUsage); B.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aY', A); g.setAttribute('aS', B);
-    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 } }, vertexShader: 'attribute vec4 aY; attribute vec2 aS; varying vec2 q; varying vec2 z; void main(){ q=uv*2.-1.; z=aS; vec4 v=viewMatrix*vec4(aY.xyz,1.); v.xy+=position.xy*aY.w*vec2(1.25,1.); gl_Position=projectionMatrix*v; }',
-      fragmentShader: `varying vec2 q; varying vec2 z; uniform float uT; float hs(vec2 p){ return fract(sin(dot(p,vec2(12.71,31.17)))*4375.545); } float gr(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
-      void main(){ float r=length(q); if(r>1.||z.x<.004) discard; float a=uT*.10*(z.y>.5?1.:-1.)+z.y*6.3; vec2 p=mat2(cos(a),-sin(a),sin(a),cos(a))*q; float n=gr(p*1.7+z.y*9.)*.62+gr(p*4.1-z.y*5.+uT*.08)*.38;
-        float d=smoothstep(1.,.15,r+(.5-n)*.95); vec3 c=mix(vec3(.50,.34,.80),vec3(.90,.80,1.),smoothstep(.25,.80,n+q.y*.28)); c=mix(c,vec3(1.,.80,.95),smoothstep(.62,.85,n)*.45);
-        vec2 g=p*5.; vec2 gi=floor(g); float s=hs(gi+z.y*17.); vec2 f=fract(g)-.5; float y=smoothstep(1.,0.,length(f)*4.5+abs(f.x*f.y)*120.)*step(.74,s)*max(0.,sin(uT*1.9+s*60.)); c+=vec3(1.,.95,.8)*y; gl_FragColor=vec4(c,min(1.,d*z.x*.80+y*d*z.x)); }` });
-    const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 20; o.A = A; o.B = B; return o;
+  /* ---------- bulut denizi: bir kez boyanan dört kabarık bulut, uzaktan yakına dizili tek çizim ---------- */
+  function bulutDoku() {
+    const n = 256, A = new Uint8Array(n * n * 16), r = MV.rasgele(31);
+    for (let v = 0; v < 4; v++) { const T = [], q0 = v * 1.7; for (let i = 0; i < 6; i++) { const e = i / 5 * 2 - 1 + (r() - .5) * .16; T.push([e * .56, -.17 + r() * .10, .22 + .13 * (1 - e * e) + r() * .07]); } for (let i = 0; i < 4 + v % 2; i++) { const e = (i / 3 * 2 - 1) * .8 + (r() - .5) * .4; T.push([e * .44, .08 + .20 * (1 - e * e) + r() * .10, .22 + r() * .14]); }
+      const ox = v % 2 * n, oy = (v >> 1) * n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x0 = (i + .5) / n * 2 - 1, y0 = (j + .5) / n * 2 - 1, x = x0 + .035 * sin(y0 * 9 + q0) + .018 * sin(y0 * 21 + x0 * 13), y = y0 + .035 * sin(x0 * 8 + q0 * 2) + .018 * sin(x0 * 23 + q0); let W = 1e-6, nx = 0, ny = 0, nz = 0, ic = 0; for (const s of T) { const dx = x - s[0], dy = y - s[1], R = s[2] * 1.12, d2 = (dx * dx + dy * dy) / (R * R); if (d2 < 1) { const h = Math.sqrt(1 - d2), w = h * h * Math.exp((h * R + R * .4) * 11); W += w; nx += w * dx / R; ny += w * dy / R; nz += w * h; ic += (1 - d2) * (1 - d2); } }
+        const a = yum(.02, .85, ic) * yum(-.60, -.05, y0), l = kis(.40 + .46 * ny / W - .16 * nx / W + .20 * nz / W + .26 * y0, 0, 1), o = ((oy + j) * n * 2 + ox + i) * 4; A[o] = l * 255; A[o + 3] = a * 255; } }
+    const d = new THREE.DataTexture(A, n * 2, n * 2, THREE.RGBAFormat); d.minFilter = THREE.LinearMipmapLinearFilter; d.magFilter = THREE.LinearFilter; d.generateMipmaps = true; d.needsUpdate = true; return d;
   }
+  function bulutYap() {
+    const g = new THREE.InstancedBufferGeometry(), p = new THREE.PlaneGeometry(1, 1); g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv); g.instanceCount = 0;
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: Object.assign({ uM: { value: bulutDoku() } }, U), vertexShader: `attribute vec4 aY; attribute float aR; varying vec2 q,e,y; varying vec4 z; uniform float uT,uE; uniform vec3 uS; ${ORTU}
+      void main(){ vec3 P=aY.xyz; vec3 o=ortu(P.xz); float k=1.-o.x; P.x+=(P.x>uB.x?1.:-1.)*o.y*4.4+.16*sin(uT*.23+aR*40.); P.y+=.07*sin(uT*.5+aR*70.)+o.y*.9; float sd=length(P.xz-uS.xy); P.x+=uS.z*.16*sin(uT*22.+aR*30.)*smoothstep(4.5,1.,sd);
+        float al=o.x*mix(.42,1.,smoothstep(.9,2.5,o.z)); vec2 t=floor(vec2(aR*2.,fract(aR*7.)*2.)); q=(uv+t)*.5; z=vec4(al,aR,uv.y,P.x*.13+P.z*.21); if(al<.01){ gl_Position=vec4(2.,2.,2.,1.); return; }
+        vec4 v=viewMatrix*vec4(P,1.); vec2 g=position.xy*vec2(fract(aR*13.)>.5?1.:-1.,1.)*aY.w*(.55+.45*o.x+.25*o.y); v.xy+=g; y=vec2(P.x+g.x,P.z-P.y*1.11-g.y*1.494); gl_Position=projectionMatrix*v; vec4 b=projectionMatrix*vec4(v.xy,v.z+3.2,1.); gl_Position.z=b.z/b.w*gl_Position.w; e=vec2(gl_Position.x*uE,gl_Position.y)/gl_Position.w; }`,
+      fragmentShader: `varying vec2 q,e,y; uniform vec4 uKp; varying vec4 z; uniform sampler2D uM; uniform vec4 uH[5]; uniform float uT; void main(){ vec4 a=texture2D(uM,q); vec2 u=min(y-uKp.xz,uKp.yw-y); float k=a.a*z.x*smoothstep(-.15,1.1,min(u.x,u.y)); for(int i=0;i<5;i++) k*=mix(uH[i].w,1.,smoothstep(uH[i].z*.45,uH[i].z,length(e-uH[i].xy))); if(k<.004) discard;
+        float w=.5+.5*sin(z.w*3.+z.y*4.); vec3 c=mix(mix(vec3(.56,.44,.84),vec3(.66,.54,.90),w),mix(vec3(.97,.93,1.),vec3(1.,.94,.97),w),smoothstep(.10,.80,a.r)); gl_FragColor=vec4(c,min(1.,k*.96)); }` });
+    const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 20; return o;
+  }
+  function bulutDiz(n) {
+    const K = KAGIT[n], r = MV.rasgele(77 + n), az = IPAD || window.AYAR && AYAR.oku('grafik') === 'dusuk', ax = az ? 1.62 : 1.36, az_ = az ? 1.28 : 1.08, L = []; let s = 0; for (let z = K[2] + .5; z < K[3] + 2.3; z += az_, s++) for (let x = K[0] + .3 + (s % 2) * ax / 2; x < K[1] + .1; x += ax) L.push([x + (r() - .5) * .9, .7 + r() * .7, z + (r() - .5) * .9, (3.2 + r() * 1.9) * (az ? 1.08 : 1), r()]);
+    L.sort((a, b) => a[2] - b[2]); const g = ortulu.geometry, A = new Float32Array(L.length * 4), B = new Float32Array(L.length); L.forEach((q, i) => { A.set([q[0], q[1], q[2], q[3]], i * 4); B[i] = q[4]; }); g.setAttribute('aY', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('aR', new THREE.InstancedBufferAttribute(B, 1)); g.instanceCount = g._maxInstanceCount = L.length;
+  }
+  /* puflar arasındaki boşluk da örtülsün: bitmeyen yerlerin üstünde ince, düz bir pus */
+  function pusYap() {
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U, vertexShader: 'varying vec2 q,e; uniform float uE; void main(){ vec4 w=modelMatrix*vec4(position,1.); q=w.xz; vec4 v=viewMatrix*w; gl_Position=projectionMatrix*v; e=vec2(gl_Position.x*uE,gl_Position.y); vec4 b=projectionMatrix*vec4(v.xy,v.z+3.2,1.); gl_Position.z=b.z/b.w*gl_Position.w; }',
+      fragmentShader: `varying vec2 q,e; uniform vec4 uH[5]; uniform float uT; uniform vec4 uKp; ${ORTU} void main(){ vec3 o=ortu(q); float w=.5+.25*sin(q.x*.9+sin(q.y*.7+uT*.12)*1.6)+.25*sin(q.y*1.3-q.x*.5+uT*.1), k=o.x*mix(.60,.84,smoothstep(.8,2.4,o.z)); vec2 a=min(q-uKp.xz,uKp.yw-q); k*=smoothstep(-.3,.9,min(a.x,a.y)); vec2 s=e*gl_FragCoord.w; for(int i=0;i<5;i++) k*=mix(uH[i].w,1.,smoothstep(uH[i].z*.45,uH[i].z,length(s-uH[i].xy))); if(k<.004) discard; gl_FragColor=vec4(mix(vec3(.80,.72,.96),vec3(.97,.92,1.),w),k); }` });
+    const a = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), m); a.frustumCulled = false; a.renderOrder = 19; return a;
+  }
+  /* sıradakinin altın halkası ve aralıktan süzülen ışık: bulutların üstünde */
+  function halkaYap() { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: U.uT, uG: { value: 1 } }, vertexShader: 'varying vec2 q; void main(){ q=position.xz; vec4 v=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*v; vec4 b=projectionMatrix*vec4(v.xy,v.z+3.,1.); gl_Position.z=b.z/b.w*gl_Position.w; }', fragmentShader: 'varying vec2 q; uniform float uT,uG; void main(){ float r=length(q), d=abs(r-1.), a=atan(q.y,q.x), w=fwidth(r); float c=1.-smoothstep(.036,.036+w*1.5,d), g=exp(-d*d*70.)*.55, p=pow(max(0.,sin(a*2.-uT*1.7)),12.); vec3 k=mix(vec3(1.,.74,.16),vec3(1.,.97,.72),max(p,smoothstep(.022,.0,d)*.7)); gl_FragColor=vec4(k,max(c,g*(.7+.5*p))*uG*mix(.38,1.,smoothstep(-.55,.1,q.y))); }' }), a = new THREE.Mesh(new THREE.PlaneGeometry(3, 3).rotateX(-PI / 2), m); a.frustumCulled = false; a.renderOrder = 23; return a; }
+  function huzmeYap() { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, uniforms: { uT: U.uT, uG: { value: 1 } }, vertexShader: 'varying vec2 q; void main(){ q=vec2(uv.x*2.-1.,uv.y); vec4 v=modelViewMatrix*vec4(0.,0.,0.,1.); v.xy+=position.xy; gl_Position=projectionMatrix*v; }', fragmentShader: 'varying vec2 q; uniform float uT,uG; void main(){ float g=.42+.58*q.y, x=q.x/g, a=.55+.25*sin(x*7.+uT*.5)+.20*sin(x*13.-uT*.8+1.); float k=smoothstep(1.,.25,abs(x))*smoothstep(0.,.16,q.y)*smoothstep(1.,.25,q.y); gl_FragColor=vec4(1.,.90,.56,k*a*uG); }' }), g = new THREE.PlaneGeometry(4.6, 5.2); g.translate(0, 2.1, 0); const a = new THREE.Mesh(g, m); a.frustumCulled = false; a.renderOrder = 22; return a; }
   const hale = (renk, boy, guc) => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uR: { value: new THREE.Color().setStyle(renk, THREE.LinearSRGBColorSpace) }, uG: { value: guc } }, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; vec4 v=modelViewMatrix*vec4(0.,0.,0.,1.); v.xy+=position.xy*length(modelMatrix[0].xyz); gl_Position=projectionMatrix*v; }', fragmentShader: 'varying vec2 q; uniform vec3 uR; uniform float uG; void main(){ float d=1.-min(length(q),1.); gl_FragColor=vec4(uR,d*d*uG); }' }), a = new THREE.Mesh(new THREE.PlaneGeometry(boy, boy), m); a.guc = m.uniforms.uG; a.frustumCulled = false; a.renderOrder = 15; return a; };
 
   /* ---------- maket biçimleri ---------- */
@@ -188,22 +220,22 @@
     const d = new THREE.CanvasTexture(c); d.colorSpace = THREE.NoColorSpace; d.anisotropy = 4; const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uM: { value: d } }, vertexShader: 'attribute float aC; varying vec2 q; varying float z; void main(){ q=uv; z=aC; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; varying float z; uniform sampler2D uM; void main(){ vec4 a=texture2D(uM,q); if(a.a<.5) discard; vec3 c=a.rgb; float l=dot(c,vec3(.3,.55,.15)); gl_FragColor=vec4(mix(mix(vec3(.50,.38,.58),vec3(.92,.84,.92),l),c,z),1.); }' });
     const o = new THREE.Mesh(new THREE.BufferGeometry(), m); o.frustumCulled = false; o.doku = d; return o;
   }
-  /* [resim, boy, yol boyunca (diyar no), yana (kâğıt payı -1..1), yatık] */
-  const SUS = [[0, 1.5, -.55, .5, 1], [1, 1.05, 0, -1], [6, .85, 1, 1], [2, .95, 2.05, -1], [4, .75, 3.02, 1], [5, .9, 4, -1], [1, .95, 5, 1], [3, .9, 5.9, -1], [2, .9, 7, 1], [5, .95, 7.95, -1], [3, .9, 8.95, 1], [6, .7, 6.55, 1], [7, .95, 9.72, -.8], [0, 1.4, 9.6, .55, 1]];
+  /* [resim, boy, yol boyunca (diyar no), uzak -1 / yakın 1] harita_cevre.js yoksa kullanılan yedek süsler; pusula hep durur */
+  const SUS = [[1, 1.5, .8, -1], [6, 1.2, 1.3, 1], [2, 1.4, 2.7, .9], [4, 1.2, 3.2, -1], [5, 1.4, 4.4, -1], [1, 1.4, 5.3, 1], [3, 1.3, 6.4, 1], [2, 1.3, 7.3, -1], [5, 1.4, 8.4, -1], [6, 1.1, 8.9, 1], [7, 1.3, 8.6, -.4]];
   function suslDiz() {
-    const X = [], U = [], C = [], J = []; susl.L = []; SUS.forEach((s, no) => { if (s[2] > N - .2 || dik && (no === 11 || !no)) return; const [e, y] = [s[2] * dz.ara, kar(dz.yu + s[1] * .62, dz.ya - .1, s[4] ? .5 + s[3] * .5 : (dik ? -s[3] : s[3]) * .5 + .5)], p = dik ? [y, -e] : [e, y], b = s[1], n = X.length / 3, u0 = s[0] % 4 / 4, w0 = 1 - (s[0] / 4 | 0) / 2;
-      for (const [i, j] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { s[4] ? X.push(p[0] + i * b, .02, p[1] - (j - .5) * b) : X.push(p[0] + i * b, .02 + j * b * .9, p[1] - j * b * .25); U.push(u0 + (i + .5) / 4, w0 - (1 - j) / 2); C.push(0); } J.push(n, n + 1, n + 2, n, n + 2, n + 3); susl.L.push(kis(Math.floor(s[2]), 0, N - 1)); });
-    const g = susl.geometry; g.setAttribute('position', new THREE.Float32BufferAttribute(X, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aC', new THREE.Float32BufferAttribute(C, 1)); g.setIndex(J);
+    const X = [], U2 = [], C = [], J = [], K = KAGIT[+dik], Y = YER[+dik]; const koy = (no, b, x, z, yatik) => { const n = X.length / 3, u0 = no % 4 / 4, w0 = 1 - (no / 4 | 0) / 2; for (const [i, j] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { yatik ? X.push(x + i * b, .02, z - (j - .5) * b) : X.push(x + i * b, .02 + j * b * .9, z - j * b * .25); U2.push(u0 + (i + .5) / 4, w0 - (1 - j) / 2); C.push(1); } J.push(n, n + 1, n + 2, n, n + 2, n + 3); };
+    koy(0, 2, PUSULA[+dik][0], PUSULA[+dik][1], 1); if (!cv) SUS.forEach(s => { const i = kis(Math.floor(s[2]), 0, N - 2), e = s[2] - i, k = s[3] * .5 + .5; dik ? koy(s[0], s[1], kar(K[0] + 1.3, K[1] - 1.3, k), kar(Y[i][1], Y[i + 1][1], e)) : koy(s[0], s[1], kar(Y[i][0], Y[i + 1][0], e), kar(K[2] + 2, K[3] - 1.2, k)); });
+    const g = susl.geometry; g.setAttribute('position', new THREE.Float32BufferAttribute(X, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U2, 2)); g.setAttribute('aC', new THREE.Float32BufferAttribute(C, 1)); g.setIndex(J);
   }
 
   /* ---------- kurulum ---------- */
   async function kur() {
-    if (S) return; const s = new THREE.Scene(); kam = new THREE.PerspectiveCamera(FOV, 1.33, 5, 90); yer = parsomen(); s.add(yer); susl = suslYap(); s.add(susl);
-    for (const ad of SIRA) { const i = SIRA.indexOf(ad), A = ADA[ad] = { ad, i, can: { value: 1 }, grup: new THREE.Group(), ic: new THREE.Group(), zip: 0, sars: 0, faz: i * 1.3, ortu: 0, ev: V(), px: 0, py: 0, pr: 1 }; A.m = maket(ad); A.yukz = A.m.yuk || 0; A.fx = A.m.fx || 0; A.s = 1; A.ic.add(A.m.grup); A.grup.add(A.ic); await MV.nefes();
-      A.hale = hale(al(ad, 'renk', '#ffe08a'), 5.6, .4); A.hale.position.set(0, .7, -.9); A.grup.add(A.hale); A.halka = IKON.or([P(G().halka(1.67, .05, 8, 60), '#ffd23a', 'isik', null, [PI / 2, 0, 0])], 4); A.halka.position.y = .05; A.grup.add(A.halka); A.madalya = madalya(ad); A.tas = IKON.or([0, 1, 2, 3, 4].map(j => P(G().kristal(.075, .2), ['#ff9ad0', '#fff0fa'], 'kristal', [cos(PI * (.1 + j * .2)) * .33, sin(PI * (.1 + j * .2)) * .33, 0], [0, 0, PI * (.1 + j * .2) - PI / 2])), 3); A.madalya.add(A.tas); A.grup.add(A.madalya); A.kitap = kitapYap(al(ad, 'perde')); A.grup.add(A.kitap); s.add(A.grup); await MV.nefes(); }
+    if (S) return; const s = new THREE.Scene(); kam = new THREE.PerspectiveCamera(FOV, 1.33, 5, 110); yer = parsomen(); s.add(yer); susl = suslYap(); s.add(susl);
+    for (const ad of SIRA) { const i = SIRA.indexOf(ad), A = ADA[ad] = { ad, i, can: { value: 1 }, grup: new THREE.Group(), ic: new THREE.Group(), zip: 0, sars: 0, faz: i * 1.3, bit: 0, ev: V(), px: 0, py: 0, pr: 1, s: BOY }; A.m = maket(ad); A.yukz = A.m.yuk || 0; A.fx = A.m.fx || 0; A.ic.add(A.m.grup); A.grup.add(A.ic); A.grup.scale.setScalar(BOY); await MV.nefes();
+      A.madalya = madalya(ad); A.tas = IKON.or([0, 1, 2, 3, 4].map(j => P(G().kristal(.075, .2), ['#ff9ad0', '#fff0fa'], 'kristal', [cos(PI * (.1 + j * .2)) * .33, sin(PI * (.1 + j * .2)) * .33, 0], [0, 0, PI * (.1 + j * .2) - PI / 2])), 3); A.madalya.add(A.tas); A.grup.add(A.madalya); A.kitap = kitapYap(al(ad, 'perde')); A.grup.add(A.kitap); s.add(A.grup); await MV.nefes(); }
     for (const k of ['acilis', 'son']) { const o = kitapYap(k === 'son' ? '#c8902a' : '#5a3ab8'); o.add(hale('#ffd98a', 2.6, .55)); s.add(o); KITAP.push({ ad: k, o, px: 0, py: 0 }); }
-    yol = new THREE.InstancedMesh(new THREE.SphereGeometry(.095, 12, 8), MV.boya({ desen: 'duz=.8; c=mix(c,vec3(1.),smoothstep(.02,.08,p.y)*.6);', isl: .3 }), YOLN * (N - 1)); yol.frustumCulled = false; for (let i = 0; i < yol.count; i++) yol.setColorAt(i, ck.set('#fff')); MV.konturEkle(yol, 3); s.add(yol); sis = sisYap(); s.add(sis);
-    S = s; dom(); await kisiler();
+    yol = new THREE.InstancedMesh(new THREE.SphereGeometry(.105, 10, 7), MV.boya({ desen: 'duz=.8; c=mix(c,vec3(1.),smoothstep(.04,.10,p.y)*.35);', isl: .3 }), YOLN * (N - 1)); yol.frustumCulled = false; for (let i = 0; i < yol.count; i++) yol.setColorAt(i, ck.set('#ffc42e')); MV.konturEkle(yol, 3); s.add(yol);
+    ortulu = bulutYap(); pus = pusYap(); halka = halkaYap(); huzme = huzmeYap(); s.add(pus, ortulu, halka, huzme); S = s; dom(); await kisiler();
   }
   async function kisiler() {
     try { if (window.FEZA && FEZA.kur) { if (FEZA.yukle) await FEZA.yukle(); feza = FEZA.kur(); feza.grup.rotation.order = 'YXZ'; S.add(feza.grup); } } catch (e) { MV.hata(e, 'harita feza'); feza = null; }
@@ -221,53 +253,67 @@
     elD = document.createElement('div'); elD.className = 'el'; elD.style.pointerEvents = 'none'; elD.innerHTML = IKON.el(); kok.appendChild(elD);
   }
   /* ---------- yerleşim ---------- */
-  function yerles() {
-    if (!S) return; W = MV.en || innerWidth; H = MV.boy || innerHeight; const o = W / H, sec = DUZEN.find(d => o >= d.en); dik = o < 1; dz = Object.assign({}, sec); if (!dik) { const en = dz.gb * o, ist = 2 * dz.ara + 3.3; if (en < ist) dz.gb = ist / o; else dz.ara = Math.min(dz.ara * 1.12, (en - 3.3) / 2); }
-    kam.aspect = o; kam.updateProjectionMatrix(); dz.uz = dz.gb / 2 / TG; const isin = f => CE * dz.uz - SE * dz.uz / Math.tan(EGIM + Math.atan(TG * f)), pd = kis(H * .042, 18, 46); let yu, ya; if (dik) { ya = dz.gb * o / 2 * .95 - .10; yu = -ya; } else { yu = isin(-1 + 2 * pd / H); ya = isin(1 - pd / H); } dz.yu = yu + .62; dz.ya = ya - .62;
-    SIRA.forEach((a, i) => { const A = ADA[a], k = (i % 2 ? -1 : 1) * dz.sal * (.86 + .14 * sin(i * 2.3)), e = i * dz.ara; dik ? A.ev.set(-k, 0, -e / SE) : A.ev.set(e, 0, (k + dz.alt) / SE); yer.material.uniforms.uD.value[i].set(A.ev.x, A.ev.z, 1.85 + .18 * sin(i * 1.7), A.can.value); });
-    if (dik) dz.ara /= SE; const bas0 = -dz.pay, son0 = (N - 1) * dz.ara + dz.pay, U = yer.material.uniforms; U.uDik.value = dik ? 1 : 0; dik ? U.uK.value.set(-son0, -bas0, yu, ya) : U.uK.value.set(bas0, son0, yu, ya);
-    const orta = (bas0 + son0) / 2, uz = son0 - bas0 + 30; dik ? (yer.scale.set(40, 1, uz), yer.position.set(0, 0, -orta)) : (yer.scale.set(uz, 1, 40), yer.position.set(orta, 0, 0));
-    const g = dik ? dz.gb / SE / 2 : dz.gb * o / 2; kay0 = bas0 - .45 + g; kay1 = son0 + .45 - g; suslDiz(); yol.P = []; for (let i = 0; i < N - 1; i++) { const a = ADA[SIRA[i]].ev, b = ADA[SIRA[i + 1]].ev, d = V().subVectors(b, a), u = d.length(), n = V(-d.z, 0, d.x).divideScalar(u), q = kis(1.72 / u, 0, .42); for (let j = 0; j < YOLN; j++) { const e = kar(q, 1 - q, j / (YOLN - 1)); yol.P.push(V().copy(a).addScaledVector(d, e).addScaledVector(n, sin(e * 2 * PI) * .22 * (i % 2 ? 1 : -1)).setY(.09)); } }
-    KITAP.forEach((K, i) => { const e = i ? (N - 1) * dz.ara + dz.pay - 1.35 : -dz.pay + 1.25, A = ADA[SIRA[i ? N - 1 : 0]]; dik ? K.o.position.set(-A.ev.x * .9, .12, -e) : K.o.position.set(e, .12, Math.max(dz.yu + .75, A.ev.z - (i ? 1.9 : 2.7))); K.o.scale.setScalar(1.15); });
-    kay = kis(kay, kay0, kay1); if (konA) ayak(konA, KN);
+  function cevre() { // komşu dosya: iki yön için birer kez kurulur; yoksa ya da bozuksa yedek süsler
+    const n = +dik, C = window.HARITA_CEVRE; if (CEV[n] === undefined) { CEV[n] = null; if (C && C.kur) try { const s = C.kur({ sahne: S, yerler: SIRA.map((ad, i) => ({ ad, x: YER[n][i][0], z: YER[n][i][1], r: 2.1 })), ipad: IPAD, dik, yogun: window.AYAR && AYAR.oku('grafik') === 'dusuk' ? .6 : 1, kagit: { x0: KAGIT[n][0], x1: KAGIT[n][1], z0: KAGIT[n][2], z1: KAGIT[n][3] }, yol: yol.P.map(p => [p.x, p.z]) }); if (s && s.grup) { CEV[n] = s; if (s.grup.parent !== S) S.add(s.grup); } } catch (e) { MV.hata(e, 'harita çevre'); } }
+    cv = CEV[n]; CEV.forEach((c, i) => { if (c) c.grup.visible = i === n; }); SIRA.forEach(a => { ADA[a].cvk = -1; });
   }
-  const yeri = A => kis(A.i * dz.ara, kay0, kay1), ayak = (A, v) => v.set(A.fx, .13 + A.yukz, 1.08).multiplyScalar(A.s).add(A.grup.position), px = v => { v.project(kam); v.x = (v.x * .5 + .5) * W; v.y = (.5 - v.y * .5) * H; return v; };
-  function kamera() { const x = dik ? 0 : kay, z = dik ? -kay : 0; kam.position.set(x, SE * dz.uz, z + CE * dz.uz); kam.lookAt(x, 0, z); kam.updateMatrixWorld(); }
+  function yerles() {
+    if (!S) return; W = MV.en || innerWidth; H = MV.boy || innerHeight; const o = W / H, once = dz && dik, n = +(o < 1); dik = !!n; const gb = dik ? kis(11 / o, 15, 19) : kis(18.7 / o, 8.8, 13.2), uz = gb / 2 / TG, isin = f => CE * uz - SE * uz / Math.tan(EGIM + Math.atan(TG * f)), yeni = !dz || once !== dik, K = KAGIT[n]; dz = { gb, uz, uza: isin(-1), yak: isin(1) };
+    kam.aspect = o; kam.updateProjectionMatrix(); U.uE.value = o;
+    if (yeni) { al_ = ALANLAR[n] = ALANLAR[n] || alanYap(n); SIRA.forEach((a, i) => { ADA[a].ev.set(YER[n][i][0], 0, YER[n][i][1]); U.uD.value[i].set(YER[n][i][0], YER[n][i][1], ADA[a].bit); });
+      const M = yer.material.uniforms; M.uDik.value = n; M.uK.value.set(K[0], K[1], K[2], K[3]); M.uA.value = al_.doku; U.uKp.value.set(K[0], K[1], K[2], K[3]); pus.scale.set(K[1] - K[0] + 1, 1, K[3] - K[2] + 1); pus.position.set((K[0] + K[1]) / 2, .6, (K[2] + K[3]) / 2); yer.scale.set(K[1] - K[0] + 36, 1, K[3] - K[2] + 36); yer.position.set((K[0] + K[1]) / 2, 0, (K[2] + K[3]) / 2);
+      bulutDiz(n); yol.P = []; al_.yollar.forEach((L, i) => { const a = YER[n][i], b = YER[n][i + 1], Q = L.filter(p => Math.hypot(p[0] - a[0], p[1] - a[1]) > 2.15 && Math.hypot(p[0] - b[0], p[1] - b[1]) > 2.15); let u = 0; for (let j = 1; j < Q.length; j++) u += Math.hypot(Q[j][0] - Q[j - 1][0], (Q[j][1] - Q[j - 1][1]) * .8); const m = kis(Math.round(u / .42), 3, YOLN); for (let j = 0; j < YOLN; j++) { const e = Math.min(1, j / (m - 1)) * (Q.length - 1), k = Math.min(Q.length - 2, Math.floor(e)), f = e - k; yol.P.push(V(kar(Q[k][0], Q[k + 1][0], f), .10, kar(Q[k][1], Q[k + 1][1], f))); yol.P[yol.P.length - 1].bos = j >= m; } });
+      cevre(); suslDiz(); M.uC.value = cv ? 1 : 0; KITAP.forEach((q, i) => { q.o.position.set(KITAPY[n][i][0], .2, KITAPY[n][i][1]); q.o.scale.setScalar(1.08); }); }
+    if (dik) { kay0 = dz.yak - K[3] - .4; kay1 = dz.uza - K[2] + .4; } else { const g = gb * o / 2; kay0 = K[0] - .4 + g; kay1 = K[1] + .4 - g; } kay = kis(kay, kay0, kay1); if (konA) ayak(konA, KN);
+  }
+  const eks = A => dik ? -A.ev.z : A.ev.x, yeri = A => kis(eks(A) + KAYMA, kay0, kay1), px = v => { v.project(kam); v.x = (v.x * .5 + .5) * W; v.y = (.5 - v.y * .5) * H; return v; };
+  /* Feza'nın durduğu yer: biten diyarda önünde, buluttakinde halkanın hemen yanında */
+  const ayak = (A, v) => (A.bit || yeniA && yeniA.B === A ? v.set(A.fx, .13 + A.yukz * .6, 1.12) : v.set(dik && A.ev.x < 0 ? 1.32 : -1.32, .1, 1.12)).multiplyScalar(A.s).add(A.ev);
+  /* dar ekranda kamera yolun kıvrımını izler; kâğıdın dışına taşmaz */
+  function yanHedef() { const y0 = eks(ADA[SIRA[0]]), y1 = eks(ADA[SIRA[N - 1]]), q = kar(kar(kay - KAYMA, y0, kis((kay0 + 2.5 - kay) / 2.5, 0, 1)), y1, kis((kay - kay1 + 2.5) / 2.5, 0, 1)); let i = 0; while (i < N - 2 && eks(ADA[SIRA[i + 1]]) < q) i++; const a = ADA[SIRA[i]].ev, b = ADA[SIRA[i + 1]].ev, e = yum(dik ? -a.z : a.x, dik ? -b.z : b.x, q), K = KAGIT[+dik], h = dik ? kar(a.x, b.x, e) : kar(a.z, b.z, e) + .6, g = dz.gb * W / H / 2, lo = dik ? K[0] - .3 + g : K[2] - .35 - dz.uza, hi = dik ? K[1] + .3 - g : K[3] + .35 - dz.yak; return lo > hi ? (lo + hi) / 2 : kis(h, lo, hi); }
+  function kamera() { const x = dik ? yan : kay, z = dik ? -kay : yan; kam.position.set(x, SE * dz.uz, z + CE * dz.uz); kam.lookAt(x, 0, z); kam.updateMatrixWorld(); }
+  const delik = (i, v, r, kal) => { v0.copy(v).project(kam); U.uH.value[i].set(v0.x * U.uE.value, v0.y, r * 2 / dz.gb, kal); };
 
   /* ---------- aç / kapat ---------- */
+  let derli = false;
   const HARITA = window.HARITA = {
-    sira: SIRA, maket, get acik() { return acik; },
+    sira: SIRA, maket, get acik() { return acik; }, kara: (x, z) => cv && cv.kara ? cv.kara(x, z) : al_ ? al_.kara(x, z) : 0, yolUzak: (x, z) => al_ ? al_.yolUzak(x, z) : 9,
     async ac(o) {
       o = o || {}; kuruyor = kuruyor || kur(); await kuruyor; const K = window.KAYIT || {}, d = K.oku ? K.oku() : {}; let yeni = SIRA.indexOf(o.yeni) >= 0 ? o.yeni : null, biten = SIRA.indexOf(o.biten) >= 0 ? o.biten : yeni ? SIRA[SIRA.indexOf(yeni) - 1] : null;
-      SIRA.forEach((a, i) => { const A = ADA[a]; A.b = K.bolum ? K.bolum(a) : { bitti: false }; A.ac = K.acik ? !!K.acik(a) : i === 0; A.zip = A.sars = 0; A.hazir = A.b.bitti && a !== biten; A.gor = A.hazir ? 1 : 0; A.can.value = A.hazir ? 1 : A.ac && a !== yeni ? .62 : 0; A.ortu = A.hazir ? 0 : A.ac && a !== yeni ? .42 : 1; goz(A, A.hazir); A.sonK = -1; }); { const n = SIRA.filter(a => ADA[a].b.bitti).length; yer.material.uniforms.uI.value = n / N; }
+      SIRA.forEach((a, i) => { const A = ADA[a]; A.b = K.bolum ? K.bolum(a) : { bitti: false }; A.ac = K.acik ? !!K.acik(a) : i === 0; A.zip = A.sars = 0; bitir(A, A.b.bitti && a !== biten); }); yer.material.uniforms.uI.value = SIRA.filter(a => ADA[a].b.bitti).length / N;
       simdi = yeni || SIRA.find(a => ADA[a].ac && !ADA[a].b.bitti) || (SIRA.indexOf(d.son) >= 0 ? d.son : SIRA[0]); if (feza && window.GIYSI && GIYSI.giydir) try { GIYSI.giydir(feza, window.ESYA && ESYA.giyim ? ESYA.giyim() : d.takili || {}); } catch (e) { MV.hata(e, 'harita giysi'); } isikKanat(!!d.kanat);
-      t = 0; bos = 0; secildi = false; ucus = null; yeniA = null; hiz = 0; konA = biten ? ADA[biten] : ADA[simdi]; yerles(); SIRA.forEach(a => ADA[a].grup.position.copy(ADA[a].ev)); ayak(konA, KN); hedef = null;
-      if (biten && ADA[biten].b.bitti) { yeniA = { B: ADA[biten], Y: yeni ? ADA[yeni] : null, t: 0, e: 0 }; kay = yeri(ADA[biten]); } else { kay = kis(yeri(ADA[simdi]) - (dik ? 1.6 : 2.4), kay0, kay1); hedef = yeri(ADA[simdi]); }
-      sozSec(); acik = true; bekle = 0; kok.style.display = ''; kok.classList.add('acik'); if (window.MUZIK && MUZIK.calis) try { MUZIK.calis('harita'); } catch (e) { } kare(1 / 60);
+      t = 0; bos = 0; secildi = false; ucus = null; yeniA = null; hiz = 0; U.uB.value.set(0, 0, 0, -1); sekme = ADA[simdi].i; const tor = biten && ADA[biten].b.bitti; konA = tor ? ADA[biten] : ADA[simdi]; yerles(); hedef = null;
+      if (tor) { const B = ADA[biten]; yeniA = { B, Y: yeni && yeni !== biten ? ADA[yeni] : null, t: 0, e: 0 }; U.uB.value.set(B.ev.x, B.ev.z, 0, B.i); B.can.value = .62; isik = 0; kay = yeri(B); } else { isik = 1; kay = kis(yeri(ADA[simdi]) - (dik ? 2 : 3), kay0, kay1); hedef = yeri(ADA[simdi]); } ayak(konA, KN); yan = yanHedef();
+      if (!derli) { derli = true; const r = SAHNE.cizici; if (r && r.compileAsync) try { await Promise.race([r.compileAsync(S, kam), new Promise(ok => setTimeout(ok, 1500))]); } catch (e) { } } /* ilk açılışta boyalar beklenir: yoksa ilk kare yarım saniye donuyor */ sozSec(); acik = true; bekle = 0; kok.style.display = ''; kok.classList.add('acik'); if (window.MUZIK && MUZIK.calis) try { MUZIK.calis('harita'); } catch (e) { } kare(1 / 60);
     },
     kapat() { if (!acik) return; acik = false; tut = null; kok.classList.remove('acik'); },
     sec(a) { sec(ADA[a]); }, git(a) { hedef = yeri(ADA[a]); bos = 0; }, yer(a) { const A = ADA[a]; return { x: A.px, y: A.py, r: A.pr }; },
-    bilgi() { return { acik, simdi, secildi, ucus: !!ucus, yeni: !!yeniA, kay, kay0, kay1, gorunen: SIRA.filter(a => ADA[a].grup.visible) }; }
+    /* oyun kolu: bir diyarın yanında duran masal kitapları, ekrandaki yerleri ve seçilmesi (parmakla dokunmanın aynısı) */
+    kitaplar(a) { const A = ADA[a], L = []; if (A && A.kitap.visible && A.grup.visible) L.push(a); KITAP.forEach((K, i) => { if (K.o.visible && A && A.i === (i ? N - 1 : 0)) L.push(K.ad); }); return L; },
+    kitapYer(k) { const r = Math.max(36, .5 * H / dz.gb), K = KITAP.find(q => q.ad === k); return K ? { x: K.px, y: K.py, r: r * 1.2 } : { x: ADA[k].kx, y: ADA[k].ky, r }; }, kitapSec(k) { if (acik && !secildi) masal(k); },
+    bilgi() { return { acik, simdi, secildi, ucus: !!ucus, yeni: !!yeniA, kay, kay0, kay1, bulut: ortulu ? ortulu.geometry.instanceCount : 0, cevre: !!cv, gorunen: SIRA.filter(a => ADA[a].grup.visible) }; }
   };
-  function goz(A, u) { A.acikGoz = u; }
+  /* diyarın görünen hâli: v = bitti (bulutsuz, uyanık) */
+  function bitir(A, v) { A.bit = v ? 1 : 0; A.hazir = A.acikGoz = !!v; A.gor = v ? 1 : 0; A.can.value = v ? 1 : A.ac ? .62 : 0; A.sonK = -1; U.uD.value[A.i].z = A.bit; }
   /* ---------- dokunma: kaydır ya da seç ---------- */
   let tut = null;
   const yon = e => dik ? e.clientY : -e.clientX, birim = () => dz.gb / H / (dik ? SE : 1);
   function bas(e) { e.preventDefault(); if (!acik || secildi || tut || KAYIP.durumu === 'canta') return; bos = 0; tut = { id: e.pointerId, x: e.clientX, y: e.clientY, son: yon(e), ts: performance.now(), oy: 0, hiz: 0 }; try { kok.setPointerCapture(e.pointerId); } catch (h) { } }
   function surukle(e) { if (!tut || tut.id !== e.pointerId) return; bos = 0; if (!tut.oy) { if (Math.hypot(e.clientX - tut.x, e.clientY - tut.y) < 14) return; tut.oy = 1; tut.son = yon(e); hedef = null; if (yeniA) atla(); } const d = (yon(e) - tut.son) * birim(), n = performance.now(), dt = Math.max(.004, (n - tut.ts) / 1000); tut.son = yon(e); tut.ts = n; tut.hiz = kar(tut.hiz, d / dt, .45); const dis = kay < kay0 || kay > kay1; kay += dis ? d * .35 : d; }
-  function birak(e) { if (!tut || tut.id !== e.pointerId) return; const T = tut; tut = null; bos = 0; if (T.oy) { hiz = performance.now() - T.ts > 90 ? 0 : kis(T.hiz, -26, 26); return; } if (e.type === 'pointerup' && acik && !secildi) dokun(T.x, T.y); }
+  function birak(e) { if (!tut || tut.id !== e.pointerId) return; const T = tut; tut = null; bos = 0; if (T.oy) { hiz = performance.now() - T.ts > 90 ? 0 : kis(T.hiz, -34, 34); return; } if (e.type === 'pointerup' && acik && !secildi) dokun(T.x, T.y); }
   function dokun(x, y) {
-    hiz = 0; elD.style.display = 'none'; let en = null, eu = 1; const yak = Math.max(38, .42 * H / dz.gb);
-    for (const K of KITAP) if (K.o.visible) { const u = Math.hypot(x - K.px, y - K.py) / (yak * 1.3); if (u < eu) { eu = u; en = K.ad; } } for (const a of SIRA) { const A = ADA[a]; if (A.kitap.visible && A.grup.visible) { const u = Math.hypot(x - A.kx, y - A.ky) / yak; if (u < eu) { eu = u; en = a; } } } if (en) return masal(en);
-    let A = null; eu = 1.2; for (const a of SIRA) { const B = ADA[a]; if (!B.grup.visible) continue; const u = Math.hypot(x - B.px, y - B.py) / B.pr; if (u < eu) { eu = u; A = B; } } if (!A) return cal('puf', { guc: .3 }); if (A.ac && !yeniA && Math.abs(yeri(A) - kay) > dz.ara * .5) { hedef = yeri(A); A.zip = 1; cal('dugme'); return; } sec(A);
+    hiz = 0; elD.style.display = 'none'; let en = null, eu = 1; const yak = Math.max(36, .5 * H / dz.gb);
+    for (const K of KITAP) if (K.o.visible) { const u = Math.hypot(x - K.px, y - K.py) / (yak * 1.4); if (u < eu) { eu = u; en = K.ad; } } for (const a of SIRA) { const A = ADA[a]; if (A.kitap.visible && A.grup.visible) { const u = Math.hypot(x - A.kx, y - A.ky) / yak; if (u < eu) { eu = u; en = a; } } } if (en) return masal(en);
+    let A = null; eu = 1.2; for (const a of SIRA) { const B = ADA[a]; if (!B.grup.visible) continue; const u = Math.hypot(x - B.px, y - B.py) / B.pr; if (u < eu) { eu = u; A = B; } } if (!A) return cal('puf', { guc: .3 }); if (A.ac && !yeniA && kenar(A)) { hedef = yeri(A); A.zip = 1; cal('dugme'); return; } sec(A);
   }
-  addEventListener('keydown', e => { if (!acik || secildi || yeniA || KAYIP.durumu && KAYIP.durumu !== 'harita') return; const y = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!y && e.key !== 'Enter') return; let en = null, eu = 1e9; for (const a of SIRA) { const u = Math.abs(yeri(ADA[a]) - (hedef == null ? kay : hedef)); if (u < eu - .01) { eu = u; en = ADA[a]; } } if (Math.abs(yeri(ADA[simdi]) - kay) < .1 && !y) en = ADA[simdi]; bos = 0; if (y) hedef = yeri(ADA[SIRA[kis(en.i + y, 0, N - 1)]]); else sec(en); });
+  const kenar = A => dik ? A.py < A.pr * .5 || A.py > H - A.pr * .5 : A.px < A.pr * .5 || A.px > W - A.pr * .5;   // yarısı ekran dışında: önce ortaya gelsin
+  addEventListener('keydown', e => { if (!acik || secildi || yeniA || KAYIP.durumu && KAYIP.durumu !== 'harita') return; const y = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!y && e.key !== 'Enter') return; bos = 0; if (y) { sekme = kis(sekme + y, 0, N - 1); const A = ADA[SIRA[sekme]]; hedef = yeri(A); A.zip = 1; } else sec(ADA[SIRA[sekme]]); });
   function masal(ad) { // masalı yeniden izle: açılış, son ya da diyarın girişi ve uyanışı
     cal('dugme'); const M = window.MASAL; OLAY.emit('haritaMasal', { ad }); if (!M || !M.oynat || secildi || M.var && ad !== 'acilis' && ad !== 'son' && !M.var(ad + '_gir')) { if (ADA[ad]) ADA[ad].zip = 1; return; }
     if (window.OYUN && OYUN.masal) { secildi = true; bekle = 3; return void OYUN.masal(ad); }
     secildi = true; bekle = -600; const bit = () => { secildi = false; bekle = 0; bos = 0; if (acik) kok.style.display = ''; }; kok.style.display = 'none'; let s; try { s = ad === 'acilis' ? M.oynat('acilis', { tekrar: true, zorla: true }) : ad === 'son' ? M.oynat('son', { tekrar: true, zorla: true }) : M.tekrar ? M.tekrar(ad) : M.oynat(ad + '_gir', { tekrar: true, zorla: true }); } catch (e) { MV.hata(e, 'harita masal'); } Promise.resolve(s).then(bit, bit);
   }
-  function atla() { const y = yeniA; if (!y) return; y.B.can.value = 1; y.B.ortu = 0; y.B.gor = 1; y.B.hazir = true; goz(y.B, true); if (y.Y) { y.Y.can.value = .62; y.Y.ortu = .42; konA = y.Y; } yeniA = null; ucus = null; ayak(konA, KN); }
+  function atla() { const y = yeniA; if (!y) return; yeniA = null; ucus = null; U.uB.value.w = -1; bitir(y.B, true); if (y.Y) { y.Y.can.value = .62; konA = y.Y; sekme = konA.i; } isik = Math.max(isik, .3); ayak(konA, KN); }
   function sec(A) {
     if (!A || secildi || !acik) return; if (yeniA) { if (yeniA.t < 1.2) { yeniA.hiz = 3; return; } atla(); }
     if (!A.ac) { A.sars = 1; cal('puf'); cal('gulme', { guc: .6 }); ADA[simdi].zip = 1; bos = 3.4; return; }        // kapalı: sis kıpırdar, sonra harita açık olana döner
@@ -280,34 +326,40 @@
 
   /* ---------- her kare ---------- */
   function kare(dt) {
-    t += dt; bos += dt; sayac++; sozAdim(); if (secildi && !ucus) { bekle += dt; if (bekle > 6) { bekle = 0; secildi = false; } }
-    /* kayma: parmak bırakılınca yumuşak durur; uzun süre dokunulmazsa sıradakine döner */
-    if (!tut) { if (hedef != null) { kay += (hedef - kay) * (1 - Math.exp(-dt * 2.6)); if (Math.abs(hedef - kay) < .01) hedef = null; } else { kay += hiz * dt; hiz *= Math.exp(-dt * 3.2); if (kay < kay0 || kay > kay1) { const s = kis(kay, kay0, kay1); kay += (s - kay) * (1 - Math.exp(-dt * 10)); hiz *= Math.exp(-dt * 14); } if (!secildi && !yeniA && Math.abs(hiz) < .8 && bos > .2 && bos < 6) { let en = kay, eu = 1e9; for (const a of SIRA) { const u = Math.abs(yeri(ADA[a]) - kay); if (u < eu) { eu = u; en = yeri(ADA[a]); } } if (eu > .02 && eu < dz.ara) { hiz = 0; hedef = en; } } if (bos > 6 && !secildi && !yeniA && Math.abs(yeri(ADA[simdi]) - kay) > .3) hedef = yeri(ADA[simdi]); } }
-    /* biten diyar sisten açılır, altın yol uzar, sıradaki ortaya gelir */
-    if (yeniA) { const y = yeniA, B = y.B, Y = y.Y; y.t += dt * (y.hiz || 1.3); const p = y.t; if (!y.e) { y.e = 1; hedef = yeri(B); } if (p > .7 && y.e === 1) { y.e = 2; cal('puf'); cal('esyaNadir'); B.zip = 1; oyna(feza, 'sevin1'); } B.ortu = Math.max(0, .42 * (1 - yum(.6, 1.9, p))); if (p > .6) B.ortu = .42 * (1 - yum(.6, 1.9, p)); B.can.value = Math.max(B.can.value, .999 * yum(.7, 2.4, p)); if (p < .7) B.can.value = .3; B.gor = yum(1.9, 2.5, p); if (p > 1.7 && !B.acikGoz) { goz(B, true); if (B.m.selam) B.m.selam(); B.zip = 1; cal('gulme', { guc: .5 }); }
-      if (!Y) { if (p > 2.8) atla(); } else { if (p > 2.7 && y.e === 2) { y.e = 3; hedef = yeri(Y); } if (p > 3.4 && y.e === 3) { y.e = 4; ucus = { A: Y, k: KN.clone(), t: 0, sure: 1.3, gosteri: true }; oyna(feza, 'suzul'); } Y.ortu = 1 - .58 * yum(3.6, 4.9, p); Y.can.value = .62 * yum(3.8, 5.2, p); if (p > 5.3) atla(); } }
-    kamera(); yer.material.uniforms.uT.value = t; sis.material.uniforms.uT.value = t; const yari = (dik ? dz.gb / SE / 2 : dz.gb * W / H / 2) + 2.6; let n = 0;
+    t += dt; bos += dt; sozAdim(); if (secildi && !ucus) { bekle += dt; if (bekle > 6) { bekle = 0; secildi = false; } }
+    /* kayma: parmak bırakılınca yumuşak durur; sıradaki ekranda değilse ve uzun süre dokunulmazsa ona döner */
+    const yari = dik ? dz.gb / SE / 2 : dz.gb * W / H / 2;
+    if (!tut) { if (hedef != null) { kay += (hedef - kay) * (1 - Math.exp(-dt * 2.6)); if (Math.abs(hedef - kay) < .01) hedef = null; } else { kay += hiz * dt; hiz *= Math.exp(-dt * 2.8); if (kay < kay0 || kay > kay1) { const s = kis(kay, kay0, kay1); kay += (s - kay) * (1 - Math.exp(-dt * 10)); hiz *= Math.exp(-dt * 14); } if (bos > 9 && !secildi && !yeniA && Math.abs(eks(ADA[simdi]) - kay) > yari * .75) hedef = yeri(ADA[simdi]); } }
+    yan += (yanHedef() - yan) * (1 - Math.exp(-dt * 3.2));
+    /* tören: bulutlar biten diyarın üstünden iki yana dağılır, altın yol uzar, Feza sıradakine uçar, orada aralıktan ışık süzülür */
+    if (yeniA) { const y = yeniA, B = y.B, Y = y.Y; y.t += dt * (y.hiz || 1.25); const p = y.t; if (!y.e) { y.e = 1; hedef = yeri(B); } if (p > .6 && y.e === 1) { y.e = 2; cal('puf'); cal('esyaNadir'); B.zip = 1; oyna(feza, 'sevin1'); } U.uB.value.z = yum(.3, 4.3, p); B.can.value = Math.max(B.can.value, .999 * yum(.9, 2.4, p)); B.gor = yum(2.1, 2.8, p); if (p > 1.8 && !B.acikGoz) { B.acikGoz = true; if (B.m.selam) B.m.selam(); B.zip = 1; cal('gulme', { guc: .5 }); }
+      if (!Y) { isik = 0; if (p > 4.4) atla(); } else { if (p > 3 && y.e === 2) { y.e = 3; hedef = yeri(Y); } if (p > 3.8 && y.e === 3) { y.e = 4; ucus = { A: Y, k: KN.clone(), t: 0, sure: 1.3, gosteri: true }; oyna(feza, 'suzul'); } isik = yum(4.1, 5.3, p); if (p > 5.8) atla(); } }
+    else isik = Math.min(1, isik + dt * 1.5);
+    kamera(); U.uT.value = t; let sA = null;
     for (const a of SIRA) {
-      const A = ADA[a], suan = a === simdi && !yeniA; A.zip = Math.max(0, A.zip - dt * 1.9); A.sars = Math.max(0, A.sars - dt * 1.1); const z = A.zip > 0 ? sin((1 - A.zip) * PI) : 0, uzk = Math.abs((dik ? -A.ev.z : A.ev.x) - kay), gor = uzk < yari; A.s = kar(dik ? 1.14 : 1.24, .98, yum(0, 1, uzk / dz.ara)); A.grup.scale.setScalar(A.s); A.grup.visible = gor; yer.material.uniforms.uD.value[A.i].w = A.can.value;
+      const A = ADA[a]; A.zip = Math.max(0, A.zip - dt * 1.9); A.sars = Math.max(0, A.sars - dt * 1.1); if (A.sars > 0) sA = A; const z = A.zip > 0 ? sin((1 - A.zip) * PI) : 0, gor = Math.abs(eks(A) - kay) < yari * (dik ? 1.3 : 1.12) + 2.4; A.grup.visible = gor;
+      const ck_ = A.bit ? 1 : yeniA && yeniA.B === A ? U.uB.value.z : 0; if (cv && cv.ac && A.cvk !== ck_) { A.cvk = ck_; try { cv.ac(a, ck_); } catch (e) { MV.hata(e, 'harita çevre aç'); cv.ac = null; } }
       A.grup.position.copy(A.ev).setY(z * .28 + (A.yukz ? .06 * sin(t * .9) : 0)); if (gor) {
-        A.ic.scale.set(1 + z * .05, 1 - z * .04 + (A.zip > 0 ? .06 * sin(A.zip * 18) * A.zip : 0), 1 + z * .05); A.ic.rotation.y = .10 * sin(A.sars * 26) * A.sars; { const k = A.can.value + (A.acikGoz ? 9 : 0); if (k !== A.sonK) { A.sonK = k; A.m.uyan(A.can.value, A.acikGoz); } A.m.guncelle(dt); } A.tas.visible = A.b.kademe > 2;
-        A.hale.guc.value = suan ? .34 + .12 * sin(t * 3.4) : A.hazir ? .14 : .10; A.halka.visible = suan && !secildi; if (suan) { const k = 1 + .04 * sin(t * 4.6); A.halka.scale.set(k, 1, k); }
-        const m = A.gor || 0; A.madalya.visible = A.kitap.visible = m > .01; if (m > .01) { A.madalya.scale.setScalar(m * 1.05); A.madalya.position.set(1.42, .42 + A.yukz * .3 + .04 * sin(t * 1.7 + A.faz), .92); A.madalya.rotation.set(-.45, .5 * sin(t * 1.1 + A.faz), 0); A.kitap.scale.setScalar(m * 1.0); A.kitap.position.set(-1.38, .20 + .035 * sin(t * 2 + A.faz), 1.22); A.kitap.rotation.set(.18, .22, .05 * sin(t * 1.5 + A.faz)); px(v0.copy(A.kitap.position).multiplyScalar(A.s).add(A.grup.position)); A.kx = v0.x; A.ky = v0.y; }
+        A.ic.scale.set(1 + z * .05, (1 - z * .04 + (A.zip > 0 ? .06 * sin(A.zip * 18) * A.zip : 0)) * (.84 + .16 * ck_), 1 + z * .05); A.ic.rotation.y = .10 * sin(A.sars * 26) * A.sars; { const k = A.can.value + (A.acikGoz ? 9 : 0); if (k !== A.sonK) { A.sonK = k; A.m.uyan(A.can.value, A.acikGoz); } A.m.guncelle(dt); }
+        const m = A.gor || 0; A.madalya.visible = A.kitap.visible = m > .01; if (m > .01) { A.tas.visible = A.b.kademe > 2; A.madalya.scale.setScalar(m * 1.1); A.madalya.position.set(1.42, .42 + A.yukz * .3 + .04 * sin(t * 1.7 + A.faz), .92); A.madalya.rotation.set(-.45, .5 * sin(t * 1.1 + A.faz), 0); A.kitap.scale.setScalar(m * .84); A.kitap.position.set(-1.38, .20 + .035 * sin(t * 2 + A.faz), 1.22); A.kitap.rotation.set(.18, .22, .05 * sin(t * 1.5 + A.faz)); px(v0.copy(A.kitap.position).multiplyScalar(A.s).add(A.grup.position)); A.kx = v0.x; A.ky = v0.y; }
         px(v0.copy(A.grup.position).setY((.55 + A.yukz * .7) * A.s)); A.px = v0.x; A.py = v0.y; A.pr = 1.68 * A.s * H / dz.gb; }
-      /* sis */
-      for (let j = 0; j < SISN; j++, n++) { const s = gor ? A.ortu : 0; if (s < .01) { sis.A.setXYZW(n, 0, -50, 0, 0); sis.B.setXY(n, 0, 0); continue; } const h = j < 8, ac = h ? j / 8 * 2 * PI + .3 : (j - 8) / (SISN - 8) * 2 * PI, acl = 1 - s, R = (h ? 1.35 : .55) + acl * (h ? .75 : 1.6) + .07 * sin(t * .6 + j * 2.1) + A.sars * .16 * sin(t * 20 + j * 1.9), S1 = A.s, a2 = ac + t * .05;
-        sis.A.setXYZW(n, A.ev.x + cos(a2) * R * S1, (h ? .35 : 1.0) + .08 * sin(t * .9 + j * 1.7) + A.yukz * .5, A.ev.z + sin(a2) * R * .95 * S1 + (h ? 0 : .35), (2.05 + .3 * sin(j * 5.1)) * S1); sis.B.setXY(n, (h ? 1 : yum(.45, 1, s)) * yum(0, .9, s) * .95, (j * .37 + A.i * .21) % 1); }
-    } sis.A.needsUpdate = sis.B.needsUpdate = true; if (susl.L && susl.geometry.attributes.aC) { const c = susl.geometry.attributes.aC; let d = 0; susl.L.forEach((q, i) => { const A = ADA[SIRA[q]], k = yum(.55, 1, A.can.value); if (Math.abs(c.getX(i * 4) - k) > .004) { d = 1; for (let j = 0; j < 4; j++) c.setX(i * 4 + j, k); } }); if (d) c.needsUpdate = true; }
-    /* altın yol */
-    for (let i = 0; i < N - 1; i++) { const dolu = ADA[SIRA[i]].b.bitti && ADA[SIRA[i + 1]].ac, bek = dolu && yeniA && yeniA.B.i === i; for (let j = 0; j < YOLN; j++) { const q = i * YOLN + j, a = dolu && (!bek || yeniA.t > 2.5 + j * .16), k = a ? 1 + .5 * Math.pow(Math.max(0, sin(t * 2.6 - q * .42)), 6) : .66; ob.position.copy(yol.P[q]); if (a) ob.position.y += .04 + .03 * sin(t * 1.5 + q * .8); ob.scale.set(k, a ? k : k * .4, k); ob.updateMatrix(); yol.setMatrixAt(q, ob.matrix); yol.setColorAt(q, ck.set(a ? '#ffc42e' : '#a58fb8')); } } yol.instanceMatrix.needsUpdate = yol.instanceColor.needsUpdate = true;
-    KITAP.forEach((K, i) => { K.o.visible = i ? !!ADA[SIRA[N - 1]].hazir : true; K.o.position.y = .22 + .05 * sin(t * 1.8 + i); K.o.rotation.set(.18, .1 * sin(t * .8), 0); px(v0.copy(K.o.position)); K.px = v0.x; K.py = v0.y; });
+    } if (sA) U.uS.value.set(sA.ev.x, sA.ev.z, sA.sars); else U.uS.value.z = 0;
+    if (cv && cv.guncelle) try { cv.guncelle(dt, t); } catch (e) { MV.hata(e, 'harita çevre kare'); cv.guncelle = null; }
+    /* sıradaki: altın halka, bulutta aralık, ışık */
+    { const A = ADA[simdi], s = A.s, k = isik * (secildi ? .5 : 1); halka.visible = k > .01 && !(yeniA && !yeniA.Y); huzme.visible = halka.visible && !A.bit; if (halka.visible) { halka.position.set(A.ev.x, .12, A.ev.z); halka.scale.setScalar((1.72 + .05 * sin(t * 4.2)) * s); halka.material.uniforms.uG.value = k; huzme.position.set(A.ev.x, .3, A.ev.z); huzme.material.uniforms.uG.value = k * (.52 + .10 * sin(t * 1.6)); } delik(0, v2.set(A.ev.x, .75 + A.yukz * .5, A.ev.z), 1.75, kar(1, .42, A.bit ? 0 : isik)); }
+    /* altın yol: yalnız gidilen yerler */
+    for (let i = 0; i < N - 1; i++) { const dolu = ADA[SIRA[i]].b.bitti && ADA[SIRA[i + 1]].ac, bek = dolu && yeniA && yeniA.B.i === i; for (let j = 0; j < YOLN; j++) { const q = i * YOLN + j, a = dolu && !yol.P[q].bos && (!bek || yeniA.t > 2.7 + j * .11), k = a ? 1 + .5 * Math.pow(Math.max(0, sin(t * 2.6 - q * .42)), 6) : 0; ob.position.copy(yol.P[q]); if (a) ob.position.y += .04 + .03 * sin(t * 1.5 + q * .8); ob.scale.set(k, k, k); ob.updateMatrix(); yol.setMatrixAt(q, ob.matrix); } } yol.instanceMatrix.needsUpdate = true;
+    KITAP.forEach((K, i) => { K.o.visible = i ? !!ADA[SIRA[N - 1]].hazir : true; if (!i) { /* orman bulutluyken açılış masalı Feza'nın yanı başında; bulutlar açılınca kendi yerine süzülür */ const A = ADA[SIRA[0]], B = KITAPY[dik ? 1 : 0][0], C = KITAPI[dik ? 1 : 0], k = yeniA && yeniA.B === A ? U.uB.value.z : A.bit, e = kis(k * 2.4, 0, 1); K.o.position.x = C[0] + (B[0] - C[0]) * e; K.o.position.z = C[1] + (B[1] - C[1]) * e; } K.o.position.y = .22 + .05 * sin(t * 1.8 + i); K.o.rotation.set(.18, .1 * sin(t * .8), 0); px(v0.copy(K.o.position)); K.px = v0.x; K.py = v0.y; if (K.o.visible) delik(2 + i, v2.copy(K.o.position), 1.05, 0); else U.uH.value[2 + i].set(9, 9, .1, 1); });
     /* Feza ve Pırıl */
-    konS = kar(konS, (ucus ? ucus.A : konA).s, 1 - Math.exp(-dt * 6)); if (ucus) { const u = ucus; u.t += dt; const p = kis(u.t / u.sure, 0, 1), e = p * p * (3 - 2 * p); ayak(u.A, v1); KN.lerpVectors(u.k, v1, e); KN.y += sin(e * PI) * (u.yakin ? .7 : 1.9); u.yon = v1.x - u.k.x; if (p >= 1) { konA = u.A; u.A.zip = .8; cal('zipla'); ucus = null; if (u.gosteri) { oyna(feza, 'sevin1'); hopT = 1.8; } else { bekle = 0; git(u.A.ad); } } } else if (konA) ayak(konA, KN);
-    if (feza) { hopT -= dt; if (!ucus && !secildi && hopT < 0) { hopT = 3.6; oyna(feza, ['sevin2', 'sevin1', 'sevin3'][(t / 3.6 | 0) % 3]); } const g = feza.grup; g.visible = feza.hazir !== false; const s0 = g.s0 || (g.s0 = g.scale.x || 1); g.position.copy(KN); g.scale.setScalar(.86 * s0 * konS); const hy = ucus && !ucus.yakin ? kis(ucus.yon * .5, -1, 1) * 1.05 : .10; g.rotation.y = MV.yak(g.rotation.y, hy, 9, dt); g.rotation.x = -.30; if (feza.duyguAd !== 'mutlu' && feza.duygu) feza.duygu('mutlu'); try { feza.hareketHizi = 0; feza.guncelle(dt, 0, 0); } catch (h) { MV.hata(h, 'harita feza'); } if (kanat.visible) { kanat.position.copy(KN); kanat.position.y += .52 * konS; kanat.position.z -= .16; const f = 1 + .10 * sin(t * (ucus ? 12 : 3)); kanat.scale.set(.95 * f * konS, .95 * konS, .95); kanat.rotation.y = g.rotation.y; } }
-    if (piril) { const g = piril.grup, a = t * .8; g.visible = piril.hazir !== false; v0.copy(KN).add(v1.set((konA && konA.fx > 0 ? .75 : -.75) + cos(a) * .22, .95 + .12 * sin(t * 2.2), sin(a) * .4 + .1)); const ox = g.position.x; if (t < .05) g.position.copy(v0); else g.position.lerp(v0, 1 - Math.exp(-5 * dt)); g.scale.setScalar(.52); g.rotation.y = MV.yak(g.rotation.y, kis((g.position.x - ox) / Math.max(dt, 1e-3) * .8, -1.1, 1.1), 5, dt); try { piril.guncelle(dt, 0, 0); } catch (h) { MV.hata(h, 'harita piril'); } }
+    if (ucus) { const u = ucus; u.t += dt; const p = kis(u.t / u.sure, 0, 1), e = p * p * (3 - 2 * p); ayak(u.A, v1); KN.lerpVectors(u.k, v1, e); KN.y += sin(e * PI) * (u.yakin ? .7 : 1.9); u.yon = v1.x - u.k.x; if (p >= 1) { konA = u.A; u.A.zip = .8; cal('zipla'); ucus = null; if (u.gosteri) { oyna(feza, 'sevin1'); hopT = 1.8; } else { bekle = 0; git(u.A.ad); } } } else if (konA) ayak(konA, KN);
+    delik(1, v2.copy(KN).setY(KN.y + .5), 1.15, 0);
+    if (feza) { hopT -= dt; if (!ucus && !secildi && hopT < 0) { hopT = 3.6; oyna(feza, ['sevin2', 'sevin1', 'sevin3'][(t / 3.6 | 0) % 3]); } const g = feza.grup; g.visible = feza.hazir !== false; const s0 = g.s0 || (g.s0 = g.scale.x || 1); g.position.copy(KN); g.scale.setScalar(FB * s0); const hy = ucus && !ucus.yakin ? kis(ucus.yon * .5, -1, 1) * 1.05 : .10; g.rotation.y = MV.yak(g.rotation.y, hy, 9, dt); g.rotation.x = -.30; if (feza.duyguAd !== 'mutlu' && feza.duygu) feza.duygu('mutlu'); try { feza.hareketHizi = 0; feza.guncelle(dt, 0, 0); } catch (h) { MV.hata(h, 'harita feza'); } if (kanat.visible) { const q = FB / .86; kanat.position.copy(KN); kanat.position.y += .52 * q; kanat.position.z -= .16; const f = 1 + .10 * sin(t * (ucus ? 12 : 3)); kanat.scale.set(.95 * f * q, .95 * q, .95 * q); kanat.rotation.y = g.rotation.y; } }
+    if (piril) { const g = piril.grup, a = t * .8; g.visible = piril.hazir !== false; v0.copy(KN).add(v1.set((konA && (konA.bit ? konA.fx > 0 : dik && konA.ev.x < 0) ? .62 : -.62) + cos(a) * .16, .78 + .10 * sin(t * 2.2), sin(a) * .3 + .1)); const ox = g.position.x; if (t < .05) g.position.copy(v0); else g.position.lerp(v0, 1 - Math.exp(-5 * dt)); g.scale.setScalar(PB); delik(4, v2.copy(g.position).setY(g.position.y + .2), .85, 0); g.rotation.y = MV.yak(g.rotation.y, kis((g.position.x - ox) / Math.max(dt, 1e-3) * .8, -1.1, 1.1), 5, dt); try { piril.guncelle(dt, 0, 0); } catch (h) { MV.hata(h, 'harita piril'); } }
     const A = ADA[simdi], e = bos > 7 && !secildi && !yeniA && A.grup.visible && KAYIP.durumu !== 'canta'; elD.style.display = e ? 'block' : 'none'; if (e) { const k = .5 + .5 * sin(t * 5.2); elD.style.transform = 'translate(' + (A.px + A.pr * (.20 + .12 * k)).toFixed(1) + 'px,' + (A.py + A.pr * (.12 + .14 * k)).toFixed(1) + 'px) rotate(-14deg) scale(' + (.94 + .06 * k).toFixed(3) + ')'; }
   }
-  KAYIP.sistem('harita', { sira: 79, herKare: dt => { if (acik && KAYIP.durumu !== 'mola' && !(window.MASAL && MASAL.surer)) kare(Math.min(dt, .05)); }, boyut: () => { if (S && dz) { const p = kay / dz.ara, h = hedef == null ? null : hedef / dz.ara; yerles(); kay = kis(p * dz.ara, kay0, kay1); hedef = h == null ? null : kis(h * dz.ara, kay0, kay1); if (acik) kare(0); } } });
+  const FB = .66, PB = .42;
+  OLAY.on('ayar', d => { d = d && d.d || d; if (S && d && d.ad === 'grafik') bulutDiz(+dik); });
+  KAYIP.sistem('harita', { sira: 79, herKare: dt => { if (acik && KAYIP.durumu !== 'mola' && !(window.MASAL && MASAL.surer)) kare(Math.min(dt, .05)); }, boyut: () => { if (S && dz) { const d0 = dik, p = (kay - kay0) / (kay1 - kay0 || 1); yerles(); kay = d0 === dik ? kis(kar(kay0, kay1, p), kay0, kay1) : yeri(ADA[simdi]); hedef = null; if (yeniA) atla(); yan = yanHedef(); if (acik) kare(0); } } });
   OLAY.on('durum', d => { d = d && d.d || d && d.durum || d; if (acik && /^(oyun|dev|giris)$/.test(d)) HARITA.kapat(); });
   /* açıkken oyunun sahnesi yerine harita çizilir; masal sürerken masal çizer */
   const ciz0 = KAYIP.ciz, ck2 = new THREE.Color(); KAYIP.ciz = function () { const r = SAHNE.cizici; if (!acik || !S || !r || MV.kayip || window.MASAL && MASAL.surer) return ciz0.apply(KAYIP, arguments); const o = MV.ortam ? ck2.copy(MV.ortam.value) : null; if (o) MV.ortam.value.setRGB(1, 1, 1); try { r.render(S, kam); } catch (e) { MV.hata(e, 'harita çizim'); } if (o) MV.ortam.value.copy(o); };

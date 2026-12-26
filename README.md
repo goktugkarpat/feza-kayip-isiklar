@@ -38,7 +38,7 @@ Yol arkadaşı yardım eder ama işi hep Feza bitirir.
 | 9 | **Kaf Dağı** | **Zümrüdüanka** | Işık tüylerini kılıcına topla, hepsini birden geri ver | Baba |
 | 10 | **Dünyanın Tepesi** | Dağ kadar büyük **Ulu Ejderha** | Kanat rüzgârını aş; dokuz dost yardıma gelir | Pırıl |
 
-Biten diyar yeniden oynanabilir. Harita eski bir macera haritası gibidir: parmakla kaydırılır, geçilen yerler sisten açılıp renklenir.
+Biten diyar yeniden oynanabilir. Harita eski bir macera haritası gibidir: parmakla kaydırılır. Ormanlar, dağlar, ırmaklar, köyler ve gemiler arasında yol alınır; biten yerlerin üstünden bulutlar kalkar.
 
 ## Büyüyen tahta kılıç
 
@@ -57,6 +57,7 @@ Feza'nın üç yeteneği vardır; sırayla açılır, işaretler çoğaldıkça 
 
 Çantada yalnız üç göz vardır: **başlık**, **zırh** ve **kılıç**. Pelerin zırhla birlikte gelir.
 Her diyarda tek bir yeni giysi bulunur; bulununca Feza hemen giyer ve üstünde görünür. Puan dağıtmak, seçim yapmak gerekmez.
+Çantada Feza'nın **gücü, kalbi, savunması ve hızı** yazar; giysiden gelen fazlalık yeşil görünür. Yeni bir şey bulununca neyi ne kadar artırdığı okla gösterilir.
 
 | | |
 |---|---|
@@ -69,9 +70,22 @@ Her diyarda tek bir yeni giysi bulunur; bulununca Feza hemen giyer ve üstünde 
 - **Yetenekler:** büyük düğmenin çevresindeki resimli düğmelere bas. Dolunca parlar.
 - **Pembe şişe:** kalpleri doldurur.
 - **Çanta:** üstteki çantaya dokun, giysiye dokun, Feza hemen giysin.
+- **Bilgisayarda:** W A S D ile yürü, farenin sol tuşuyla imlecin olduğu yöne vur; sağ tuşu basılı tutunca Feza imlece yürür. Yetenekler 1, 2, 3; pembe şişe Q; çanta I; mola Esc.
+- **Oyun koluyla (Xbox):** sol çubukla yürü; A kılıç, X, Y ve B yetenekler, RB pembe şişe, Görünüm çanta, Menü mola.
 - **Mini harita:** sağ üstte. Yıldız gidilecek yeri gösterir; dokununca büyür.
 - **İşaretler:** altın halka "buraya", yumuşak turuncu-kırmızı ışık "kaç" demektir.
 - Kalpler biterse Feza yakında yeniden kalkar; hiçbir şey kaybolmaz. Oyun zorluğu Feza'ya göre kendisi ayarlar.
+
+## Ayarlar
+
+Giriş ekranındaki ya da moladaki küçük **dişliye** dokun:
+
+- **Grafik:** Otomatik, Düşük, Orta, Yüksek. İstersen kare hızını (FPS) göster; en yüksek kare hızını 60, 120 ya da Limitsiz seç.
+- **Ses:** genel, müzik, efekt ve anlatıcı ayrı ayrı.
+- **Zorluk:** **Normal** Feza için, **Zor** büyükler için. İlerleme aynı kalır; istediğin an değiştirebilirsin.
+- **Klavye ve fare**, **oyun kolu:** her iş için başka tuş ya da düğme seçilebilir. Klavye ve fare bölümü tablette çıkmaz.
+
+![Ayarlar](ekran/ayar.jpg)
 
 ## Nasıl açılır
 

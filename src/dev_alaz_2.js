@@ -6,6 +6,7 @@
    d.h = beden (uyanis kullanır). Diyar kendi terasını ve ırmağını kurduysa devAlani.teras = true yazar; yoksa burada kurulur. */
 (function () {
   'use strict';
+  const ZR = () => !!(window.ZORLUK && ZORLUK.zorMu);   // zor (yetişkin) kipi: sayılar anında okunur, oyun ortasında değişebilir
   const V = (x, y, z) => new THREE.Vector3(x || 0, y || 0, z || 0), PI = Math.PI, kis = MV.kis, sn = Math.sin, cs = Math.cos, ara = (p, a, b) => kis((p - a) / (b - a), 0, 1), yum = (p, a, b) => { p = ara(p, a, b); return p * p * (3 - 2 * p); };
   const BOY = 1.15, GZ = -11.4, UCUS = 1.2, KOCA = 1.8, ALTIN = '#ffd45a', KREM = '#fff3c0', MOR = '#c79bff';   // beden ölçeği · bedenin yeri (alanın kuzeyi)
   const SIS = [.5, .33, .17];   // tam sis kızıl rengi örtüyor: Alaz ilk evrede de kızıl tanınsın
@@ -86,7 +87,7 @@
   /* Hala: uzakta kalan topa kepçesiyle yetişir (ilk kaçıştan sonra, 20 sn'de bir) */
   function halaBak(o) {
     const Y = window.YOLDAS && YOLDAS.simdi; if (!Y || KAYIP.bayrak.yoldassiz || !S.ilk || S.halaT > ZAMAN.t || !S.kacan || o.kosan) return; if (Math.hypot(OYUNCU.x - o.x1, OYUNCU.z - o.z1) < 2.6 || OYUNCU.durum === 'dusuk') return;
-    o.kosan = true; S.halaT = ZAMAN.t + 20 - 4 * D.yardimDuzey; if (YOLDAS.emir) YOLDAS.emir('git', { x: o.x1 + .7, z: o.z1 + .5, hiz: 13, sure: .8 });
+    o.kosan = true; S.halaT = ZAMAN.t + (ZR() ? 45 : 20) - 4 * D.yardimDuzey; if (YOLDAS.emir) YOLDAS.emir('git', { x: o.x1 + .7, z: o.z1 + .5, hiz: 13, sure: .8 });
   }
   function topAdim(o, dt) {
     if (!o.var) return; o.t += dt; const k = Math.min(1, o.t / o.sn), T = S.dizi, isi = T ? kis(T.n / Math.max(3, T.gerek), 0, 1) : .2; let r = o.tip === 'mini' ? .34 : .58 + .14 * isi;
@@ -131,7 +132,7 @@
   function kocaBirak() { const o = S.koca; if (!o) return; o.bitti = true; SAVAS.cikar(o.v); S.koca = null; S.kocaTop.visible = false; if (window.EFEKT && EFEKT.golge) EFEKT.golge('alazKoca', o.x, o.z, 0); }
   function kocaAdim(dt) {
     const o = S.koca; if (!o) return; o.t += dt; o.r += (o.boy - o.r) * Math.min(1, dt * 2.6); const geri = D.alan.z - 4.4, on = D.alan.z + 5.2;
-    /* Alaz ara sıra yanaklarını şişirip daha güçlü üfler */ o.pufT -= dt; if (o.pufT < 0) { o.pufT = 2.7; o.puf = .7; o.hiz += 1.5 * S.ufK; ses('puf', { guc: .8, hiz: .7 }); } o.puf = Math.max(0, o.puf - dt);
+    /* Alaz ara sıra yanaklarını şişirip daha güçlü üfler */ o.pufT -= dt; if (o.pufT < 0) { o.pufT = ZR() ? 2.2 : 2.7; o.puf = .7; o.hiz += (ZR() ? 1.7 : 1.5) * S.ufK; ses('puf', { guc: .8, hiz: .7 }); } o.puf = Math.max(0, o.puf - dt);
     if (o.t < 1) { o.z = D.alan.z - 3.4 + 3.6 * yum(o.t, 0, 1); o.hiz = 0; } else { o.hiz += (.95 * S.ufK - o.hiz) * Math.min(1, dt * 4); o.z += o.hiz * dt; } o.x += (D.alan.x + kis(OYUNCU.x - D.alan.x, -2, 2) - o.x) * Math.min(1, dt * .5);
     o.v.x = o.x; o.v.z = o.z; o.ez = Math.max(0, o.ez - dt * 2.2); const g = S.kocaTop, e = o.ez * sn(o.ez * 34) * .5, y = S.y0 + o.r + .08 + .08 * Math.abs(sn(o.t * 5)); g.position.set(o.x, y, o.z); g.scale.set(o.r * (1 + e), o.r * (1 + e * .6), o.r * (1 - e)); g.rotation.x += dt * (o.hiz * 1.1 + .5); g.material.userData.u.uH.value = kis((D.alan.z + 1 - o.z) / 5, 0, 1); if (window.EFEKT && EFEKT.golge) EFEKT.golge('alazKoca', o.x, o.z, o.r * 1.05);
     if (Math.floor(o.t * 9) !== Math.floor((o.t - dt) * 9)) E('kivilcim', nok(o.x + (D.rnd() - .5) * 2.4, y + 1, o.z), { boy: 1, n: 2, renk: ALTIN });
@@ -144,7 +145,7 @@
   const TENIS = { ad: 'tenis', menzil: [0, 99], uyari: 1.0, sure: 999, acik: .3, bekle: 0, don: 0, agirlik: 3, jetonsuz: true,
     basla() { S.nefes = 1; h.poz(EV() === 2 ? 'ucus' : 'saldiri1h'); ses('nefes', { guc: .8 }); }, uyar(d, p) { S.nefesP = p; },
     yap(d, p, dt) {
-      const ev = d.evre; if (d.ilk) { S.diziNo++; const g = [[2, 2, 3], [2, 3, 3], [1, 1, 1]][ev - 1][Math.min(2, S.diziNo - 1)] + (ev < 3 ? kis(ZORLUK.kademe - 1, 0, 2) : 0); S.dizi = { n: Math.min(S.kalan, 2, Math.min(S.enCok, g) - 1), gerek: Math.min(S.enCok, g), d: ev === 3 ? 'koca' : 'ufle', t: 0, kac: 0, top: 0 }; S.kalan = 0; }
+      const ev = d.evre; if (d.ilk) { S.diziNo++; const g = [[2, 2, 3], [2, 3, 3], [1, 1, 1]][ev - 1][Math.min(2, S.diziNo - 1)] + (ev < 3 ? kis(ZORLUK.kademe - 1, 0, 2) + (ZR() ? 1 : 0) : 0); S.dizi = { n: Math.min(S.kalan, 2, Math.min(S.enCok, g) - 1), gerek: Math.min(S.enCok, g), d: ev === 3 ? 'koca' : 'ufle', t: 0, kac: 0, top: 0 }; S.kalan = 0; }
       const T = S.dizi; if (!T) { d.erken = true; return; } T.t += dt;
       if (ev === 1) {
         if (T.d === 'yeniden' && T.kac >= 2 && T.t > .6) { S.kalan = T.n; hepsi(); araya(d); d.erken = true; return; }
@@ -168,7 +169,7 @@
   /* Kanat çırpışı: geniş oklar; kalırsan yuvarlanıp geri gidersin */
   const KANAT = { ad: 'kanat', menzil: [0, 99], uyari: 1.35, sure: .8, acik: .7, sonra: 'tenis', bekle: 0, jetonsuz: true, don: 0, kosul: () => false, isaret: d => ({ tur: 'cizgi', x: d.alan.x + S.serit, z: d.alan.z - 8, boy: 15.5, en: 7, yon: 0, y: S.y0, sabit: true }),
     basla(d) { S.serit = kis(d.hedef.x - d.alan.x, -3.4, 3.4); h.poz('saldiri2h'); ses('ruzgar', { guc: .7 }); }, uyar(d) { if (d._isr) { d._isr.x = d.alan.x + S.serit; d._isr.z = d.alan.z - 8; d._isr.yon = 0; } },
-    yap(d, p) { if (d.ilk) { h.poz('saldiri2'); ses('kanat', { guc: 1 }); ses('ruzgar', { guc: 1 }); d.sarsinti(4); } for (let i = 0; i < 3; i++) ruzgarIz(i, d.alan.x + S.serit + (i - 1) * 2.3 + .5 * sn(p * 9 + i), S.y0 + .8 + .3 * i, d.alan.z - 8 + 16 * p); if (!d.vurdu && p > .22 && Math.abs(OYUNCU.x - d.alan.x - S.serit) < 3.5 && OYUNCU.durum !== 'dusuk' && OYUNCU.durum !== 'tasin' && OYUNCU.durum !== 'sahne') { d.vurdu = true; OYUNCU.tasi({ x: OYUNCU.x, z: Math.min(OYUNCU.z + 5, d.alan.z + 5.6), yay: 1.1, sn: .7 }); ses('zipla', { guc: .7 }); } },
+    yap(d, p) { if (d.ilk) { h.poz('saldiri2'); ses('kanat', { guc: 1 }); ses('ruzgar', { guc: 1 }); d.sarsinti(4); } for (let i = 0; i < 3; i++) ruzgarIz(i, d.alan.x + S.serit + (i - 1) * 2.3 + .5 * sn(p * 9 + i), S.y0 + .8 + .3 * i, d.alan.z - 8 + 16 * p); if (!d.vurdu && p > .22 && Math.abs(OYUNCU.x - d.alan.x - S.serit) < 3.5 && OYUNCU.durum !== 'dusuk' && OYUNCU.durum !== 'tasin' && OYUNCU.durum !== 'sahne') { d.vurdu = true; if (ZR()) OYUNCU.vurul({ guc: 1, itme: 0, yon: 0, kaynak: d }); if (OYUNCU.durum !== 'dusuk') OYUNCU.tasi({ x: OYUNCU.x, z: Math.min(OYUNCU.z + 5, d.alan.z + 5.6), yay: 1.1, sn: .7 }); ses('zipla', { guc: .7 }); } },
     acikta() { poz('dinle'); }, bitir() { izSil(); h.poz('dinle'); } };
   function ruzgarIz(i, x, y, z) { if (window.EFEKT && EFEKT.iz) EFEKT.iz('alazRuz' + i, x === undefined ? P : nok(x, y, z), { renk: '#ffffff', boy: .22, sure: .35 }); }
   function izSil() { if (window.EFEKT && EFEKT.izBitir) for (let i = 0; i < 3; i++) EFEKT.izBitir('alazRuz' + i); }
@@ -223,13 +224,21 @@
   }
   const CER = { x: 0, z: 0, y: 0, boy: 15.4, sure: .8 };
   function kamera(d) { const a = d.alan, dar = MV.en < MV.boy, sahne = /gelis|gecis|bitiris/.test(d.durum); CER.x = a.x + (OYUNCU.x - a.x) * (dar ? .7 : .35) * (sahne ? .3 : 1); CER.z = a.z + (sahne ? (d.durum === 'bitiris' ? -8 : -6.8) : kis((OYUNCU.z - a.z) * .45 - 4.6, -5.4, -2.8)); if (sahne) CER.z = Math.max(CER.z, OYUNCU.z - 7.6); /* Feza hep ekranda */ if (MV.en / MV.boy > 1.75 && !sahne) CER.x += 2; /* telefon: başı sağdaki düğmelerin arkasında kalmasın */ CER.y = S.y0; if (!sahne) CER.z += Math.max(0, OYUNCU.z - a.z - 3) * .55; const ucus = d.evre === 2 && !sahne; if (ucus) CER.z -= .7; CER.boy = dar ? 18.5 : ucus ? 17.8 : sahne ? 18 : 16.4; CER.sure = d.durum === 'gelis' ? 1.1 : .9; KAMERA.cerceve(CER); }
-  function evreKur(d) { yukari(d); hepsi(); S.diziNo = S.araNo = S.kalan = 0; S.hizK = S.itK = S.ufK = 1; S.pay = 0; S.enCok = 9; S.hx = S.hy = 0; S.hz = GZ; S.nefes = 0; S.sonYig = 0; h.hedef('bas', null); h.sis(SIS[d.evre - 1]); S.havada = d.evre === 2; if (d.evre === 2 && h.pozAdi !== 'kalkis' && h.pozAdi !== 'ucus') h.poz('kalkis'); d.siradaki('tenis'); }
-  function guncelle(d, dt) {
-    for (const o of S.toplar) topAdim(o, dt); kocaAdim(dt); { const n = OYUNCU.dusme - S.dus0; if (n >= 2 && d.yardimDuzey < Math.min(3, n)) { d.yardimDuzey = Math.min(3, n); d.tanim.yardim(d, d.yardimDuzey); } }
-    /* çok uğraşan ama denk getiremeyen çocuk: 45 sn yığılma olmadıysa Alaz kendi topunu yutup hıçkırır (Feza'nın yine yetişip vurması gerekir) */
-    S.sonYig += dt; if (d.durum !== 'zayif' && S.sonYig > 45 && S.vurus > S.vurus0 && (d.durum === 'saldiri' && d.s === TENIS || d.durum === 'gez') && !S.koca) { S.vurus0 = S.vurus; ses('hik', { guc: 1 }); bum(); }
+  function evreKur(d) { yukari(d); hepsi(); damlaSil(); S.diziNo = S.araNo = S.kalan = 0; S.hizK = S.itK = S.ufK = 1; S.pay = 0; S.enCok = 9; S.hx = S.hy = 0; S.hz = GZ; S.nefes = 0; S.sonYig = 0; h.hedef('bas', null); h.sis(SIS[d.evre - 1]); S.havada = d.evre === 2; if (d.evre === 2 && h.pozAdi !== 'kalkis' && h.pozAdi !== 'ucus') h.poz('kalkis'); d.siradaki('tenis'); }
+  /* zor kip: top oyunu sürerken gökten ışık damlaları da iner; hem topa yetişilir hem kaçılır */
+  function damlaSil() { if (S.damla) { S.damla.forEach(q => sil(q.i)); S.damla.length = 0; } S.damT = 1.6; }
+  function damlaAdim(d, dt) {
+    const L = S.damla || (S.damla = []), ac = ZR() && d.s === TENIS && d.durum === 'saldiri'; if (!ac && !L.length) return; if (d.durum === 'zayif') return damlaSil();
+    if (ac && (S.damT = (S.damT === undefined ? 1.6 : S.damT) - dt) <= 0 && !/dusuk|sahne|tasin/.test(OYUNCU.durum)) { S.damT = [2.9, 2.8, 2.9][d.evre - 1] + d.rnd() * .6; const x = OYUNCU.x, z = OYUNCU.z; L.push({ x, z, t: 0, sn: .95, no: S.damN = ((S.damN || 0) + 1) % 3, i: isaret({ tur: 'daire', x, z, r: 1.5, anlam: 'kac', sure: .95, dolar: true }) }); ses('uyari', { guc: .3, ara: .3 }); }
+    for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; q.t += dt; const p = Math.min(1, q.t / q.sn); if (p < 1) { if (window.EFEKT && EFEKT.iz) EFEKT.iz('alazDam' + q.no, nok(q.x + (1 - p) * 1.5, S.y0 + .3 + 10 * (1 - p * p), q.z - (1 - p) * 2), { renk: '#ffb43a', boy: .5, sure: .25, tur: 'isik', piril: 1 }); continue; } sil(q.i); L.splice(i, 1); E('patla', nok(q.x, S.y0 + .2, q.z), { tur: 'isik', boy: 1.3, n: 12, renk: ALTIN }); E('halka', P, { boy: 1.8, renk: '#ffb84a', yatik: true, sure: .35 }); ses('patla', { guc: .4, hiz: 1.5 }); KUTU.x = q.x; KUTU.z = q.z; KUTU.r = 1.5; d.vurKutu({ bicim: KUTU, itme: .8, guc: 1 }); }
   }
-  function gecis(sure, f) { return { sure, f(d, p, dt) { if (S.gecisE !== d.evre) { S.gecisE = d.evre; S.gg = 0; hepsi(); S.hx = 0; S.hz = GZ; h.bak(null); h.sis(SIS[d.evre]); const v = h.nokta('gogus', va); sisSac(v, 2.4); E('patla', v, { tur: 'isik', boy: 2.6, n: 18, renk: ALTIN }); } f(d, p, dt); } }; }
+  function guncelle(d, dt) {
+    damlaAdim(d, dt);
+    for (const o of S.toplar) topAdim(o, dt); kocaAdim(dt); { const n = OYUNCU.dusme - S.dus0; if (!ZR() && n >= 2 && d.yardimDuzey < Math.min(3, n)) { d.yardimDuzey = Math.min(3, n); d.tanim.yardim(d, d.yardimDuzey); } }
+    /* çok uğraşan ama denk getiremeyen çocuk: 45 sn yığılma olmadıysa Alaz kendi topunu yutup hıçkırır (Feza'nın yine yetişip vurması gerekir) */
+    S.sonYig += dt; if (!ZR() && d.durum !== 'zayif' && S.sonYig > 45 && S.vurus > S.vurus0 && (d.durum === 'saldiri' && d.s === TENIS || d.durum === 'gez') && !S.koca) { S.vurus0 = S.vurus; ses('hik', { guc: 1 }); bum(); }
+  }
+  function gecis(sure, f) { return { sure, f(d, p, dt) { if (S.gecisE !== d.evre) { S.gecisE = d.evre; S.gg = 0; hepsi(); damlaSil(); S.hx = 0; S.hz = GZ; h.bak(null); h.sis(SIS[d.evre]); const v = h.nokta('gogus', va); sisSac(v, 2.4); E('patla', v, { tur: 'isik', boy: 2.6, n: 18, renk: ALTIN }); } f(d, p, dt); } }; }
 
   DEV.tanim('alaz', {
     ad: 'Alaz', can: 2000, r: 1.7, boy: 5, serbest: true, muzik: 'dev_vadi', sozler: { gelis: 'alaz_gel', ders: 'alaz_ders', evre2: 'alaz_2', evre3: 'alaz_3' },
@@ -259,8 +268,8 @@
     pay: d => kis(d.can / d.canMax, 0, 1),
     yardim(d, n) { S.hizK = [1, .9, .8, .72][n]; S.pay = [0, .1, .2, .3][n]; if (n >= 2) S.enCok = 3; if (n >= 3) S.enCok = 2; S.itK = 1 + .15 * n; S.ufK = 1 - .12 * n; },
     bitiris: { sure: 2, f(d, p) { // sis çözülür, altın ışık, kanatlar açılır
-      if (!S.bit) { S.bit = 1; S.gg = 0; hepsi(); S.havada = false; S.hx = 0; S.hz = GZ; S.huzK = 0; izSil(); h.bak(null); h.sis(0); h.isikla(1); h.poz('hatirla'); h.hedef('bas', { x: 0, y: 4.6, z: 5.0 }); sisSac(h.nokta('gogus', va), 3); zipla(); } const i = Math.floor(p * 9); if (i !== S.gg) { S.gg = i; h.nokta(i % 2 ? 'kanatL' : 'kanatR', va); E('patla', va, { tur: 'isik', boy: 1.6, n: 12, renk: i % 3 ? ALTIN : MOR }); nota(i); } } },
-    bosalt(d) { if (!S) return; hepsi(); izSil(); S.yavru.forEach(y => { if (y.f.kk && y.f.kk.bosalt) y.f.kk.bosalt(); }); S.golge.doku.dispose(); if (window.EFEKT && EFEKT.golge) S.toplar.forEach(o => EFEKT.golge('alazTop' + o.no, 0, 0, 0)); KAMERA.cerceve(null); if (h) h.bosalt(); d.kk = null; d.h = null; h = null; D = null; S = null; },
+      if (!S.bit) { S.bit = 1; S.gg = 0; hepsi(); damlaSil(); S.havada = false; S.hx = 0; S.hz = GZ; S.huzK = 0; izSil(); h.bak(null); h.sis(0); h.isikla(1); h.poz('hatirla'); h.hedef('bas', { x: 0, y: 4.6, z: 5.0 }); sisSac(h.nokta('gogus', va), 3); zipla(); } const i = Math.floor(p * 9); if (i !== S.gg) { S.gg = i; h.nokta(i % 2 ? 'kanatL' : 'kanatR', va); E('patla', va, { tur: 'isik', boy: 1.6, n: 12, renk: i % 3 ? ALTIN : MOR }); nota(i); } } },
+    bosalt(d) { if (!S) return; hepsi(); damlaSil(); izSil(); S.yavru.forEach(y => { if (y.f.kk && y.f.kk.bosalt) y.f.kk.bosalt(); }); S.golge.doku.dispose(); if (window.EFEKT && EFEKT.golge) S.toplar.forEach(o => EFEKT.golge('alazTop' + o.no, 0, 0, 0)); KAMERA.cerceve(null); if (h) h.bosalt(); d.kk = null; d.h = null; h = null; D = null; S = null; },
     bilgi() { return S ? { top: S.toplar.filter(t => t.var).length, vurus: S.vurus, kacan: S.kacan, enUzun: S.enUzun, dizi: S.dizi && S.dizi.n + '/' + S.dizi.gerek, yig: S.yigSay, poz: h.pozAdi } : {}; },
     oto(d) {
       const O = OYUNCU, a = d.alan; if (d.durum === 'zayif') return { x: d.x, z: d.z + d.r + .7, vur: Math.hypot(O.x - d.x, O.z - d.z) < d.r + 1.9, yakin: .5 };

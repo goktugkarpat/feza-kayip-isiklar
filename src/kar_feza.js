@@ -119,8 +119,45 @@
     e1.set(kis(D.a.x, -.5, .5) * .8, 0, kis(D.b.x, -.45, .45)); b.quaternion.copy(D.q0).multiply(q1.setFromEuler(e1));
   }
 
-  /* parmaklar: elde bir şey varsa yumruk, yoksa yarı kapalı */
-  function parmaklar(k) { const E = k.elYuva; for (const s of ['L', 'R']) { const t = E && E[s].children.length ? 1 : .42, q = s === 'L' ? -1 : 1, y = '_pk' + s; if (k[y] === t) continue; k[y] = t; for (const [a, r] of [['isaret_', 1.25], ['isaret2_', 1.45], ['parmak_', 1.25], ['parmak2_', 1.45]]) k.egik(a + s, 0, 0, q * r * t); k.egik('bas_' + s, 0, t * .5, q * .5 * t); } }
+  /* parmaklar: sol elde bir şey varsa yumruk, yoksa yarı kapalı. Sağ el kılıç tutunca KAVRA: ilk boğum uzar, parmak ucu kısalır; parmaklar kabzanın çevresini dolanır, başparmak üstüne kapanır */
+  const KAVRA = { a1: .66, a2: 1.62, uz: 2.05, uc: .78, bas: [.5, .6, 1.2] };
+  function parmaklar(k) {
+    const E = k.elYuva; for (const s of ['L', 'R']) {
+      const dolu = E && E[s].children.length, sk = dolu && s === 'R', t = sk ? 2 : dolu ? 1 : .42, q = s === 'L' ? -1 : 1, y = '_pk' + s; if (k[y] === t) continue; k[y] = t;
+      for (const a of ['isaret2_', 'parmak2_']) { const b = k.kemik[a + s]; if (!b) continue; const p = b.userData.p0 || (b.userData.p0 = b.position.clone()); b.position.copy(p).multiplyScalar(sk ? KAVRA.uz : 1); b.scale.setScalar(sk ? KAVRA.uc : 1); }
+      if (sk) { for (const a of ['isaret_', 'parmak_']) k.egik(a + s, 0, 0, q * KAVRA.a1); for (const a of ['isaret2_', 'parmak2_']) k.egik(a + s, 0, 0, q * KAVRA.a2); k.egik('bas_' + s, KAVRA.bas[0], KAVRA.bas[1], q * KAVRA.bas[2]); continue; }
+      for (const [a, r] of [['isaret_', 1.25], ['isaret2_', 1.45], ['parmak_', 1.25], ['parmak2_', 1.45]]) k.egik(a + s, 0, 0, q * r * t); k.egik('bas_' + s, 0, t * .5, q * .5 * t);
+    }
+  }
+
+  /* KILIÇ TUTUŞU (iskeletin _elde'sinin yerine, yalnız sağ el): kabza avucun içinde, bıçak başparmak yönünde. Bileğin yönü bıçaktan ve önkoldan çıkarılır; dönmeyi üst kol, önkol ve bilek paylaşır, bilek en çok ~48° kırılır; gerisini avuçta çapraz duruş (en çok 26°) alır, o da yetmezse bıçak önkoldan uzaklaşır. */
+  const TUT = { ileri: .046, avuc: .029, kabza: .034, bilek: .84, capraz: .45 }, tf = V(), th = V(), tn = V(), tk = V(), tz = V(), tp = V(), ta = V(), tb = V(), tq = new THREE.Quaternion(), tM = new THREE.Matrix4(), tM0 = new THREE.Matrix4(), XE = V(1, 0, 0), ZE = V(0, 0, 1), YE = V(0, 1, 0);
+  function tutus(k) {
+    const el0 = k._elde, D = { n: V(1, 0, 0), a: 0, s: 0, ilk: true, E: V(0, 0, 1), son: V() };
+    k._elde = function (u, y, dt, gg) {
+      const Y = this.elYuva && this.elYuva[y]; if (y !== 'R' || !Y || !Y.children.length) return el0.call(this, u, y, dt, gg);
+      const c = this.cik, I = KARAKTER.KI, B = this.B || 1; Y.scale.setScalar(1 / this.olcek);
+      th.set(-c[I.wx], c[I.wy], c[I.wz]); if (th.lengthSq() < 1e-4) th.set(0, 1, .2); th.normalize().applyQuaternion(gg.D); tf.copy(u.kd).applyQuaternion(u.b.D).normalize();
+      if (this.silahBoy && this.uzW < .5) { const en = (.03 * B - u.e.P.y - tf.y * .05) / (this.silahBoy / this.olcek); if (th.y < en && en < .9) { const yt = Math.hypot(th.x, th.z) || 1e-3, m = Math.sqrt(1 - en * en) / yt; th.set(th.x * m, en, th.z * m); } }   // uç yere girmez
+      /* önkol ile bıçağın düzlemi */
+      let ac = Math.acos(kis(tf.dot(th), -1, 1)); tn.crossVectors(tf, th); const sn = tn.length(); if (sn > .12) tn.multiplyScalar(1 / sn); else { tn.multiplyScalar(1 / .12).addScaledVector(D.n, 1 - sn / .12).addScaledVector(tf, -tn.dot(tf)); if (tn.lengthSq() < 1e-6) tn.crossVectors(tf, YE); tn.normalize(); }
+      const ger = Math.PI / 2 - ac, sg = ger < 0 ? -1 : 1, bi = sg * min(abs(ger) * .68, TUT.bilek), ca = sg * min(abs(ger) - abs(bi), TUT.capraz); ac = Math.PI / 2 - bi - ca;
+      th.applyAxisAngle(tp.crossVectors(tf, th).lengthSq() > 1e-6 ? tp.normalize() : tn, ac - Math.acos(kis(tf.dot(th), -1, 1))); tn.addScaledVector(th, -tn.dot(th)).normalize();
+      /* elin dönüşü bir karede sıçramaz: bıçak önkolun hizasından geçerken avuç yavaşça çevrilir */
+      if (!D.ilk && !this._kayitli) { ta.copy(D.n).addScaledVector(th, -D.n.dot(th)); if (ta.lengthSq() > 1e-4) { ta.normalize(); tb.crossVectors(ta, tn); const f = Math.atan2(tb.dot(th), ta.dot(tn)), e = 26 * dt; for (let g = e; g < abs(f); g += .2) { tb.copy(ta).applyAxisAngle(th, Math.sign(f) * g); tz.copy(th).applyQuaternion(tq.setFromAxisAngle(tb, ca)); if (tk.crossVectors(tz, tb).dot(tf) > .5) { tn.copy(tb); break; } } } } D.n.copy(tn);
+      tz.copy(th).applyQuaternion(tq.setFromAxisAngle(tn, ca)); tk.crossVectors(tz, tn).normalize();   // el: parmak yönü tk, başparmak tz; bıçak th
+      /* dinlenme çerçevesinden (parmak kd, başparmak +z) bu yöne */
+      ta.copy(ZE).addScaledVector(u.kd, -u.kd.z).normalize(); tb.crossVectors(u.kd, ta); tM0.makeBasis(u.kd, ta, tb); tb.crossVectors(tk, tz); tM.makeBasis(tk, tz, tb).multiply(tM0.transpose()); u.e.D.setFromRotationMatrix(tM);
+      /* önkolun kendi ekseninde dönmesi: üst kol, önkol, bilek paylaşır */
+      tp.copy(tz).addScaledVector(tf, -tz.dot(tf)); if (tp.lengthSq() < 1e-4) tp.crossVectors(tn, tf); tp.normalize(); ta.applyQuaternion(u.b.D); ta.addScaledVector(tf, -ta.dot(tf)).normalize(); tb.crossVectors(ta, tp); let a = Math.atan2(tb.dot(tf), ta.dot(tp)); if (!D.ilk && !this._kayitli) { if (a - D.a > Math.PI && a > 2.6) a -= 2 * Math.PI; else if (a - D.a < -Math.PI && a < -2.6) a += 2 * Math.PI; } D.a = a; const h55 = a * .55; D.s = D.ilk || this._kayitli ? h55 : D.s + kis(h55 - D.s, -24 * dt, 24 * dt); D.ilk = false; this._burma = D.s; this._bilek = bi; this._capraz = ca;
+      u.b.D.premultiply(tq.setFromAxisAngle(tf, D.s)); tb.copy(u.b.P).sub(u.a.P).normalize(); u.a.D.premultiply(tq.setFromAxisAngle(tb, D.s * .33));
+      /* avucun içi: bilekten parmak köküne, oradan avuca doğru */
+      tb.crossVectors(tz, tk); tp.copy(u.e.P).addScaledVector(tk, TUT.ileri).addScaledVector(tb, TUT.avuc).addScaledVector(th, TUT.kabza / this.olcek); Y.position.copy(tp);
+      /* geniş yüz: savrulurken yukarı (kameraya), dururken göğsün önüne bakar */
+      const E = D.E; ta.copy(th).multiplyScalar(.5).add(tp); if (dt > 0) { tb.copy(ta).sub(D.son); const h = tb.length() / dt; D.son.copy(ta); if (h > 1.6) { tb.set(0, 1, 0).addScaledVector(th, -th.y); if (tb.lengthSq() > .06) { tb.normalize(); if (tb.dot(E) < 0) tb.negate(); E.lerp(tb, 1 - Math.exp(-h * 9 * dt)); } } else { tb.copy(ZE).applyQuaternion(gg.D); if (tb.dot(E) < 0) tb.negate(); E.lerp(tb, 1 - Math.exp(-5 * dt)); } }
+      tb.copy(E).addScaledVector(th, -E.dot(th)); if (tb.lengthSq() < 1e-4) tb.copy(XE).addScaledVector(th, -th.x); tb.normalize(); ta.crossVectors(th, tb); Y.quaternion.setFromRotationMatrix(tM.makeBasis(ta, th, tb));
+    };
+  }
 
   KAR.tanim('feza', {
     boy: 1.70, modelBoy: 1.0, model: 'feza', no: 5, hazirla,
@@ -166,7 +203,7 @@
   /* sınıfa özgü hareket varsa o: 'vur1' + buyucu → 'sv_vur1_buyucu' (ad tablosu bir kez kurulur, çöp üretmez) */
   const TAMS = (ad, sn) => { const T = TAMK[sn] || (TAMK[sn] = {}); if (T[ad]) return T[ad]; const y = ad.startsWith('sv_') ? ad.slice(3) : ad; return T[ad] = L['sv_' + y + '_' + sn] ? 'sv_' + y + '_' + sn : L['sv_' + y] ? 'sv_' + y : ad; };
   function kur(o) {
-    const k = KARAKTER.olustur('feza', 'biz', o); k.hareketHizi = 0; k.basEk = -.15; if (!k.hazir) throw new Error('önce await FEZA.yukle()'); yuvala(k); k.donguAd = 'sv_dur'; k.anim('sv_dur');
+    const k = KARAKTER.olustur('feza', 'biz', o); k.hareketHizi = 0; k.basEk = -.15; if (!k.hazir) throw new Error('önce await FEZA.yukle()'); yuvala(k); tutus(k); k.donguAd = 'sv_dur'; k.anim('sv_dur');
     const g0 = k.guncelle, DON = {}; k.sinif = o && o.sinif || null; const sn = () => k.sinif || window.SINIF && SINIF.simdi && SINIF.simdi() || SD, TAM = ad => TAMS(ad, sn());
     /* k.sinif = 'savasci'|'buyucu'|'karma' bu Feza'ya özel (seçim ekranı); null ise SINIF.simdi() */
     k.hareketBilgi = ad => { const c = L[TAM(ad)]; return c ? { ad: c.ad, sure: c.sure, temas: c.temas || 0, temas2: c.temas2 || 0, iz: c.iz || null, tam: !!c.tam } : null; };
@@ -189,5 +226,5 @@
     return k;
   }
   function boyu(g) { let m = .5; g.updateMatrixWorld(true); const t = new THREE.Matrix4().copy(g.matrixWorld).invert(); g.traverse(a => { if (a.isMesh && a.name !== 'kontur') { a.geometry.computeBoundingBox(); const b = a.geometry.boundingBox, c = b.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(t, a.matrixWorld)); m = max(m, c.max.y + g.position.y); } }); return m; }
-  window.FEZA = { yukle: () => KARAKTER.yukle('feza'), kur, pelerin, RENK, hareketler: () => Object.keys(L).filter(a => a.startsWith('sv_')).map(a => a.slice(3)) };
+  window.FEZA = { yukle: () => KARAKTER.yukle('feza'), kur, pelerin, RENK, KAVRA, TUT, hareketler: () => Object.keys(L).filter(a => a.startsWith('sv_')).map(a => a.slice(3)) };
 })();

@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PREFIX = "feza-kayip-isiklar-"  # eski oyunla aynı önek: iPad'deki eski sürümün önbelleği kendiliğinden silinir
 KLASORLER = ["src", "lib", "model", "sesler", "icons", "resim", "muzik"]
 UZANTI = {".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".mp3", ".json", ".css", ".txt", ".m4a", ".ogg", ".wav", ".ktx2", ".bin", ".glb"}
-KOK = ["index.html", "style.css", "arayuz.css", "canta.css", "giris.css", "masal.css", "manifest.webmanifest"]
+KOK = ["index.html", "style.css", "arayuz.css", "canta.css", "giris.css", "masal.css", "ayar.css", "manifest.webmanifest"]
 
 
 def dosyalar():

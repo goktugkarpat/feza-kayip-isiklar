@@ -29,14 +29,19 @@ Uyanan her koruyucu tahta kılıca bir **işaret** kazır (10 işaret, sonunda *
 - **Tek kahraman: savaşçı Feza.** Kahraman seçimi yok; yeniden ekleme. Üç yetenek: Ejder Hamlesi, Kılıç Kasırgası, Dağ Atlayışı.
 - **Tek kılıç, on işaret:** hep aynı tahta kılıç büyür. **Işın kılıcı YOK**; oymalı, içi parlayan tahta.
 - **Çanta 3 göz:** kılıç, başlık, zırh (pelerin zırhla gelir). Başka göz ekleme. Diyar başına tek yeni giysi; her giysinin ne olduğu bakınca belli.
-- **Dünya haritası ferah:** eski macera haritası gibi, parmakla kaydırılır; ekranda aynı anda 3 büyük diyar.
+- **Dünya haritası ferah:** eski macera haritası gibi, parmakla kaydırılır; ekranda 4-5 KÜÇÜK diyar, aralarında çevre (orman, dağ, ırmak, deniz, köy, gemi…). Yalnız bitmiş diyarların ve çevrelerinin üstü bulutsuz; sıradaki diyar bulutun içinde altın halka ve ışıkla belli.
+- **Kılıç tutuşu:** kabza avucun içinde, parmaklar sarılı, bıçak yürürken dik ve öne-dışa eğik; bilek doğal açıda, bıçak başa ve yere girmez.
+- **Çanta:** hiçbir şey çerçevenin ya da köşe süsünün üstüne taşmaz (`CANTA.denet()` ölçer). Güç, Kalp, Savunma, Hız toplamı ve giysiden gelen yeşil `+n` görünür; yeni eşyanın farkı `eski → yeni ▲` diye yazılır (kısa tek sözcük serbest).
+- **Kalp en çok 8** (taban 5, giysi ve seviyeyle +3); fazlası SAVUNMA olur. Oyun içinde yalnız kalpler görünür, savunma sayısı yalnız çantada.
 - **Koruyucular oyunun en önemli yeri:** her birinin fikri bambaşka; uyanınca dost olur.
 - **Diyar başına en çok BİR yol arkadaşı** (tepenin sonunda herkes). Yüzleri ve tüyleri değişmez; hiçbiri bir yaramazı kendisi bitirmez.
-- **Zorluk:** baştan biraz zorlayıcı, giderek artar (Feza kolay oyundan sıkılıyor); görünmeden uyarlanır, ceza yok; hiçbir şey yapmadan kazanılmaz.
+- **Zorluk:** baştan biraz zorlayıcı, giderek artar (Feza kolay oyundan sıkılıyor); görünmeden uyarlanır, ceza yok; hiçbir şey yapmadan kazanılmaz. İlk diyar da uğraştırıcıdır.
+- **ZOR (ayarlardan, ebeveyn için):** kısa uyarı, grup saldırısı, kalabalık dalga, çok zarar, gizli yardım kapalı, savunmanın %40'ı sayılmaz. Kurallar: kaçılamaz saldırı yok, düşünce ceza yok, oyun ortasında geçiş güvenli, **kayıt TEK** (zorluk ilerlemeye yazılmaz, ayrı kayıt açma).
+- **Ayarlar** (girişteki ve moladaki dişli): grafik, kare hızını göster, en yüksek kare hızı (60/120/Limitsiz), dört ses, zorluk, klavye-fare tuşları (tablette ÇIKMAZ), oyun kolu düğmeleri. Bu ekran ebeveyn içindir, yazı serbest.
 - **Dövüş kesintisiz akar:** ağır çekim ve vuruşta donma YOK.
 - **Vurdukça yerden bir şey ÇIKMAZ** (sarmaşık, kristal, taş diken…).
 - **Yer işaretleri yumuşak ve ince:** düz boya gibi dolu parlak alan, kalın kenar YASAK.
-- **Mini harita** sağ üstte, büyük ve net. **Sabit açılı kamera**, hiç dönmez; yüksekten bakar.
+- **Mini harita** sağ üstte, küçük ve net, tek ince altın çizgiyle. **Koruyucu çubuğu** yüzüyle birlikte tam ortada. **Sabit açılı kamera**, hiç dönmez; yüksekten bakar.
 - İşaretler: altın halka = buraya · yumuşak turuncu-kırmızı yer ışığı = kaç · pembe kalp = can/dost · altın parıltı = değerli.
 - Görünüş futbol ve uzay oyunlarımızın dilinde; iPad Pro M1'de akıcı.
 
@@ -47,10 +52,19 @@ Uyanan her koruyucu tahta kılıca bir **işaret** kazır (10 işaret, sonunda *
 - `&ipad` ile en kalabalık an en çok 300 bin üçgen, 110 çizim.
 Bunlar hedeftir; değişiklikten sonra ölçüp doğrula.
 
+- `oto=iyi&ayar=zorluk:zor`: her diyar biter, 2-5 düşme.
+- Zarar çarpanı `ESYA.azalt(s) = 90/(s+90)`; en dolu giysi zararı üçte bir azaltır, bir vuruş en az yarım kalp. `50` ile ileri diyarlar kolay kalmıştı.
+
+## Ayarlar ve kontroller
+- `ayar.js` bütün ayarların TEK yeridir (`AYAR.oku/yaz`, saklandığı yer `fezaKayipAyar`, ilerlemeden ayrı). Değişince `OLAY 'ayar' {ad, deger}`. Yeni ayar buraya eklenir, başka dosya localStorage'a yazmaz.
+- Dokunmatik kontrol değişmez. Fare: sol tık imlece kılıç, sağ tuş basılı imlece yürür. Klavye: WASD/oklar, 1-2-3, Q iksir, I çanta, Esc mola. Oyun kolu: sol çubuk yürür, A kılıç, X/Y/B yetenekler, RB iksir, Görünüm çanta, Menü mola; menülerde altın halka gezer, haritada aşağı (dik ekranda sola) masal kitaplarını seçer.
+- İlk derste dokunmatikte el, fare/klavyede yürüme tuşları görünür.
+
 ## Dosya haritası
 - `index.html` perde ve ilk dosyalar · `src/yukle.js` yükleme sırası (yeni çekirdek dosya buraya) · `src/cekirdek.js` döngü, bayraklar, açılış.
 - **`src/diyar.js`: on diyarın tek ortak tablosu** (sıra, koruyucu, yoldaş, yaramazlar, renk, işaret). Başka dosyaya diyar listesi yazma.
-- Akış: `oyun.js`, `bolum.js`, `giris.js`, `harita.js` + `harita_maket_1/2.js`, `kayit.js` (kayıt anahtarı `fezaKayip4`).
+- Ayar ve giriş: `ayar.js`, `ayar_ekran.js` (+ kökteki `ayar.css`), `girdi.js` (parmak, fare, klavye), `kol.js` (oyun kolu), `fps.js` (kare hızı göstergesi). Kare sınırı ve grafik düzeyi `cekirdek.js` + `goruntu.js`.
+- Akış: `oyun.js`, `bolum.js`, `giris.js`, `harita.js` + `harita_maket_1/2.js` (diyarlar) + `harita_cevre.js` (çevre), `kayit.js` (kayıt anahtarı `fezaKayip4`).
 - Hikâye: `masal.js` (ışıklı kitap), `masal_1.js` `masal_2.js` (girişler), `masal_ucus.js`, `kanat.js`, `masal_son.js`, `cizim.js` (yolda beliren altın çizimler), `uyanis.js` (uyanış ve kılıca işaret).
 - Diyar gelince inen dosyalar (adları kodda kurulur, aramada görünmez): `bolum_<diyar>.js` `dekor_<diyar>.js` `dus_<yaramaz>.js` `dev_<koruyucu>.js` (beden) `dev_<koruyucu>_2.js` (karşılaşma), tepede ayrıca `dev_ulu_dost.js`.
 - Ortak: `dunya.js` `zemin.js` `dekor.js` `sekil.js` `kukla.js` · `dusman.js` `dev.js` `savas.js` `zorluk.js` `oyuncu.js` `yoldas.js` `sinif.js` `yetenek.js`.
@@ -59,7 +73,7 @@ Bunlar hedeftir; değişiklikten sonra ölçüp doğrula.
 - Ses: `sozler.js` (bütün sözler; TEK kaynak) → `python gen_voice.py` → `sesler/anlatici*.js`. Müzik `muzik/m_<diyar>.js`, `muzik/m_dev_<diyar>.js` ve sahneler; efektler `efekt.js` `efekt2.js`. `muzik/uretim/` yalnız üretim malzemesidir, GitHub'a gitmez.
 
 ## Deneme bayrakları (adresin sonuna)
-`?sessiz` (testte HER ZAMAN; kayıt yalnız bellekte) · `&sw0` internetsiz kopyayı kapatır · `&bolum=orman&atla` doğrudan diyar · `&alan=a3` · `&dev&evre=2` doğrudan koruyucu · `&uyanis` · `&hikaye=acilis|<diyar>_gir|ucus|kanat|son|sabah` · `&isaret=N` · `&kademe=1..3` · `&zor=-2..3` · `&seviye=N` · `&esya=kod,kod` · `&acikhepsi` · `&oto=cocuk|iyi|rastgele|dur` kendi oynar · `&tohum=N` · `&hiz=N` · `&ipad` / `&pc` · `&canta` `&harita` · `&denetle` çizim hatalarını konsola yazar.
+`?sessiz` (testte HER ZAMAN; kayıt yalnız bellekte) · `&sw0` internetsiz kopyayı kapatır · `&bolum=orman&atla` doğrudan diyar · `&alan=a3` · `&dev&evre=2` doğrudan koruyucu · `&uyanis` · `&hikaye=acilis|<diyar>_gir|ucus|kanat|son|sabah` · `&isaret=N` · `&kademe=1..3` · `&zor=-2..3` · `&seviye=N` · `&esya=kod,kod` · `&acikhepsi` · `&oto=cocuk|iyi|rastgele|dur` kendi oynar · `&tohum=N` · `&hiz=N` · `&ayar=zorluk:zor,fps:1,grafik:dusuk,kareSinir:60` ayarla açar · `&tablet=0|1` klavye-fare bölümü var/yok · `&kayitli` sessizde de saklar · `&ders` `&atla` ile dersleri açar · `&ipad` / `&pc` · `&canta` `&harita` · `&denetle` çizim hatalarını konsola yazar.
 Sayfadan: `KAYIP.bilgi()` (hatalar, eksik dosyalar, çizim sayısı), `KAYIP.kos(sn)` çizmeden ilerletir.
 
 ## Yayın

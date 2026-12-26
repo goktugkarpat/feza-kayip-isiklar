@@ -1,6 +1,6 @@
 /* Feza Kayıp Işıklar: ikonlar ve ortak biçim ustası. Sahibi: arayuz. Hepsi 3B modelden, oyunun kendi boyasıyla BİR KEZ çizilip saklanır; yazı yok.
    IKON.esya(kod, px)  → <canvas> eşya ikonu (SILAH/GIYSI modelinden; model yoksa yuvasına göre yedek biçim). Aynı kod ikinci kez bedava.
-   IKON.ad(ad, px)     → <canvas> simge: kilic baslik zirh iksir canta mola oynat gec ev harita kitap kanat ses sessiz yeniden kapat ileri geri ok kilit anahtar yildiz yildizBos kalp kalpBos kalpYarim para isik parilti tac ates buz simsek ruzgar sandik fener
+   IKON.ad(ad, px)     → <canvas> simge: kilic baslik zirh iksir canta mola disli oynat gec ev harita kitap kanat ses sessiz yeniden kapat ileri geri ok kilit anahtar yildiz yildizBos kalp kalpBos kalpYarim para isik parilti tac ates buz simsek ruzgar sandik fener
                          + koruyucu yüzleri (hepsi güler yüzlü): k_mese k_ada k_yelhan k_gumgum k_karhan k_vuu k_yele k_alaz k_anka k_ulu
                          + kılıçtaki işaretler: i_yaprak i_dalga i_ruzgar i_dag i_kar i_bulut i_goz i_alev i_tuy i_yildiz  + büyük parçalar: cerceve cerceveDev kiris kart levha
    IKON.isaret(ad, px, sonuk) → <canvas> ahşap madalyon içinde işaret (ad: 'yaprak' ya da diyar anahtarı); sonuk: henüz kazınmamış, silik oyuk
@@ -109,6 +109,8 @@
     kalpYarim: () => [K(KALP, ALTIN, 'altin', .10, .14, { k: [0, 0, -.16], o: 1.13 }), K(KALP, ['#3c2148', '#573062'], 'kumas', .04, .12, { k: [0, 0, .04], o: .93 }), K('M50 90C18 66 6 48 8 30C10 13 27 7 39 15C45 19 48 25 50 30L43 44L55 56L45 68Z', ['#e01b52', '#ff6a86'], 'duz', .10, .24, { k: [0, 0, .06] }), { g: top(.15), r: '#ffe3ea', m: 'isik', k: [-.44, .42, .32], d: [0, 0, .6], o: [1.2, .7, .3] }],
     yildiz: () => [K(yil(48, 25), ['#f59a12', '#ffe04a'], 'altin', .08, .28), { g: top(.12), r: '#fffbe0', m: 'isik', k: [-.22, .34, .28], d: [0, 0, .5], o: [1.4, .7, .4] }],
     yildizBos: () => [K(yil(48, 25), ['#5a3866', '#7d5488'], 'tas', .06, .20)],
+    /* ayarlar: altın dişli */
+    disli: () => { let d = ''; for (let i = 0; i < 8; i++) for (const q of [[-.30, 36], [-.17, 50], [.17, 50], [.30, 36]]) { const a = i * PI / 4 + q[0]; d += (d ? 'L' : 'M') + (50 + sin(a) * q[1]).toFixed(1) + ' ' + (50 - cos(a) * q[1]).toFixed(1); } return [K(d + 'Z', ['#f0a01c', '#ffe27a'], 'altin', .10, .22), { g: sil(.36, .36, .12, 32), r: '#3a2a78', m: 'kumas', d: [PI / 2, 0, 0], k: [0, 0, .30] }, { g: halka(.38, .07, 10, 36), r: ['#ffd23a', '#fff6c0'], m: 'altin', k: [0, 0, .34] }]; },
     mola: () => [-.36, .36].map(x => ({ g: kristal(.27, 1.7), r: ['#4aa8ff', '#b6f0ff'], m: 'kristal', k: [x, 0, 0] })),
     oynat: () => [K('M26 12L90 50L26 88Z', ['#f59a12', '#ffe04a'], 'altin', .10, .22)],
     ev: () => [{ g: kutu(1.15, .95, .7), r: ['#d99a5a', '#ffd9a0'], m: 'agacY', k: [0, -.42, 0] }, K('M50 6L98 56L86 60L14 60L2 56Z', ['#d23a52', '#ff7a6a'], 'agac', .55, .12, { k: [0, .02, 0] }), { g: kutu(.36, .58, .1), r: '#7a3e1e', m: 'agacY', k: [0, -.6, .38] }, { g: top(.17), r: '#ffe27a', m: 'isik', k: [0, .22, .40], o: [1, 1, .3] }, { g: kutu(.2, .5, .2), r: '#a05a30', m: 'tas', k: [.55, .62, -.1] }],
@@ -176,7 +178,7 @@
     /* büyük parçalar */
     cerceve: () => cerceve(0), cerceveDev: () => cerceve(1),
     /* mini haritanın ortası boş çerçevesi, sandık, fener */
-    cerceveHarita: () => { const L = [{ g: halka(.945, .040, 12, 80), r: GECE, m: 'kumas' }, { g: halka(.900, .017, 10, 72), r: ALTIN, m: 'altin', k: [0, 0, .04] }, { g: halka(.988, .017, 8, 80), r: ALTIN, m: 'altin' }]; for (let i = 0; i < 24; i++) { if (i % 6 === 0) continue; const a = i / 24 * 2 * PI; L.push({ g: top(.013), r: '#fff0b0', m: 'isik', ince: true, k: [cos(a) * .944, sin(a) * .944, .05] }); } for (const a of [0, PI, -PI / 2]) L.push(K(yil(50, 20, 4), ALTIN, 'altin', .06, .10, { k: [cos(a) * .944, sin(a) * .944, .06], o: .085 })); return L; },
+    cerceveHarita: () => [{ g: halka(.955, .019, 12, 96), r: ALTIN, m: 'altin' }],
     sandik: () => [{ g: kutu(1.7, .86, 1.1), r: ['#8a4a22', '#c8803c'], m: 'agac', k: [0, -.38, 0] }, { g: sil(.55, .55, 1.7, 18), r: ['#a85a2a', '#e09a4c'], m: 'agac', k: [0, .08, 0], d: [0, 0, PI / 2], o: [1, 1, 1] }, ...[-.62, .62].map(q => ({ g: sil(.60, .60, .20, 18), r: ALTIN, m: 'altin', k: [q, .08, 0], d: [0, 0, PI / 2] })), ...[-.62, .62].map(q => ({ g: kutu(.20, .90, 1.18), r: ALTIN, m: 'altin', k: [q, -.38, 0] })), { g: kutu(1.76, .14, 1.2), r: ALTIN, m: 'altin', k: [0, .06, 0] }, { g: kutu(.38, .42, .2), r: '#fff0a0', m: 'altin', k: [0, -.04, .60] }],
     fener: () => [{ g: sil(.44, .52, .22, 6), r: ALTIN, m: 'altin', k: [0, -.78, 0] }, { g: lathe([[0, -.66], [.42, -.62], [.52, -.1], [.38, .4], [0, .44]], 18), r: ['#ffb02a', '#fff6b0'], m: 'isik' }, ...[-1, 1].map(q => ({ g: boru([[q * .46, -.66, .2], [q * .60, -.1, .2], [q * .40, .46, .2]], .06), r: '#8a4a24', m: 'agac' })), { g: new THREE.ConeGeometry(.62, .44, 6), r: ['#c04a2a', '#ff8a4a'], m: 'kumas', k: [0, .64, 0] }, { g: halka(.16, .05), r: ALTIN, m: 'altin', k: [0, .98, 0] }]
   };
@@ -194,9 +196,9 @@
     kart: [1.9, () => { const L = [{ g: kutu(3.5, 1.7, .16), r: ['#e6bd7a', '#fff0cc'], m: 'parsomen' }]; [-1.78, 1.78].forEach(x => { L.push({ g: sil(.17, .17, 2.0, 16), r: ['#e0b06c', '#fff0cc'], m: 'parsomen', k: [x, 0, .06] }); [-1, 1].forEach(s => L.push({ g: sil(.12, .20, .16, 16), r: ALTIN, m: 'altin', k: [x, s * 1.04, .06] }, { g: top(.12), r: ALTIN, m: 'altin', k: [x, s * 1.18, .06] })); }); return L; }]
   };
   const DON = { harita: [-.15, .25, -.08], canta: [.12, -.35, 0], kilic: [0, -.35, -.72], kilicG: [0, -.35, -.72], kilicA: [0, -.35, -.72], iksir: [.1, 0, -.12], ev: [.12, -.35, 0], kilit: [.05, -.25, 0], anahtar: [0, .3, -.6], para: [0, -.45, 0], isik: [0, .3, 0], simsek: [0, -.2, 0], tac: [.12, -.2, 0], oynat: [0, -.18, 0], mola: [0, .2, 0], ok: [.1, -.2, 0] };
-  IKON.SIMGE = S; IKON.model = ad => S[ad] ? IKON.or(S[ad](), 6) : null;
+  IKON.SIMGE = S; IKON.model = ad => S[ad] ? IKON.or(S[ad](), ad === 'cerceveHarita' ? 1.6 : 6) : null;
   IKON.ad = function (ad, px) {
-    px = px || 96; const G = GENIS[ad]; if (!G && !S[ad]) ad = S['k_' + ad] ? 'k_' + ad : S['i_' + ad] ? 'i_' + ad : 'parilti'; return sakli(ad, px, b => { const o = G ? IKON.or(G[1](), ad === 'kiris' ? 9 : 6) : IKON.model(ad) || IKON.model('parilti'), c = IKON.ciz(o, b, G ? { en: G[0], doldur: .95 } : { don: DON[ad], doldur: .92 }); birak(o); return c; });
+    px = px || 96; const G = GENIS[ad]; if (!G && !S[ad]) ad = S['k_' + ad] ? 'k_' + ad : S['i_' + ad] ? 'i_' + ad : 'parilti'; return sakli(ad, px, b => { const o = G ? IKON.or(G[1](), ad === 'kiris' ? 9 : 6) : IKON.model(ad) || IKON.model('parilti'), c = IKON.ciz(o, b, G ? { en: G[0], doldur: .95 } : { don: DON[ad], doldur: ad === 'cerceveHarita' ? .97 : .92 }); birak(o); return c; });
   };
   const RENKLI = { mola: 0 };
   IKON.dugme = function (ad, px, dev) { return sakli('d_' + ad + (dev ? 1 : 0), px || 96, b => { const c = IKON.ad(dev ? 'cerceveDev' : 'cerceve', b); const t = document.createElement('canvas'); t.width = t.height = b; const x = t.getContext('2d'); x.drawImage(c, 0, 0, b, b); if (ad) { const s = IKON.ad(ad, b * .62), w = b * (ad === 'canta' || ad === 'iksir' || ad === 'harita' ? .66 : .56); x.drawImage(s, (b - w) / 2, (b - w) / 2, w, w); } return t; }); };

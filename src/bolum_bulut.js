@@ -1,6 +1,8 @@
 /* 6. diyar: BULUT KALELERİ. Yerleşim, yol, alanlar, zıpzıp bulutlar, rüzgâr gülleri, Vuu'nun silueti, yavru balina, unutma sisi. Görünüş: dekor_bulut.js. Sahibi: b_bulut. */
 (function () {
   'use strict';
+  /* zor kip: alana fazladan dalga; okunurken bakılır, ayar oyun ortasında değişebilir */
+  function zorDalga(a, ek) { var n = a.dalga, z = n.concat(ek); Object.defineProperty(a, 'dalga', { get: function () { return window.ZORLUK && ZORLUK.zorMu ? z : n; }, enumerable: true, configurable: true }); return a; }
   const PI = Math.PI, sin = Math.sin, cos = Math.cos, hyp = Math.hypot, kis = MV.kis, W = window.ZEMIN && ZEMIN.BULUT;
   const A = {
     a0: { x: 0, z: 0, rx: 7, rz: 6, y: 0 }, a1: { x: 21, z: -16, rx: 8.5, rz: 8, y: 1 }, a2: { x: -4, z: -34, rx: 9, rz: 8, y: 2 }, a3: { x: 23, z: -52, rx: 9.5, rz: 8, y: 3 }, g1: { x: 47, z: -45, rx: 5, rz: 5, y: 3.6 },
@@ -47,10 +49,10 @@
       { ad: 'a0', x: 2.6, z: -1.2, r: 3, dalga: [[['simsekcik', 1]]] },
       { ad: 'a1', x: A.a1.x, z: A.a1.z, r: 6, kapi: { x: 14.6, z: -23.6, yon: -2.0, en: 4.6 }, dalga: [[['simsekcik', 2]], [['simsekcik', 3]], [['simsekcik', 5]]] },
       { ad: 'a2', x: A.a2.x, z: A.a2.z, r: 6, kapi: { x: 2.4, z: -39.2, yon: 2.12, en: 4.2 }, dalga: [[['ufuruk', 1]], [['simsekcik', 3], ['ufuruk', 1]], [['simsekcik', 2], ['ufuruk', 3]]] },
-      { ad: 'a3', x: A.a3.x, z: A.a3.z, r: 6, kapi: { x: 17.2, z: -59.6, yon: -2.2, en: 4.6 }, dalga: [[['koyun', 2]], [['ufuruk', 2], ['koyun', 2]], [['simsekcik', 3], ['koyun', 2]]] },
-      { ad: 'a4', x: A.a4.x, z: A.a4.z, r: 6, kapi: { x: -13.2, z: -74.1, yon: -2.03, en: 4.2 }, dalga: [[['simsekcik', 3], ['koyun', 1]], [['ufuruk', 2], ['ucurtmacik', 3]], [['simsekcik', 2], ['ufuruk', 1], ['koyun', 1], ['ucurtmacik', 2]]] },
+      { ad: 'a3', x: A.a3.x, z: A.a3.z, r: 6, kapi: { x: 17.2, z: -59.6, yon: -2.2, en: 4.6 }, dalga: [[['koyun', 2]], [['ufuruk', 2], ['koyun', 2]], [['simsekcik', 3], ['koyun', 2]], [['ufuruk', 2], ['koyun', 2], ['simsekcik', 1]]] },
+      zorDalga({ ad: 'a4', x: A.a4.x, z: A.a4.z, r: 6, kapi: { x: -13.2, z: -74.1, yon: -2.03, en: 4.2 }, dalga: [[['simsekcik', 3], ['koyun', 1]], [['ufuruk', 2], ['ucurtmacik', 3]], [['simsekcik', 2], ['ufuruk', 1], ['koyun', 1], ['ucurtmacik', 2]]] }, [[['koyun', 2], ['ucurtmacik', 3]]]),
       { ad: 'fn', x: A.fn.x, z: A.fn.z, r: 4, dinlen: true, dalga: [] },
-      { ad: 'a5', x: A.a5.x, z: A.a5.z, r: 6.4, dalga: [[['ufuruk', 2], ['koyun', 3]], [['simsekcik', 4], ['ucurtmacik', 1]]], seckin: 'ufuruk' }],
+      zorDalga({ ad: 'a5', x: A.a5.x, z: A.a5.z, r: 6.4, dalga: [[['ufuruk', 2], ['koyun', 3]], [['simsekcik', 4], ['ucurtmacik', 1]], [['ufuruk', 2], ['ucurtmacik', 2]]], seckin: 'ufuruk' }, [[['koyun', 1], ['ufuruk', 2], ['simsekcik', 2]]])],
     sandiklar: [yari('a3', .10, -.66, { tur: 'altin', icerik: 'bulutz' }), yari('g1', .20, -.40, { tur: 'gizli', icerik: null }), yari('a5', .16, -.70, { tur: 'gumus', icerik: null })],
     comlekler: [['a0', .52, -.42], ['a0', .62, -.26], ['a1', -.60, .56], ['a1', -.70, .42], ['a1', .74, -.30], ['a2', .30, .78], ['a2', .16, .84], ['a2', -.80, .20], ['a3', .52, -.60], ['a3', .64, -.48], ['a3', -.30, .80], ['g1', .56, .40], ['g1', .40, .56], ['a4', -.80, .12], ['a4', -.76, .28], ['a4', .26, .80], ['fn', -.50, .52], ['fn', -.34, .64], ['a5', .74, .30], ['a5', .66, .46], ['a5', -.20, .82], ['dev', -.80, .40], ['dev', -.72, .52], ['dev', .80, .40], ['dev', .72, .52]].map(q => ic(q[0], q[1], q[2])),
     fenerler: [ic('fn', .02, -.40)],

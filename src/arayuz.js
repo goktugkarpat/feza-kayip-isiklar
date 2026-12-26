@@ -1,7 +1,7 @@
 /* Oyun göstergeleri. Sahibi: arayuz. Resimler IKON'dan (3B çizim), yer ve canlandırma arayuz.css'te. Yazı yok, yalnız rakam.
-   ARAYUZ.goster(b) · .kalp(can, max) (yarım kalp olur) · .iksir(n) · .silah(kod) · .seviye(n, pay 0..1)
+   ARAYUZ.goster(b) · .kalp(can, max) (yarım kalp olur; en çok 8, tek sıra) · .iksir(n) · .silah(kod) · .seviye(n, pay 0..1)
    .devCubugu(pay|null, {ikon:'mese', evre:1..3}): SİS ÇUBUĞU. Mor sis üç lokmada çözülür, altından altın ışık çıkar, koruyucunun yüzü sisten açılır; 0'a inince bütünüyle altın olup parlar, sonra kendisi gider · .esyaGeldi(e, {buyuk:true}) çanta düğmesi zıplar; büyük resim yalnız buyuk:true ile (esas kart ganimet.js'te)
-   .parlat('kilic'|'y1'|'y2'|'y3'|'iksir'|'canta', sn=5) altın halka (ilk iki kez gösteren elle; çantada kısa ve elsiz); false ile söner · .mola(b) · .perde(renk, k, sn) → söz: k=1 kapanır, k=0 açılır (boyalı sis dalgası)
+   .parlat('kilic'|'y1'|'y2'|'y3'|'iksir'|'canta', sn=5) altın halka (ilk iki kez gösteren elle; çantada kısa ve elsiz); false ile söner · .mola(b) (ayar dişlisi: AYAR_EKRAN.ac) · .perde(renk, k, sn) → söz: k=1 kapanır, k=0 açılır (boyalı sis dalgası)
    Kendiliğinden dinler: 'durum' (oyun/dev'de görünür), 'takildi', 'esya', 'seviye', 'dev', 'uyanis' ve 'sahne' (canlı anlatım sırasında göstergeler çekilir). Resim dili: gece mavisi kadife + ince altın çizgi (masal kitabı). */
 (function () {
   'use strict';
@@ -11,6 +11,16 @@
   const GOS = {}, DEV = { hedef: 1, can: 1, iz: 1, bek: 0, acik: false, evre: 0, ikon: '', son: 0 }, kuyruk = [], esya = { e: null, t: 0, el: null };
   const guvenli = (n, f) => { try { return f(); } catch (e) { MV.hata(e, 'arayuz ' + n); } };
   function dugme(sinif, ad, u, f) { const d = el('ar-d ' + sinif, u); d.setAttribute('data-dugme', ad); if (f) { d.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); d.classList.add('bas'); d.bas = true; }); d.addEventListener('pointerup', e => { e.stopPropagation(); d.classList.remove('bas'); if (d.bas) { d.bas = false; cal('dugme'); f(); } }); ['pointercancel', 'pointerleave'].forEach(t => d.addEventListener(t, () => { d.bas = false; d.classList.remove('bas'); })); } return d; }
+  /* fare ve klavye varken düğmenin köşesinde tuşunun küçük adı; oyun kolu kullanılırken kolun düğmesi (tablette de); dokunmatikte hiç yok */
+  const TUSLU = ['kilic', 'y1', 'y2', 'y3', 'iksir', 'canta', 'mola'], FARE = t => '<svg viewBox="0 0 20 28"><path d="M10 1.5C15 1.5 18.500 5 18.500 10V18C18.500 23 15 26.500 10 26.500S1.500 23 1.500 18V10C1.500 5 5 1.500 10 1.500Z" fill="#fff"/><path d="' + (t === 2 ? 'M10 1.500C15 1.500 18.500 5 18.500 11H10Z' : t === 1 ? 'M7.500 4H12.500V11H7.500Z' : 'M10 1.500C5 1.500 1.500 5 1.500 11H10Z') + '" fill="#f0a01c"/><path d="M10 1.500C15 1.500 18.500 5 18.500 10V18C18.500 23 15 26.500 10 26.500S1.500 23 1.500 18V10C1.500 5 5 1.500 10 1.500ZM1.500 11H18.500M10 1.500V11" fill="none" stroke="#2b1540" stroke-width="2.200"/></svg>';
+  function tusYaz() {
+    const G = window.GIRDI, A = window.AYAR, kol = !!(window.KOL && KOL.son === 'kol'), v = !!(A && (kol || !A.tablet) && G && G.tusAdi); for (const a of TUSLU) {
+      const d = D[a]; if (!d) continue; let e = d.tusE, k = v ? String(A.oku((kol ? 'kol.' : 'tus.') + a) || '') : '', m = /^Mouse([0-2])$/.exec(k), s = v && k ? String(guvenli('tuş adı', () => kol ? KOL.ad(k) : G.tusAdi(k)) || '') : ''; if (!m && !s) { if (e) e.style.display = 'none'; continue; }
+      if (!e) e = d.tusE = el('ar-tus', d); e.style.display = ''; e.classList.toggle('fare', !!m); e.classList.toggle('kol', kol); if (m) e.innerHTML = FARE(+m[1]); else { e.textContent = s; e.classList.toggle('uzun', s.length > 3); }
+    }
+  }
+  OLAY.on('ayar', v => { if (!kok || !v) return; if (/^(tus|kol)\./.test(v.ad)) tusYaz(); else if (v.ad === 'ses.ana' && D.ses) sesCiz(); });
+  OLAY.on('kol', () => { if (kok) tusYaz(); });
   function kur() {
     if (kok) return; kok = el('gizli', document.body); kok.id = 'ar';
     /* sol üst */
@@ -24,7 +34,7 @@
     ['kilic', 'y1', 'y2', 'y3', 'iksir'].forEach(a => { if (window.GIRDI && GIRDI.dugmeBagla) GIRDI.dugmeBagla(D[a], a); else { D[a].addEventListener('pointerdown', () => D[a].classList.add('bas')); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => D[a].addEventListener(t, () => D[a].classList.remove('bas'))); } });
     /* dev çubuğu */
     D.dev = el('ar-dev yok', kok); const ol = el('oluk', D.dev); D.iz = el('iz', ol); D.iz.outerHTML = '<i class="iz"></i><i class="can"></i>'; D.iz = ol.children[0]; D.can = ol.children[1]; D.dev.appendChild(IKON.ad('kiris', 60)); D.cent = [2 / 3, 1 / 3, 0].map(p => { const c = el('cent', D.dev); c.style.left = 4.2 + p * 91.4 + '%'; c.appendChild(IKON.ad('yildizBos', 40)); c.appendChild(IKON.ad('yildiz', 40)); return c; }); D.yuz = el('yuz', D.dev); D.yuz.appendChild(IKON.ad('cerceve', 110)); el('tul', D.yuz);
-    guncelleSilah(); ARAYUZ.seviye(); if (window.OYUNCU && OYUNCU.canMax) ARAYUZ.kalp(OYUNCU.can, OYUNCU.canMax);
+    tusYaz(); guncelleSilah(); ARAYUZ.seviye(); if (window.OYUNCU && OYUNCU.canMax) ARAYUZ.kalp(OYUNCU.can, OYUNCU.canMax);
   }
   function guncelleSilah(kod) {
     const S = window.ESYA && ESYA.takili ? guvenli('takılı', () => ESYA.takili('silah')) : null; kod = kod || S && S.kod || window.OYUNCU && typeof OYUNCU.silah === 'string' && OYUNCU.silah || 'kilic0';
@@ -54,12 +64,12 @@
   }
   function torBit() { const t = tor; if (!t) return; tor = null; clearTimeout(t.z); t.e.remove(); t.y.acik = true; t.y.d.classList.remove('yok'); yetOyna(t.y, 'pit', 620); cal('hazir'); }
   const ARAYUZ = window.ARAYUZ = {
-    goster(b) { kur(); if (b && !gorunur) { guncelleSilah(); yetTazele(); ARAYUZ.seviye(); yeniBak(); const O = window.OYUNCU; if (O && O.canMax) { ARAYUZ.kalp(O.can, O.canMax); ARAYUZ.iksir(O.iksir | 0); } } gorunur = !!b; kok.classList.toggle('gizli', !b && !molaAcik); },
+    goster(b) { kur(); if (b && !gorunur) { tusYaz(); guncelleSilah(); yetTazele(); ARAYUZ.seviye(); yeniBak(); const O = window.OYUNCU; if (O && O.canMax) { ARAYUZ.kalp(O.can, O.canMax); ARAYUZ.iksir(O.iksir | 0); } } gorunur = !!b; kok.classList.toggle('gizli', !b && !molaAcik); },
     kalp(can, max) {
-      kur(); can = Math.max(0, can); if (can === canSon && max === maxSon) return; const n = Math.ceil(max);
+      kur(); if (max > 8) { can *= 8 / max; max = 8; } can = Math.max(0, can); if (can === canSon && max === maxSon) return; const n = Math.ceil(max), yari = can > 0 ? Math.max(1, Math.round(can * 2)) : 0;   // yarım kalp sayısı: en yakın yarıma; can varken hiç boş görünmez
       while (H.length < n) { const i = document.createElement('i'); [['kalpBos', 'b'], ['kalpYarim', 'y'], ['kalp', 't']].forEach(a => { const c = IKON.ad(a[0], 48); c.classList.add(a[1]); i.appendChild(c); }); i.addEventListener('animationend', () => i.classList.remove('at', 'git')); D.kalpler.appendChild(i); H.push(i); }
       while (H.length > n) H.pop().remove();
-      H.forEach((h, i) => { const d = can >= i + .99 ? 2 : can > i + .2 ? 1 : 0, e = h.v; if (e === d) return; h.v = d; h.setAttribute('d', d); if (e !== undefined && canSon >= 0) { h.classList.remove('at', 'git', 'son'); void h.offsetWidth; h.classList.add(d > e ? 'at' : 'git'); } });
+      H.forEach((h, i) => { const d = kis(yari - i * 2, 0, 2), e = h.v; if (e === d) return; h.v = d; h.setAttribute('d', d); if (e !== undefined && canSon >= 0) { h.classList.remove('at', 'git', 'son'); void h.offsetWidth; h.classList.add(d > e ? 'at' : 'git'); } });
       H.forEach((h, i) => h.classList.toggle('son', can > 0 && can <= 1 && i === 0 && n > 1)); canSon = can; maxSon = max; iksirBak();
     },
     iksir(n) { kur(); if (n === iksirSon) return; if (n > iksirSon && iksirSon >= 0) { D.iksir.classList.remove('oldu'); D.iksir.animate && D.iksir.animate([{ transform: 'scale(1.3)' }, { transform: 'none' }], { duration: 350, easing: 'ease-out' }); } iksirSon = n; D.iksirN.innerHTML = IKON.rakam(n, 'beyaz'); iksirBak(); },
@@ -85,9 +95,9 @@
         dugme('buyuk', 'oynat', s, () => ARAYUZ.mola(false)).appendChild(IKON.dugme('oynat', 200, true)); D.ses = dugme('', 'ses', s, () => { if (window.SES && SES.acik) SES.acik(!SES.acik()); sesCiz(); }); sesCiz();
         /* bölüme baştan başla: iki dokunuş. İlkinde büyüyüp parlar ve el çıkar, ikincisinde başlar; dokunulmazsa kendiliğinden söner */
         D.bas = dugme('bastan', 'yeniden', l, () => { const t = performance.now(); if (!D.bas.sor) { D.bas.sor = t; D.bas.classList.add('sor'); T.bas = setTimeout(basSon, 4000); return; } if (t - D.bas.sor < 450) return; basSon(); ARAYUZ.mola(false); if (window.OYUN && OYUN.bastan) OYUN.bastan(); });
-        D.bas.appendChild(IKON.dugme('yeniden', 120)); el('ar-el', D.bas).innerHTML = IKON.el();
+        D.ayar = dugme('ayarla', 'ayar', l, () => { if (window.AYAR_EKRAN && AYAR_EKRAN.ac) AYAR_EKRAN.ac(); }); D.ayar.appendChild(IKON.dugme('disli', 120)); D.bas.appendChild(IKON.dugme('yeniden', 120)); el('ar-el', D.bas).innerHTML = IKON.el();
       }
-      basSon(); D.bas.style.display = window.BOLUM && BOLUM.simdi ? '' : 'none';
+      basSon(); const bv = !!(window.BOLUM && BOLUM.simdi), av = !!(window.AYAR_EKRAN && AYAR_EKRAN.ac); D.bas.style.display = bv ? '' : 'none'; D.ayar.style.display = av ? '' : 'none'; D.mol.classList.toggle('tek', bv !== av);
       molaAcik = !!b; D.mol.classList.toggle('acik', molaAcik); kok.classList.toggle('gizli', !gorunur && !molaAcik); if (molaAcik) sesCiz(); if (KAYIP.durumu === 'mola' !== molaAcik) KAYIP.mola(molaAcik);
     },
     perde(renk, k, sn) {
@@ -173,7 +183,9 @@
   function dugmeEl(ad, tut) { const k = ARAYUZ.kok, d = k && k.querySelector('.ar-' + ad); if (!d) return null; const e = document.createElement('div'); e.className = 'dr-el' + (tut ? ' tut' : ''); e.innerHTML = '<b></b>' + IKON.el(); d.appendChild(e); d.classList.add('parla'); return { guc(n) { e.classList.toggle('guclu', n > 0); }, bitir() { e.remove(); d.classList.remove('parla'); } }; }
   /* sol alttaki silik yürüme topu ve onu iten el; yön: gidilecek yer */
   function topEl() {
-    if (!top) { top = document.createElement('div'); top.className = 'dr-top'; top.innerHTML = '<u></u><i></i><div class="dr-tel">' + IKON.el() + '</div>'; } ARAYUZ.kok.appendChild(top);
+    if (!top) { top = document.createElement('div'); top.className = 'dr-top'; top.innerHTML = '<u></u><i></i><div class="dr-tel">' + IKON.el() + '</div><div class="dr-tus"><kbd></kbd><kbd></kbd><kbd></kbd><kbd></kbd></div>'; }
+    /* fare ve klavyeyle oynayana parmak değil, yürüme tuşları gösterilir */
+    const pc = !!(window.AYAR && !AYAR.tablet && window.GIRDI && GIRDI.tusAdi && !(window.KOL && KOL.son === 'kol')); top.classList.toggle('klavye', pc); if (pc) ['ust', 'sol', 'alt', 'sag'].forEach((a, i) => { top.querySelectorAll('kbd')[i].textContent = GIRDI.tusAdi(AYAR.oku('tus.' + a)) || ''; }); ARAYUZ.kok.appendChild(top);
     const yon = () => { const h = window.BOLUM && BOLUM.hedef && BOLUM.hedef(); if (h) { const u = hyp(h.x - OYUNCU.x, h.z - OYUNCU.z) || 1; top.style.setProperty('--dx', (h.x - OYUNCU.x) / u); top.style.setProperty('--dy', (h.z - OYUNCU.z) / u); } }; yon();
     return { guc(n) { top.classList.toggle('guclu', n > 0); }, bitir() { top.remove(); top.classList.remove('guclu'); } };
   }

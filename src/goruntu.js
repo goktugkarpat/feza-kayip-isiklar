@@ -263,6 +263,35 @@
     for (let i = 0; i < AK.length; i++) { const q = AK[i]; if (!q.gecerli() || cizildi.get(q.o) === q.o.geometry) { AK.splice(i--, 1); continue; } if (!hazirBoya(q.o)) { if (i > 40) return; continue; } AK.splice(i, 1); try { gizliCiz([q.o]); cizildi.set(q.o, q.o.geometry); } catch (e) { MV.hata(e, 'arka ısıtma'); } return; }
   } });
   MV.arkaKalan = () => AK.length;
+
+  /* ---------- gerçek gölge (yalnız grafik 'yuksek') ----------
+     Kadrajdaki karakterlerin ve açılan nesnelerin karaltısı, güneş yönünde yere yatırılarak yukarıdan bir resme çizilir; yer ve süs boyası (ZEMIN isikAl) bu resmi okur. Nesnelere dokunulmaz: her derili ağın aynı tamponları kullanan bir eşi çizilir.
+     Başka düzeyde hiç çalışmaz; resim ve eşler bırakılır. */
+  const GO = { rt: null, sahne: null, kam: null, mat: null, es: new Map(), t: 0 }, GYX = .52, GYZ = -.46, gm = new THREE.Matrix4(), gv = new THREE.Vector3(), gc = new THREE.Color();
+  function golgeAc() {
+    const n = MV.pc ? 1536 : 1024; GO.rt = new THREE.WebGLRenderTarget(n, n, { format: THREE.RGBAFormat, depthBuffer: false, generateMipmaps: false }); GO.sahne = new THREE.Scene(); GO.sahne.matrixWorldAutoUpdate = false;
+    GO.kam = new THREE.OrthographicCamera(-1, 1, -1, 1, .1, 200); GO.mat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, depthTest: false, depthWrite: false, toneMapped: false }); GO.t = 0;
+  }
+  function golgeKapat() { const Z = window.ZEMIN; if (Z) { Z.U.uKgP.value.w = 0; Z.U.uKg.value = null; } if (!GO.rt) return; GO.rt.dispose(); GO.mat.dispose(); GO.es.clear(); GO.sahne.children.length = 0; GO.rt = GO.sahne = GO.kam = GO.mat = null; }
+  function golgeTara() { // saniyede dört kez: sahnedeki derili ağlar; gidenlerin eşi düşer
+    for (const e of GO.es.values()) e.var = false; const S = MV.ctx.sahne;
+    S.traverseVisible(m => { if (!m.isSkinnedMesh || m.name === 'kontur' || !m.skeleton || m.material.transparent || Array.isArray(m.material)) return; let e = GO.es.get(m);
+      if (!e || e.y.skeleton !== m.skeleton) { const y = new THREE.SkinnedMesh(m.geometry, GO.mat); y.bindMode = m.bindMode; y.skeleton = m.skeleton; y.bindMatrix = m.bindMatrix; y.bindMatrixInverse = m.bindMatrixInverse; y.morphTargetInfluences = m.morphTargetInfluences; y.matrixAutoUpdate = false; y.frustumCulled = false; let k = m; while (k.parent && k.parent !== S && k.parent.name !== 'dekor') k = k.parent; e = { m, y, k, var: true }; GO.es.set(m, e); }
+      e.var = true; }); GO.es.forEach((e, m) => { if (!e.var) GO.es.delete(m); });
+  }
+  const acikMi = m => { if (!m.layers.mask) return false; for (; m; m = m.parent) if (!m.visible) return false; return true; };
+  function golgeCiz(dt) {
+    const Z = window.ZEMIN, D = window.DUNYA, K = window.KAMERA; if (!Z || MV.graf.golge < 2 || !MV.hazir) { if (GO.rt) golgeKapat(); return; }
+    const P = Z.U.uKgP.value; if (!D || !D.W || !D.W.hazir || !K || !K.merkez || MV.kapali || SAHNE.baska) { P.w = 0; return; } if (!GO.rt) golgeAc();
+    if ((GO.t -= dt) <= 0) { GO.t = .25; golgeTara(); } const r = MV.ctx.cizici, L = GO.sahne.children, c = GO.kam, R = Math.min(16, Math.max(6, K.boy * .56 * Math.max(1.22, MV.en / MV.boy))), x = K.merkez.x, z = K.merkez.z; L.length = 0;
+    let son = null, y0 = 0, yk = false; for (const e of GO.es.values()) { if (!acikMi(e.m)) continue; if (e.k !== son) { son = e.k; son.updateMatrixWorld(true); /* updateWorldMatrix derinin ters matrisini tazelemez, karaltı kayar */ gv.setFromMatrixPosition(son.matrixWorld); yk = Math.abs(gv.x - x) < R + 4 && Math.abs(gv.z - z) < R + 4; y0 = yk ? D.y(gv.x, gv.z) : 0; } if (!yk) continue;
+      e.y.geometry = e.m.geometry; gm.set(1, GYX, 0, -GYX * y0, 0, 1, 0, 0, 0, GYZ, 1, -GYZ * y0, 0, 0, 0, 1); e.y.matrixWorld.multiplyMatrices(gm, e.m.matrixWorld); L.push(e.y); }
+    /* resmin u ekseni +x, v ekseni +z */ c.left = -R; c.right = R; c.top = -R; c.bottom = R; c.updateProjectionMatrix(); c.position.set(x, 100, z); c.rotation.set(-Math.PI / 2, 0, 0); c.updateMatrixWorld();
+    const es = r.getRenderTarget(), ea = r.getClearAlpha(); r.getClearColor(gc); r.setRenderTarget(GO.rt); r.setClearColor(0x000000, 1); try { r.clear(); if (L.length) r.render(GO.sahne, c); } catch (h) { MV.hata(h, 'gölge'); } finally { r.setRenderTarget(es); r.setClearColor(gc, ea); } MV.golgeSay = L.length;
+    P.set(x, z, R, .8); Z.U.uKg.value = GO.rt.texture;
+  }
+  MV.golgeCiz = golgeCiz;                                             // deneme: süre ölçümü
+  if (window.OLAY) OLAY.on('grafik', () => { if (MV.graf.golge < 2) golgeKapat(); }); if (window.KAYIP && KAYIP.sistem) KAYIP.sistem('gercek-golge', { sira: 97, herKare: golgeCiz });
   MV.isit = async function (pay) {
     const c = MV.ctx, r = c.cizici, gl = r.getContext(), G = new THREE.SphereGeometry(.2, 6, 4), H = new THREE.Group(), gor = new Set(); yumusakN(G); pay = pay || (() => { });
     await derle(c.sahne); const T = MV.meyve && MV.meyve.tanim || {}, ad = Object.keys(T);

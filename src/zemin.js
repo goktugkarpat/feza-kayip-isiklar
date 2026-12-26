@@ -28,15 +28,17 @@
   const U = {
     uT: { value: 0 }, uFir: { value: null }, uHar: { value: null }, uIsik: { value: null }, uKut: { value: new THREE.Vector4(0, 0, 1, 1) }, uOrt: { value: c3('#fff') }, uGol: { value: c3('#5a4a80') }, uSis: { value: c3('#456') }, uSisY: { value: new THREE.Vector3(-1, -6, 0) },
     uMur: { value: c3('#2b1540') }, uYos: { value: c3('#6c9a50') }, uYos2: { value: c3('#a8cc68') }, uOy: { value: V(0, -99, 0) }, uParla: { value: c3('#fff') }, uKam: { value: V(0, 0, 0) }, uOdak: { value: .10 },
+    uKg: { value: null }, uKgP: { value: new THREE.Vector4(0, 0, 1, 0) }, uPar: { value: 2 },   // gerçek gölge resmi (goruntu.js; x, z, yarı en, güç) · parıltı düzeyi
     uSol: { value: new THREE.Vector4(0, 0, 0, 0) }, uGd: { value: new THREE.Vector4(0, 0, 1, 0) }, uGd2: { value: new THREE.Vector3(0, 0, 0) }   // sisten solmuş dünya (x,z,açılan yarıçap,güç) · dev gölge (x,z,boy,güç) + (yön,biçim,çırpış)
   };
-  const BAS = `uniform sampler2D uFir,uIsik; uniform vec4 uKut; uniform vec3 uOrt,uGol,uSis,uSisY,uParla; uniform float uT; uniform vec4 uSol,uGd; uniform vec3 uGd2;
+  const BAS = `uniform sampler2D uFir,uIsik; uniform vec4 uKut; uniform vec3 uOrt,uGol,uSis,uSisY,uParla; uniform float uT; uniform vec4 uSol,uGd; uniform vec3 uGd2; uniform sampler2D uKg; uniform vec4 uKgP;
+  float karGolge(vec2 w){ if(uKgP.w<.004) return 0.; vec2 p=(w-uKgP.xy)/uKgP.z; float m=max(abs(p.x),abs(p.y)); if(m>.98) return 0.; p=p*.5+.5; vec2 e=vec2(.0016,.0006); float g=textureLod(uKg,p+e,0.).r+textureLod(uKg,p-e,0.).r+textureLod(uKg,p+vec2(-e.y,e.x),0.).r+textureLod(uKg,p+vec2(e.y,-e.x),0.).r; return g*.25*uKgP.w*smoothstep(.98,.86,m); }
   float devGolge(vec2 w){ if(uGd.w<.004) return 0.; vec2 p=(w-uGd.xy)/uGd.z; if(dot(p,p)>4.) return 0.; float a=uGd2.x,s=sin(a),k=cos(a); p=vec2(p.x*k-p.y*s,p.x*s+p.y*k); float x=abs(p.x),y=p.y,d;
     if(uGd2.y<.5){ d=(length(vec2(x/(.36-.10*y),y/.95))-1.)*.34; float kuy=length(vec2((x-.24)/.30,(y+1.08-.30*x)/.13))-1.; d=min(d,kuy*.13); d=min(d,(length(vec2(x,y+.8)/vec2(.10,.34))-1.)*.10); vec2 q=mat2(.80,.60,-.60,.80)*vec2(x-.44,y-.14); d=min(d,(length(q/vec2(.34,.12))-1.)*.12); }
     else if(uGd2.y<1.5){ float cr=.84+.16*uGd2.z; x/=cr; d=(length(vec2(x/.13,(y+.1)/.92))-1.)*.13; float on=.36-.10*x-.28*pow(abs(x-.62),1.6), ar=-.12-.10*x+.17*abs(sin(x*7.2)); d=min(d,max(max(y-on,ar-y),x-1.28+.35*abs(y-.1))); d=min(d,(length(vec2(x/.16,(y-.86)/.17))-1.)*.15); d=min(d,(length(vec2(x/.15,(y+1.12)/.18))-1.)*.15); }
     else { d=length(p*vec2(.72,1.2))-.62+.10*sin(p.x*7.+1.)+.08*sin(p.y*9.+p.x*4.); }
     return uGd.w*smoothstep(.07,-.07,d); }
-  vec3 isikAl(vec2 w){ vec3 l=texture2D(uIsik,(w-uKut.xy)*uKut.zw).rgb; return l*l*2.5*mix(vec3(1.),uGol*.86,devGolge(w)); }
+  vec3 isikAl(vec2 w){ vec3 l=texture2D(uIsik,(w-uKut.xy)*uKut.zw).rgb; return l*l*2.5*mix(vec3(1.),uGol*.86,max(devGolge(w),karGolge(w))); }
   vec3 renkle(vec3 c,vec2 w){ if(uSol.w<.004) return c; float d=length(w-uSol.xy)+.5*sin(w.x*1.3+uT)*sin(w.y*1.1-uT*.7), o=smoothstep(uSol.z-2.,uSol.z+.6,d)*uSol.w, g=dot(c,vec3(.2126,.7152,.0722)); c=mix(c,mix(c,vec3(1.13,.70,1.72)*(g*.92+.05),.9),o*(1.7-.7*o)); float h=(d-uSol.z)*.8; return c+vec3(1.,.74,.32)*.55*exp(-h*h)*step(.05,uSol.z)*min(1.,uSol.w*2.); }
   vec3 doy(vec3 c,float k){ return max(mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,k),0.); }
   vec3 sisle(vec3 c,float y){ return mix(c,uSis,smoothstep(uSisY.x,uSisY.y,y)); }
@@ -139,11 +141,11 @@
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const A = new Float32Array(L.length * 4), B = new Float32Array(L.length * 4), C = new Float32Array(L.length * 4), c = new THREE.Color();
     L.forEach((o, i) => { A.set([o.x, o.y, o.z, o.tur || 0], i * 4); B.set([o.en, o.boy, o.faz ?? i * 1.7, o.guc ?? 1], i * 4); c.set(o.renk); C.set([c.r, c.g, c.b, 0], i * 4); });
     g.setAttribute('ka', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('kb', new THREE.InstancedBufferAttribute(B, 4)); g.setAttribute('kc', new THREE.InstancedBufferAttribute(C, 4)); g.instanceCount = L.length;
-    const m = malz({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: `attribute vec4 ka,kb,kc; varying vec2 vU; varying vec4 vC; varying float vT,vF; uniform float uT; void main(){ vU=position.xy; vT=ka.w; vF=kb.z; vC=vec4(kc.rgb,kb.w); vec4 m=viewMatrix*vec4(ka.xyz,1.); 
+    const m = malz({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: `attribute vec4 ka,kb,kc; varying vec2 vU; varying vec4 vC; varying float vT,vF; uniform float uT,uPar; void main(){ vU=position.xy; vT=ka.w; vF=kb.z; vC=vec4(kc.rgb,kb.w); vec4 m=viewMatrix*vec4(ka.xyz,1.); 
         if(ka.w<.5){ m.xy+=position.xy*kb.xy*(1.+.05*sin(uT*5.+kb.z)+.03*sin(uT*13.+kb.z*3.)); m.z+=.5; }
         else if(ka.w<1.5){ m.xy+=position.xy*kb.xy; m.z+=.15; }
         else { vec3 p=ka.xyz+vec3(position.x*kb.x+(position.y+1.)*-kb.y*.30,(position.y+1.)*kb.y*.5,(position.y+1.)*-kb.y*.10); m=viewMatrix*vec4(p,1.); }
-        gl_Position=projectionMatrix*m; }`,
+        gl_Position=projectionMatrix*m; if((ka.w<.5&&uPar<.5)||(ka.w>1.5&&uPar<1.5)) gl_Position=vec4(2.,2.,2.,1.); }`,
       fragmentShader: `uniform sampler2D uFir; uniform float uT; varying vec2 vU; varying vec4 vC; varying float vT,vF; void main(){ vec4 r=vec4(0.);
         if(vT<.5){ float d=length(vU); float a=pow(max(1.-d,0.),2.2); r=vec4(vC.rgb*a*vC.a,0.); }
         else if(vT<1.5){ vec2 p=vU; float t=uT*1.9+vF; p.x+=(texture2D(uFir,vec2(p.x*.12+vF,p.y*.16-t*.35)).r-.5)*1.5*(p.y+1.)*.55; float y=(p.y+1.)*.5; float w=.62*pow(max(y+.02,0.),.42)*pow(max(1.-y,0.),.75)*1.9; float d=abs(p.x)-w*.72; float a=smoothstep(.05,-.02,d)*step(.0,y);
@@ -271,5 +273,21 @@
   tur('safaktas', { n: 2, kati: .55, orter: 1, kur(y, p, r, no) { const H = 1.9 + no * .5, g = p.safak || ['#ffb84a', '#fff0b0']; y.ekle(B.blok(1.30, .26, .92, r), { renk: p.tas1, renk2: p.tas2, M: mat(0, .10, 0, 0, .08) }); y.ekle(B.blok(.92, H, .46, r, { pah: .13, egri: .035 }), { id: p.kayaUst ? .3 : 0, renk: p.tas1, renk2: p.tas2, M: mat(0, H / 2 + .15, 0, -.03, 0, .03) }); const h = H * .68 + .1; y.ekle(B.torna([[.21, 0], [.19, .05], [.004, .06]], 16), { id: 5, renk: g[1], isi: .9, cizgi: 0, M: mat(0, h, .245, PI / 2) }); for (let i = 0; i < 8; i++) { const a = i * PI / 4; y.ekle(B.kristal(.060, i & 1 ? .15 : .24, r, 4), { id: 5, renk: g[0], renk2: g[1], isi: .8, cizgi: 0, M: mat(sin(a) * .25, h + cos(a) * .25, .25, 0, 0, -a, 1, 1, .5) }); } cimle(y, p, r, 8, .72, .35); } });
   /* yıldız taşı: kaidesinin üstünde duran ışıklı sekiz yüzlü */
   tur('yildiztas', { n: 2, kati: .45, golge: .6, kur(y, p, r, no) { y.ekle(B.torna([[.46, -.05], [.42, .12], [.24, .22], [.20, .46], [.34, .56], [.30, .62], [.004, .60]], 10), { renk: p.tas1, renk2: p.tas2 }); const c = p.kristal[no % p.kristal.length]; for (const s of [1, -1]) y.ekle(B.kristal(.24, s > 0 ? .62 : .40, MV.rasgele(3), 4), { id: 4, renk: s > 0 ? c[0] : c[1], renk2: c[1], isi: .7, M: s > 0 ? mat(0, 1.12, 0, 0, .4) : mat(0, 1.14, 0, PI, -.4) }); for (let i = 0; i < 4; i++) { const a = i * 1.57 + .5; y.ekle(top(0), { id: 5, renk: '#fff6d0', isi: 1, cizgi: 0, M: mat(cos(a) * .42, 1.05 + (i & 1) * .3, sin(a) * .42, 0, 0, 0, .045) }); } } });
+  /* ---------- görüntü düzeyi: küçük süslerin (ot, çiçek, çakıl, yer resmi) payı ----------
+     DUNYA görünenleri her seçişinde ag.count yazar; seyrek düzeyde o anda yerine göre hep AYNI süsler ayıklanır (yürürken yanıp sönmez, çizilmeyen ekran kartına da gitmez). Engel, ışık, yol taşı ve iri süslere dokunulmaz. */
+  let kurulu = null;
+  function seyrelt(m) {
+    let n = m.count; const A = m.instanceMatrix, kr = m.geometry.attributes.kare;
+    Object.defineProperty(m, 'count', { configurable: true, get: () => n, set(v) {
+      const pay = MV.graf ? MV.graf.sus : 1; if (pay < 1 && v > 0) { const a = A.array, c = m.instanceColor && m.instanceColor.array, e = kr && kr.array; let k = 0;
+        for (let i = 0; i < v; i++) { const p = i * 16, h = a[p + 12] * 37.719 + a[p + 14] * 91.173; if (h - Math.floor(h) >= pay) continue; if (k !== i) { a.copyWithin(k * 16, p, p + 16); if (c) c.copyWithin(k * 3, i * 3, i * 3 + 3); if (e) e[k] = e[i]; } k++; } v = k; } n = v; } });
+  }
+  function duzey(yeni) {
+    const D = window.DUNYA, W = D && D.W, g = MV.graf; U.uPar.value = g.parilti; if (!W || !W.hazir) { kurulu = null; return; } if (kurulu === D.grup && !yeni) return;
+    if (kurulu !== D.grup) { kurulu = D.grup; for (const m of kurulu.children) if (m.isInstancedMesh) { const t = T[m.name.split('#')[0]], b = m.geometry.boundingBox; if (m.name === 'leke' || t && !t.kati && !t.yer && !t.isik && !t.orter && !/^yoltasi/.test(m.name) && b && b.max.y < 1.1) seyrelt(m); } }
+    if (W.toz) for (const t of W.toz) t.geometry.setDrawRange(0, Math.round(t.geometry.attributes.position.count * g.toz));
+    const k = window.SAHNE && SAHNE.kamera; if (k) { const f = k.fov; k.fov = f + 1e-7; try { D.kare(); } finally { k.fov = f; } }   // görünenler hemen yeniden seçilsin
+  }
+  if (window.OLAY) OLAY.on('grafik', () => duzey(true)); if (window.KAYIP && KAYIP.sistem) KAYIP.sistem('yogunluk', { sira: 42, herKare() { duzey(false); } });
   window.ZEMIN = { g3, DESEN, yerYama, U, firca, sus, yer, su, sisDeniz, isikParca, toz, atlas, resimMalz, RESIM, RENKLER, B, Yigin, T, tur, mat, mantar, top, sec, malz, BAS, SON };
 })();

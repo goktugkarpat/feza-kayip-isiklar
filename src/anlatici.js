@@ -30,7 +30,7 @@
       for (var i = 1; i < 5; i++) { await (window.SES && SES.betik || MV.betik)('sesler/anlatici_' + ad + '.js'); if (window.SES_PAKET && SES_PAKET[ad]) break; await new Promise(function (t) { setTimeout(t, 700 * i); }); }
       inenP[ad] = null; return !!(window.SES_PAKET && SES_PAKET[ad]); })());
   }
-  function sessiz() { return window.SES && SES.sozCal ? !!SES.kapali : true; } // ses yolu yoksa ya da ?sessiz: yalnız zamanlama işler
+  function sessiz() { return window.SES && SES.sozCal ? !!SES.kapali || !SES.acik() : true; } // ses yolu yoksa, ses kapatılmışsa ya da ?sessiz: yalnız zamanlama işler
   function durum() { return KAYIP.durumu || ''; }
   function durdu() { var d = durum(); return d === 'mola' || d === 'canta'; }
   function dersMi(k) { return /_ders$|^yet_/.test(k) || k === 'vur_tut'; }
@@ -87,7 +87,7 @@
     if (b.ders) { kilit = Math.max(kilit, T + sure + .6); dersSon[k] = T; if (b.yine) yineN[k] = (yineN[k] || 0) + 1; else { dersN[k] = (dersN[k] || 0) + 1; try { KAYIT.ders('soz_' + k); } catch (e) { } } }
     if (/_zayif$/.test(k)) zayifN[k] = (zayifN[k] || 0) + 1;
     sonT[k] = aileT[g] = T; SON[g] = k;
-    if (!sessiz()) { z.ses = true; z.bit += 1.5; SES.sozCal(tampon[k]).then(function () { bitti(z); }); }
+    if (!sessiz()) { z.ses = true; z.bit += 1.5; SES.sozCal(tampon[k]).then(function (v) { if (!v && calan === z && sessiz()) { z.ses = false; z.bit = z.son + .05; return; } bitti(z); }); /* söz ortasında ses kapatılırsa sahne yine aynı sürede akar */ }
     not(k, 'basla'); OLAY.emit('soz', { anahtar: k, evre: 'basla', sure: sure });
   }
   function not(k, e) { A.gunluk.push([+T.toFixed(1), k, e]); if (A.gunluk.length > 300) A.gunluk.shift(); }

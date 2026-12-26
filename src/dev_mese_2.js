@@ -13,7 +13,7 @@
   const EMEK = { s: 0, b: 9, k: 0, e: 0 };
   function emekAdim(d, dt) {
     if (!/^(gez|uyari|saldiri|acik|zayif)$/.test(d.durum)) return; if (EMEK.e !== d.evre) { EMEK.s = EMEK.e && EMEK.s > 42 ? 14 : 0; EMEK.e = d.evre; }
-    const g = window.GIRDI && GIRDI.yurume; EMEK.b = g && g.guc > .25 || OYUNCU.vurus ? 0 : EMEK.b + dt; if (EMEK.b < 2.5) EMEK.s += dt; EMEK.k = kis((EMEK.s - 24) / 18, 0, 1);
+    const g = window.GIRDI && GIRDI.yurume; EMEK.b = g && g.guc > .25 || OYUNCU.vurus ? 0 : EMEK.b + dt; if (EMEK.b < 2.5) EMEK.s += dt; if (!ZORLUK.yardim()) EMEK.s = 0; EMEK.k = kis((EMEK.s - 24) / 18, 0, 1);
   }
   const emekSil = () => { EMEK.s = EMEK.k = EMEK.e = 0; EMEK.b = 9; };
   /* ---------- kök: tek boru, her kare yola göre bükülür ---------- */
@@ -125,7 +125,18 @@
 
   /* ---------- saldırılar ---------- */
   function sirada(ad) { return d => { const v = d.veri, L = DIZI[d.evre - 1], a = v.acSay || d.evre > 1 ? L : L0; return a[v.di % a.length] === ad; }; }
-  const L0 = ['kok'], DIZI = [['palamut', 'kok', 'kok'], ['supurme', 'kok', 'palamut', 'kok'], ['palamut', 'kok', 'supurme', 'kok']];
+  const L0 = ['kok'], DIZI = [['palamut', 'kok', 'kok'], ['supurme', 'kok', 'palamut', 'kok'], ['supurme', 'palamut', 'kok', 'supurme', 'kok']];
+  /* kök uzanırken dallardan birkaç palamut da düşer: kaçılacak yer daralır (ilk evrede normalde yok) */
+  function eslik(d) {
+    const v = d.veri, z = ZORLUK.zorMu, n = v.acSay || z ? [z ? 1 : 0, z ? 3 : 1, z ? 4 : 2][d.evre - 1] : 0, f = d.rnd() * 6; let k = 0;
+    for (let i = 0; i < v.pal.length && k < n; i++) { const q = v.pal[i]; if (q.hal) continue; const a = f + k / n * 2 * PI, u = 1.9 + d.rnd() * 1.2; q.sure2 = 4.2; palamutAt(d, q, OYUNCU.x + sin(a) * u, OYUNCU.z + cos(a) * u, d.uyariSn + .12 + k * .12); k++; } if (k) d.h.silkele(.9);
+  }
+  /* silkelenen dallardan kozalakçıklar atlar: Feza yalnız ağaca bakamaz. Gıdıklanma ve düğüm sırasında uslu dururlar */
+  function kozalakDok(d, n) {
+    if (!window.DUSMAN || !DUSMAN.tanimi('kozalak')) return; const v = d.veri, a = d.alan; let var_ = 0; for (const e of DUSMAN.canli) if (e.tur === 'kozalak') var_++; n = min(n, 4 - var_); if (n < 1) return; d.h.silkele(1.3); d.h.nokta('tac', w1); yer(w1.x, w1.y - 1, w1.z + 1); E('yaprak', { n: 12, boy: 1.2 });
+    for (let i = 0; i < n; i++) { const s = (i + v.yan) % 2 ? 1 : -1, e = DUSMAN.cagir('kozalak', a.x + s * (4.2 + d.rnd()), a.z + .5 + d.rnd() * 2.5 - (i > 1 ? 2 : 0), { uyanik: true }); if (e) e.kosT = 1.6 + i * .8; } v.yan++;
+  }
+  const uslu = () => { const L = DUSMAN.canli; for (let i = 0; i < L.length; i++) L[i].kosT = max(L[i].kosT, .6); };
   const uzat = d => { d.uyariSn += (d.yardimDuzey >= 1 ? .2 : 0) + .5 * EMEK.k; d.veri.di++; };
   function kokKur(d, k, ayak, sap) { d.h.nokta('ayak' + ayak, w1); k.x = w1.x; k.z = min(w1.z + .7, d.z + 3.6); k.y = d.y; k.sap = sap; k.boy = kis(hyp(OYUNCU.x - k.x, OYUNCU.z - k.z) + 1.4, KBOY, 14.5);  k.yo = d.rnd() * 6; k.sal = 0; k.kab = 0; kokHal(k, 1); }
   const KOK = {
@@ -133,7 +144,7 @@
     basla(d) {
       const v = d.veri, n = v.nK = d.evre === 1 ? 1 : 2; uzat(d); if (d.evre === 1 && !v.acSay) d.uyariSn += .35; v.poz(d, 'saldiri1_hazir'); const sag = OYUNCU.x < d.x ? 'R' : 'L';
       for (let i = 0; i < n; i++) { const k = v.kok[i]; kokKur(d, k, i ? (sag === 'R' ? 'L' : 'R') : sag, 0); k.yon = Math.atan2(OYUNCU.x - k.x, OYUNCU.z - k.z); k.isr = window.ISARET && ISARET.goster({ tur: 'cizgi', x: k.x, z: k.z, yon: k.yon, boy: k.boy, en: KEN, anlam: 'kac', sure: d.uyariSn, dolar: true }); }
-      if (!v.dersV) { v.dersV = 1; const k = v.kok[0]; HD.x = OYUNCU.x + (OYUNCU.x > d.x ? -2.4 : 2.4); HD.z = OYUNCU.z; d.ders('mese_ders', { el: { x: HD.x, z: HD.z }, tur: 'yuru', sn: 4, ok: () => k.hal === 3 && !v.kokDeg }); }
+      eslik(d); if (!v.dersV) { v.dersV = 1; const k = v.kok[0]; HD.x = OYUNCU.x + (OYUNCU.x > d.x ? -2.4 : 2.4); HD.z = OYUNCU.z; d.ders('mese_ders', { el: { x: HD.x, z: HD.z }, tur: 'yuru', sn: 4, ok: () => k.hal === 3 && !v.kokDeg }); }
     },
     uyar(d, p, dt) { const v = d.veri; for (let i = 0; i < v.nK; i++) { const k = v.kok[i], h = Math.atan2(OYUNCU.x - k.x, OYUNCU.z - k.z); if (!d.kilitli) k.yon = kis(sar(k.yon + kis(sar(h - k.yon), -3 * dt, 3 * dt)), -1.05, 1.05); if (!d.kilitli) k.boy = kis(hyp(OYUNCU.x - k.x, OYUNCU.z - k.z) + 1.4, KBOY, 14.5); if (k.isr) { k.isr.boy = k.boy; k.isr.x = k.x; k.isr.z = k.z; k.isr.yon = k.yon; } k.kab = p * 1.02; const s = p * k.boy; if (Math.floor(p * 9) !== k.toz) { k.toz = Math.floor(p * 9); yer(k.x + sin(k.yon) * s, d.y + .1, k.z + cos(k.yon) * s); E('toz', { n: 5, boy: .5 }); ses('adim', { guc: .6, hiz: .5, ara: .05 }); } } },
     yap(d, p) {
@@ -185,9 +196,9 @@
   /* ---------- tanım ---------- */
   function temiz(d) { const v = d.veri; v.pal.forEach(q => palamutBirak(d, q)); v.kok.forEach(k => { if (k.isr) { k.isr.bitir(); k.isr = null; } if (k.hal === 5) k.dus = 1; else if (k.hal === 1) kokHal(k, 0); else if (k.hal && k.hal < 4) kokHal(k, 4); }); v.basamak = 0; v.kokYat = 0; v.burun = null; d.h.hedef('elL', null); if (v.isr) { v.isr.bitir(); v.isr = null; } }
   const evre = n => ({
-    bit: [.667, .334, 0][n - 1], sayili: true, saldirilar: [KOK, SUPUR, PALAMUT], basla(d) { const v = d.veri; v.hpMax = v.hp = (KAYIP.bayrak.bitir ? 2 : [20, 28, 34][n - 1]) * (ZORLUK.can ? ZORLUK.can() : 1); v.di = 0; v.gid = 0; v.acE = 0; v.vurdu = 0; v.isi = 0; v.yarT = 6; v.acikD = false; v.gidT = 0; for (let i = 0; i < 3; i++) d.h.dugum(DUG[i], i < n - 1 ? 0 : 1); v.sis = [1, .66, .33][n - 1]; d.h.sis(v.sis); v.poz(d, 'dur'); canYaz(d); if (n === 1) d.araT = .5; },
+    bit: [.667, .334, 0][n - 1], sayili: true, saldirilar: [KOK, SUPUR, PALAMUT], basla(d) { const v = d.veri; v.hpMax = v.hp = (KAYIP.bayrak.bitir ? 2 : [28, 38, 48][n - 1]) * (ZORLUK.can ? ZORLUK.can() : 1); v.dokT = n > 1 ? 1.2 : 1e9; v.yan = n; v.di = 0; v.gid = 0; v.acE = 0; v.vurdu = 0; v.isi = 0; v.yarT = 6; v.acikD = false; v.gidT = 0; for (let i = 0; i < 3; i++) d.h.dugum(DUG[i], i < n - 1 ? 0 : 1); v.sis = [1, .66, .33][n - 1]; d.h.sis(v.sis); v.poz(d, 'dur'); canYaz(d); if (n === 1) d.araT = .5; },
     guncelle(d, dt) {
-      const v = d.veri; if (d.durum === 'zayif') zayifAdim(d, dt); else { if (v.acikD || v.basamak) { v.acikD = false; v.gidT = 0; if (v.basamak) { v.basamak = 0; v.kok.forEach(k => { if (k.hal === 5) k.dus = 1; }); } v.poz(d, 'dur'); } }
+      const v = d.veri; if (d.durum === 'zayif') { zayifAdim(d, dt); uslu(); } else { if ((v.dokT -= dt) <= 0 && d.durum === 'gez') { const z = ZORLUK.zorMu; v.dokT = z ? 15 : 24; kozalakDok(d, (n > 2 ? 2 : 1) + (z ? 1 : 0)); } if (v.acikD || v.basamak) { v.acikD = false; v.gidT = 0; if (v.basamak) { v.basamak = 0; v.kok.forEach(k => { if (k.hal === 5) k.dus = 1; }); } v.poz(d, 'dur'); } }
       /* son çare: Pırıl gıdıklar, dal iner (Feza yine kendisi çözer) */
       if (d.durum !== 'zayif' && v.yarT > 0) v.yarT -= dt; if (EMEK.k >= .6) v.yarT = min(v.yarT, 5); if ((d.yardimDuzey >= 3 || EMEK.k >= .6) && d.durum === 'gez' && v.yarT <= 0) { v.yarT = 15; gidikla(d); const y = window.YOLDAS && YOLDAS.simdi; if (y) { yer(y.x, y.y + 1, y.z); E('altin', { boy: .8, n: 10 }); } }
     },

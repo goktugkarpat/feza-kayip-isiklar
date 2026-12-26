@@ -50,7 +50,7 @@
     ac.putImageData(I, 0, 0); await MV.nefes(0); const z = tuval(EN * Q, BOY * Q), c = z.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(a, 0, 0, w * Q / Q1, b * Q / Q1); c.setTransform(Q, 0, 0, Q, -X0 * Q, -Z0 * Q); c.lineCap = c.lineJoin = 'round';
     for (const q of [['#8a5a2a', .62, .5], ['#ffeeb4', .62, 0]]) { c.strokeStyle = q[0]; for (const y of h.yollar || []) if (y.nok) sekil(c, { nok: y.nok, en: Math.min(2.6, (y.en || 3) * q[1]) + q[2] }); }      // yolun açık izi
     const f = SUS[P[5]]; for (let zz = Z0 + 1.5; zz < Z0 + BOY - 1; zz += 4.6) for (let xx = X0 + 1.5; xx < X0 + EN - 1; xx += 5) { const r = hs(xx * 7 | 0, zz * 5 | 0), ax = xx + (r - .5) * 3.4, az = zz + (hs(zz * 3 | 0, xx * 9 | 0) - .5) * 3; if (r > .72 || DUNYA.mesafe(ax, az) > -1.9 || M[(min(b - 1, (az - Z0) * Q1 | 0) * w + min(w - 1, (ax - X0) * Q1 | 0)) * 4 + 3] > 60) continue; c.save(); c.translate(ax, az); c.scale(1.35 + r * .7, 1.35 + r * .7); c.strokeStyle = INK + '99'; c.lineWidth = .16; f(c, r / .72); c.restore(); }
-    if (kok) muhur(); F = tuval(EN * SQ, BOY * SQ); fx = F.getContext('2d'); fx.fillStyle = 'rgba(226,206,255,.64)'; fx.fillRect(0, 0, F.width, F.height); fx.globalCompositeOperation = 'destination-out'; fx.setTransform(SQ, 0, 0, SQ, -X0 * SQ, -Z0 * SQ);
+    if (kok) muhur(); F = tuval(EN * SQ, BOY * SQ); fx = F.getContext('2d'); fx.fillStyle = 'rgba(226,206,255,.54)'; fx.fillRect(0, 0, F.width, F.height); fx.globalCompositeOperation = 'destination-out'; fx.setTransform(SQ, 0, 0, SQ, -X0 * SQ, -Z0 * SQ);
     acik = fx.createRadialGradient(0, 0, 8, 0, 0, 13); acik.addColorStop(0, '#000f'); acik.addColorStop(1, '#0000'); sonX = sonZ = 1e9; yolN = 0; Z = z; bek = 0;
   }
 
@@ -75,16 +75,16 @@ yuzCiz();
 
   /* ---------- yer ---------- */
   function elKur() {
-    kok = document.createElement('div'); kok.className = 'ar-d ar-mini'; kok.setAttribute('data-dugme', 'mini'); tuv = document.createElement('canvas'); tuv.className = 'mh'; x = tuv.getContext('2d'); kok.appendChild(tuv); kok.appendChild(IKON.ad('cerceveHarita', 340)); muhur(); ARAYUZ.kok.appendChild(kok); damga(); olc();
+    kok = document.createElement('div'); kok.className = 'ar-d ar-mini'; kok.setAttribute('data-dugme', 'mini'); tuv = document.createElement('canvas'); tuv.className = 'mh'; x = tuv.getContext('2d'); kok.appendChild(tuv); kok.appendChild(IKON.ad('cerceveHarita', 280)); muhur(); ARAYUZ.kok.appendChild(kok); damga(); olc();
     kok.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); kok.classList.add('bas'); buyut(!buyuk); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(a => kok.addEventListener(a, () => kok.classList.remove('bas'))); addEventListener('resize', () => { boyW = 0; });
   }
   /* çerçevenin altındaki madalyon: bu diyarın işareti */
   function muhur() { const ad = window.BOLUM && BOLUM.simdi && BOLUM.simdi.ad; if (!ad || !window.DIYAR || !DIYAR[ad] || kok.muh === ad) return; kok.muh = ad; const e = kok.querySelector('.muh'); if (e) e.remove(); const c = IKON.isaret(ad, 64); c.classList.add('muh'); kok.appendChild(c); }
   function olc() { // tuval boyu ekrandaki son boyuna eşit; büyüyünce aynı ölçekle daha geniş yer görünür
-    boyW = innerWidth; boyH = innerHeight; const w = kucukBoy(), g = w * (buyuk ? BUY() : 1) * .89; dp = min(2, devicePixelRatio || 1); tuv.width = tuv.height = Math.round(g * dp); R = g / 2; sc = kucukBoy() * .445 / (kucukBoy() < 160 ? 22 : 30); T = max(.66, kucukBoy() / 300) * (buyuk ? 1.15 : 1); if (buyuk) sc *= 1.15;
+    boyW = innerWidth; boyH = innerHeight; const w = kucukBoy(), g = w * (buyuk ? BUY() : 1) * .95; dp = min(2, devicePixelRatio || 1); tuv.width = tuv.height = Math.round(g * dp); R = g / 2; sc = w * .475 / (w < 120 ? 19 : w < 200 ? 24 : 27); T = max(.52, w / 290) * (buyuk ? 1.15 : 1); if (buyuk) sc *= 1.15;
   }
   const BUY = () => innerHeight <= 500 ? 1.25 : 1.35;
-  const kucukBoy = () => innerHeight <= 500 ? 112 : innerHeight > innerWidth ? 210 : min(340, 80 + min(innerWidth, innerHeight) * .25);
+  const kucukBoy = () => innerHeight <= 500 ? 88 : innerHeight > innerWidth ? 164 : min(265, 62 + min(innerWidth, innerHeight) * .195)   /* arayuz.css --mp ile aynı */;
   function buyut(b) {
     const B = window.BOLUM && BOLUM.simdi; if (b && (!B || B.evre === 'dev' || KAYIP.durumu !== 'oyun')) b = false; if (window.SES) SES.cal(b ? 'ac' : 'kapat', { guc: .6 }); if (b === buyuk || !kok) return; buyuk = b; kok.classList.toggle('buyuk', b); ARAYUZ.kok.classList.toggle('mbuyuk', b); olc(); yolBek = 0; bek = 0; if (b && B.evre === 'gez') B.izBek = .01;   // yerdeki altın iz de yanar
   }
@@ -102,7 +102,7 @@ yuzCiz();
   function ciz() {
     const O = OYUNCU, B = BOLUM.simdi, w = tuv.width; if (!B) return;
     if (hyp(O.x - sonX, O.z - sonZ) > .6) { sonX = O.x; sonZ = O.z; fx.save(); fx.translate(O.x, O.z); fx.fillStyle = acik; fx.fillRect(-13, -13, 26, 26); fx.restore(); }
-    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = disRenk; x.fillRect(0, 0, w, w); x.fillStyle = 'rgba(226,206,255,.64)'; x.fillRect(0, 0, w, w); x.setTransform(dp, 0, 0, dp, w / 2, w / 2); parca(Z, Q); parca(F, SQ);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = disRenk; x.fillRect(0, 0, w, w); x.fillStyle = 'rgba(226,206,255,.54)'; x.fillRect(0, 0, w, w); x.setTransform(dp, 0, 0, dp, w / 2, w / 2); parca(Z, Q); parca(F, SQ);
     const gez = B.evre === 'gez', h = gez ? BOLUM.hedef() : null, n = 1 + .10 * sin(t * 5); let i, L;
     if (buyuk && h) { if (yolBek <= 0) { yolBek = .8; yolBul(h); } for (i = 0; i < yolN; i++) { const q = (2.6 + 1.3 * max(0, sin(t * 7 - i * .8))) * T; x.fillStyle = '#7a3a10'; x.beginPath(); x.arc((YX[i] - O.x) * sc, (YZ[i] - O.z) * sc, q + 1.3, 0, 7); x.fill(); x.fillStyle = '#ffe04a'; x.beginPath(); x.arc((YX[i] - O.x) * sc, (YZ[i] - O.z) * sc, q, 0, 7); x.fill(); } }
     L = B.tanim.fenerler; if (L) for (i = 0; i < L.length; i++) koy(S.fener, L[i].x === undefined ? L[i][0] : L[i].x, L[i].z === undefined ? L[i][1] : L[i].z, 30 * T);
@@ -124,7 +124,7 @@ yuzCiz();
   OLAY.on('durum', () => { if (kok && buyuk && window.KAYIP && !/^(oyun|mola)$/.test(KAYIP.durumu)) buyut(false); });
   if (window.DUNYA && DUNYA.kur) { const eski = DUNYA.kur; DUNYA.kur = async function (h) { try { await isit(window.BOLUM && BOLUM.simdi); } catch (e) { MV.hata(e, 'minimap ısıtma'); } const r = await eski.apply(this, arguments); try { await kur(h); } catch (e) { Z = null; KAYIP.hata('MINIMAP.kur', e); } return r; }; }
   /* çerçeve ve koruyucunun resmi perde altında hazır olsun (dünyadan ÖNCE: ekran kartı boşken resmi geri okumak ucuz; çerçeve açılışta çizilir) */
-  if (MV.hazirlik) MV.hazirlik.push(async () => { await MV.nefes(0); if (window.IKON) IKON.ad('cerceveHarita', 340); });
+  if (MV.hazirlik) MV.hazirlik.push(async () => { await MV.nefes(0); if (window.IKON) IKON.ad('cerceveHarita', 280); });
   async function isit(b) { if (!kok && window.ARAYUZ && ARAYUZ.kok) { await MV.nefes(0); elKur(); } const dA = b && b.tanim && b.tanim.dev; if (dA && IKON.SIMGE['k_' + dA]) { await MV.nefes(0); dev(dA); } }
   window.MINIMAP = { kur, buyut, get buyuk() { return buyuk; }, olcu: () => ({ cizim: +(sure / max(1, cizN)).toFixed(3), kare: +(sure / max(1, kareN)).toFixed(3), n: cizN }), get zemin() { return Z; } };
   KAYIP.sistem('minimap', { sira: 81, herKare: dt => { try { herKare(dt); } catch (e) { MV.hata(e, 'minimap'); Z = null; } } });

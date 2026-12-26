@@ -181,8 +181,8 @@
     [.72, { ky: .02, kz: -.05, gpit: -.14, lx: .8, ly: .35, lz: .4, rx: .8, ry: .30, rz: .4, sas: 1, cene: .9, kas: 1, bpit: .18 }], [1.05, { ky: -.02, kz: -.03, gpit: .10, lx: .6, ly: .1, lz: .5, rx: .7, ry: 0, rz: .4, sas: .1, cene: .6, gul: 1, bpit: .22 }]]);
   poz('kaldir', { sure: 1.9, temas: .42, gec: .10, tam: true }, [ // bulduğu eşyayı sol eliyle başının üstüne kaldırır
     [.18, { ky: -.13, ez: -.08, gpit: .4, lx: .15, ly: -.6, lz: .75, rx: .5, ry: -.5, rz: .0, wx: .7, wy: -.2, wz: .5, gul: .8, bpit: .1 }],
-    [.42, { ky: .07, ez: .10, gpit: -.18, bpit: -.32, lx: .26, ly: 1.08, lz: .22, rx: .65, ry: -.42, rz: -.05, wx: .85, wy: -.25, wz: .35, alp: .4, arp: .4, gul: 1, cene: 1, kas: .7, gzy: .8 }],
-    [.58, { ky: -.03, ez: -.05, ly: .98, alp: 0, arp: 0 }], [.74, { ky: 0, ez: .02, ly: 1.05, grol: .07, cene: .7 }], [1.15, { ez: 0, ly: 1.0, grol: -.05, brol: .08, gzy: .8 }], [1.55, { ky: 0, ly: 1.05, lx: .26, lz: .22, grol: .05, bpit: -.28, gul: 1, cene: .6, rx: .65, ry: -.42, rz: -.05, wx: .85, wy: -.25, wz: .35, gzy: .6 }]]);
+    [.42, { ky: .07, ez: .10, gpit: -.18, bpit: -.32, lx: .26, ly: 1.08, lz: .22, rx: .66, ry: -.42, rz: .18, wx: .70, wy: .45, wz: .45, alp: .4, arp: .4, gul: 1, cene: 1, kas: .7, gzy: .8 }],
+    [.58, { ky: -.03, ez: -.05, ly: .98, alp: 0, arp: 0 }], [.74, { ky: 0, ez: .02, ly: 1.05, grol: .07, cene: .7 }], [1.15, { ez: 0, ly: 1.0, grol: -.05, brol: .08, gzy: .8 }], [1.55, { ky: 0, ly: 1.05, lx: .26, lz: .22, grol: .05, bpit: -.28, gul: 1, cene: .6, rx: .66, ry: -.42, rz: .18, wx: .70, wy: .45, wz: .45, gzy: .6 }]]);
   poz('ic', { sure: 1.25, temas: .62, gec: .10 }, [ // sol eldeki iksiri diker, ohh, yanaklar pembe
     [.20, { gpit: .04, lx: .30, ly: -.05, lz: .75, rx: .5, ry: -.5, rz: .1, bpit: .1, gul: .7 }], [.36, { gpit: -.16, bpit: -.38, lx: .05, ly: .42, lz: .62, cene: .45, sas: .3, kirp: .8, ky: .01 }],
     [.50, { bpit: -.46, ly: .52, ez: .03 }], [.62, { bpit: -.40, ly: .46, ez: -.03 }], [.74, { gpit: .10, bpit: .12, lx: .55, ly: -.1, lz: .6, ky: -.05, ez: -.07, cene: 0, kirp: 1, yanak: 1, sas: 0 }], [.92, { ky: .04, ez: .08, gpit: -.10, bpit: -.1, lx: .8, ly: .45, lz: .2, rx: .8, ry: .2, rz: .2, kirp: 0, gul: 1, cene: .9, yanak: 1 }]], (h, t, v, k) => { k.solEgik = yum(.24, .38, t) * (1 - yum(.64, .74, t)); });
@@ -195,18 +195,20 @@
      sx sy sz sw: sol eldeki değneğin yönü (dışa, yukarı, ileri; sw 1 = bu yönü kullan). temas2 = ikinci patlama ânı. */
   const
     SON = { // her hareket kahramanın duruşunda biter: silah yüzün önünden geçmez
-      savasci: { rx: .82, ry: -.40, rz: .02, wx: .80, wy: .14, wz: -.62, lx: .66, ly: -.50, lz: .06 } };
+      savasci: { rx: .62, ry: -.44, rz: .42, wx: .66, wy: .74, wz: .12, lx: .66, ly: -.50, lz: .06 } };
+  /* kanatlı, iri kılıçlarda (Alaz, Anka, Şafak) siper yüze değmesin: el biraz daha dışarıda, kılıç biraz daha yana yatık */
+  const iri = (h, k) => { const b = yum(1.46, 1.55, k.silahBoy || 0); h.rx += .16 * b; h.rz += .06 * b; h.wx += .16 * b; };
   const dongu = (ad, o, f) => HAREKET.ekle('sv_' + ad, Object.assign({ dongu: true, gec: .2, hile: false }, o, { f }));
   /* ── duruşlar ── */
   dongu('dur_savasci', { sure: 6.4 }, (h, p, t, v, k) => { // ayaklar açık, göğüs dışarıda, koca silah yanda alçakta; ara sıra tartar
     const s = sin(TAU * p * 3), y = sin(TAU * p), n = sin(TAU * p * 3 - .7), c = yum(.60, .64, p) * (1 - yum(.70, .76, p)), u = c * abs(sin((p - .60) / .16 * TAU));
     h.ky = -.045 + .010 * s; h.ez = .016 * s; h.kx = .010 * y; h.gyaw = .10; h.gpit = -.07 + .03 * n; h.grol = -.04; h.byaw = -.02 + .28 * yum(.2, .26, p) * (1 - yum(.40, .46, p)); h.bpit = .02 - .02 * n; h.brol = .05 * y;
-    h.alx = .30; h.arx = .30; h.alz = .20; h.arz = -.14; h.alw = .40; h.arw = .45; h.rx = .82; h.ry = -.40 + .03 * n + .16 * u; h.rz = .02; h.wx = .80; h.wy = .14 + .03 * n + .4 * u; h.wz = -.62; h.lx = .66; h.ly = -.50 + .03 * n; h.lz = .06; h.gul = .6; h.kas = -.15; bitir(h, k, 1, 0); });
+    h.alx = .30; h.arx = .30; h.alz = .20; h.arz = -.14; h.alw = .40; h.arw = .45; h.rx = .62; h.ry = -.44 + .03 * n + .12 * u; h.rz = .42 + .02 * n; h.wx = .66 - .04 * n; h.wy = .74; h.wz = .12 + .05 * n + .45 * u; iri(h, k); h.lx = .66; h.ly = -.50 + .03 * n; h.lz = .06; h.gul = .6; h.kas = -.15; bitir(h, k, 1, 0); });
   function kisa(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   /* ── yürüme/koşma ── */
-  const gez = (ad, kos, f) => HAREKET.ekle('sv_' + (kos ? 'kos_' : 'yuru_') + ad, { dongu: true, gec: .14, adim: k => L.kos.adim(k), f(h, p, t, v, k) { L.kos.f(h, p, t, v, k); f(h, sin(TAU * p), cos(TAU * p), cos(TAU * 2 * p), min(1, k.hiz / 4.2)); h.cene = max(h.cene, .1); } });
+  const gez = (ad, kos, f) => HAREKET.ekle('sv_' + (kos ? 'kos_' : 'yuru_') + ad, { dongu: true, gec: .14, adim: k => L.kos.adim(k), f(h, p, t, v, k) { L.kos.f(h, p, t, v, k); f(h, sin(TAU * p), cos(TAU * p), cos(TAU * 2 * p), min(1, k.hiz / 4.2)); iri(h, k); h.cene = max(h.cene, .1); } });
   for (const kos of [false, true]) {
-    gez('savasci', kos, (h, s, c, c2, g) => { h.ky -= .02 * g; h.ez -= .025 * c2 * g; h.rol += .05 * s * g; h.gpit += kos ? .12 : .02; h.gyaw = .16 * s + .08; /* koca silah arkada, alçakta sürüklenir: hiçbir yönde yüzü örtmez */ h.rx = .80; h.ry = -.42 + .06 * c2; h.rz = -.42 + .06 * s; h.wx = .62; h.wy = .10 + .10 * c2; h.wz = -1; h.lx = .62; h.ly = -.42; h.lz = .10 - .50 * s * g; h.gul = .5; h.kas = -.35; });
+    gez('savasci', kos, (h, s, c, c2, g) => { h.ky -= .02 * g; h.ez -= .025 * c2 * g; h.rol += .05 * s * g; h.gpit += kos ? .12 : .02; h.gyaw = .16 * s + .08; /* kılıç yumrukta dik; koşarken omzun üstünden geriye yatar: bacağa, yere, pelerine değmez, yüzü örtmez */ h.rx = kos ? .60 : .62; h.ry = (kos ? -.26 : -.40) + .05 * c2; h.rz = (kos ? .42 : .40) + .10 * s * g; h.wx = kos ? .72 : .70; h.wy = .64 + .06 * c2; h.wz = (kos ? -.42 : -.08) - .06 * c2; h.lx = .62; h.ly = -.42; h.lz = .10 - .50 * s * g; h.gul = .5; h.kas = -.35; });
   }
   /* ── SAVAŞÇI: iki elle, iri, ağır; vuruşta yere oturur ── */
   poz('vur1_savasci', { son: SON.savasci, sure: .60, temas: .17, iz: [.11, .30], gec: .055 }, [ // sağ üstten sol alta iki elli çapraz
@@ -217,6 +219,7 @@
     [.32, { yaw: .45, gyaw: .98, gpit: .30, ky: -.10, ez: .03, rx: -.50, ry: -.32, rz: .52, wx: -.85, wy: .10, wz: -.45, lx: .7, ly: -.4, lz: .1, cene: .3 }],
     [.44, { yaw: .3, gyaw: .70, gpit: .16, ky: -.06, rx: -.30, ry: -.25, rz: .60, wx: -.7, wy: .45, wz: .1 }]]);
   poz('vur2_savasci', { son: SON.savasci, sure: .60, temas: .16, iz: [.10, .30], gec: .055 }, [ // sol alttan sağ üste, dizlerden kalkarak
+    [.04, { rx: .22, ry: -.08, rz: .88, wx: .05, wy: .34, wz: 1 }],   // kılıç yüzün değil göğsün önünden geçer
     [.09, { yaw: .42, gyaw: 1.0, gpit: .34, ky: -.14, ez: -.10, rx: -.48, ry: -.42, rz: .50, wx: -.85, wy: -.12, wz: -.50, lx: .45, ly: -.55, lz: .30, alz: .35, arz: -.35, alx: .28, arx: .28, kas: -.8, gul: 0 }],
     [.125, { gyaw: .55, rx: -.25, ry: -.30, rz: .82, wx: -1, wy: -.1, wz: .3 }],
     [.16, { yaw: 0, gyaw: 0, gpit: .10, pit: .03, ky: -.05, kz: .05, ez: .04, rx: .28, ry: .02, rz: 1, wx: -.05, wy: .14, wz: 1, lx: .10, ly: -.05, lz: .92, cene: .9 }],
@@ -237,11 +240,11 @@
   /* ═══════ YETENEKLER ═══════ */
   /* SAVAŞÇI 1 · Ejder Hamlesi: yay gibi gerilir, ok gibi fırlar (ilerleme .16-.40), kayarak durur */
   poz('hamle', { son: SON.savasci, sure: .80, temas: .16, temas2: .40, iz: [.14, .52], gec: .05, tam: true }, [
-    [.12, { ky: -.14, kz: -.06, ez: -.12, pit: .10, yaw: -.35, gyaw: -.65, gpit: .22, rx: .60, ry: -.10, rz: -.55, wx: .05, wy: .10, wz: 1, lx: .10, ly: .0, lz: .95, alz: .35, arz: -.45, arp: .4, bpit: -.15, kas: -.9, gul: .1 }],
+    [.12, { ky: -.14, kz: -.06, ez: -.12, pit: .10, yaw: -.35, gyaw: -.65, gpit: .22, rx: .95, ry: -.22, rz: -.42, wx: .12, wy: .10, wz: 1, lx: .10, ly: .0, lz: .95, alz: .35, arz: -.45, arp: .4, bpit: -.15, kas: -.9, gul: .1 }],
     [.19, { ky: .02, kz: .06, ez: .12, pit: .60, yaw: .15, gyaw: .45, gpit: .10, bpit: -.55, rx: .12, ry: .22, rz: 1.10, wx: 0, wy: .30, wz: 1, lx: .65, ly: -.10, lz: -.75, bas: 0, alz: .35, aly: -.65, arz: -.75, ary: -.60, arp: 1.0, cene: 1, gul: .5 }],
     [.36, { ky: .01, pit: .62, ez: .10, rz: 1.10, bas: 0, alz: .30, aly: -.68, arz: -.80, ary: -.58, arp: 1.0 }],
     [.44, { ky: -.13, kz: 0, ez: -.10, pit: .05, yaw: .30, gyaw: .85, gpit: .28, bpit: -.1, rx: -.25, ry: -.10, rz: .85, wx: -.95, wy: .15, wz: .35, lx: .85, ly: .10, lz: -.35, bas: 1, alz: .60, aly: -1, arz: -.50, ary: -1, alp: -.2, arp: .3, alx: .2, arx: .2 }],
-    [.54, { ky: -.11, ez: .03, yaw: .35, gyaw: 1.0, rx: -.42, ry: .05, rz: .62, wx: -.8, wy: .35, wz: -.4, cene: .4 }], [.66, { ky: -.06, gyaw: .6, ez: 0, gul: .9, bas: 1 }]]);
+    [.54, { ky: -.11, ez: .03, yaw: .35, gyaw: 1.0, rx: -.42, ry: .05, rz: .62, wx: -.8, wy: .35, wz: -.4, cene: .4 }], [.66, { ky: -.06, gyaw: .5, ez: 0, gul: .9, bas: 1, rx: .30, ry: -.20, rz: .84, wx: .10, wy: .30, wz: 1 }]]);
   /* SAVAŞÇI 2 · Kılıç Kasırgası: 6 tur, parmak ucunda ilerler; sonunda başı döner, sallanıp gülümser */
   const DONB = .20, DONS = 2.20;
   poz('kasirga', { son: SON.savasci, sure: 2.75, temas: DONB, temas2: DONS, iz: [.16, 2.26], gec: .06, cik: .22, tam: true }, [
@@ -256,12 +259,12 @@
     [.17, { ky: -.17, ez: -.20, gpit: .35, bpit: -.35, rx: .5, ry: -.6, rz: -.35, wx: .5, wy: .0, wz: -1, lx: .5, ly: -.6, lz: -.35, alx: .28, arx: .28, kas: -.7, gul: .4 }],
     [.27, { ky: .14, ez: .22, gpit: -.12, bpit: -.35, rx: .25, ry: 1.05, rz: .15, wx: 0, wy: 1, wz: .1, lx: .45, ly: 1.0, lz: .1, bas: 0, alz: -.05, aly: -1, arz: -.15, ary: -.95, alp: .9, arp: .9, cene: 1, gul: .9 }],
     [.50, { ky: .16, ez: .06, gpit: .05, bpit: -.05, rx: .45, ry: .85, rz: .1, wx: .3, wy: 1, wz: -.3, lx: .85, ly: .65, lz: .1, bas: 0, alz: .45, aly: -.42, arz: .05, ary: -.55, alp: .3, arp: .7 }],
-    [.78, { ky: .18, ez: .02, gpit: -.32, pit: -.18, bpit: .10, rx: .26, ry: 1.02, rz: -.28, wx: .1, wy: .05, wz: -1, lx: .26, ly: 1.0, lz: -.20, bas: 0, alz: .20, aly: -.45, arz: -.35, ary: -.40, arp: .9, kas: -.8, cene: .6 }],
+    [.78, { ky: .18, ez: .02, gpit: -.32, pit: -.18, bpit: .10, rx: .38, ry: 1.0, rz: -.24, wx: .22, wy: .10, wz: -1, lx: .26, ly: 1.0, lz: -.20, bas: 0, alz: .20, aly: -.45, arz: -.35, ary: -.40, arp: .9, kas: -.8, cene: .6 }],
     [.93, { ky: .10, ez: .12, gpit: .10, pit: .15, rx: .12, ry: .92, rz: .45, wx: 0, wy: .9, wz: .6, lx: .10, ly: .85, lz: .50, bas: 0 }],
     [1.00, { ky: -.18, ez: -.24, gpit: .58, pit: .22, bpit: -.32, rx: .06, ry: -.45, rz: .90, wx: 0, wy: -.3, wz: 1, lx: 0, ly: -.45, lz: .86, bas: 1, alx: .36, arx: .36, alz: .40, aly: -1, arz: -.30, ary: -1, alp: 0, arp: .3, cene: 1, kas: -.4 }],
     [1.09, { ky: -.13, ez: .09, ry: -.28, wy: .08, gpit: .46 }], [1.20, { ky: -.17, ez: -.04, ry: -.42, wy: -.2, gpit: .54, cene: .4 }], [1.42, { ky: -.14, ez: 0, gpit: .40, pit: .12, ry: -.36, wy: -.05, bpit: -.35, gul: .9, bas: 1 }]]);
 
   /* ═══════ KAHRAMAN POZU (giriş, eşya kutlaması; sürekli) ═══════ */
   dongu('poz_savasci', { sure: 4.8, gec: .25, tam: true }, (h, p, t, v, k) => { const s = sin(TAU * p * 2), y = sin(TAU * p); // koca silah omuzda, yumruk belde, göğüs kabarık
-    h.ky = -.02 + .008 * s; h.ez = .014 * s; h.gyaw = .20 + .03 * y; h.gpit = -.14 + .02 * s; h.grol = -.05; h.byaw = .02 * y; h.bpit = -.05; h.brol = .08 + .03 * y; h.alx = .36; h.arx = .22; h.alz = .24; h.arz = -.08; h.alw = .5; h.arw = .4; h.rx = .44; h.ry = -.04 + .02 * s; h.rz = .52; h.wx = .52; h.wy = .74; h.wz = -.55; h.lx = .66; h.ly = -.52; h.lz = .04; h.gul = 1; h.cene = .14; h.kas = -.1; bitir(h, k, 1, 0); });
+    h.ky = -.02 + .008 * s; h.ez = .014 * s; h.gyaw = .20 + .03 * y; h.gpit = -.14 + .02 * s; h.grol = -.05; h.byaw = .02 * y; h.bpit = -.05; h.brol = .08 + .03 * y; h.alx = .36; h.arx = .22; h.alz = .24; h.arz = -.08; h.alw = .5; h.arw = .4; h.rx = .80; h.ry = -.24 + .02 * s; h.rz = .38; h.wx = .34; h.wy = .92; h.wz = .12; h.lx = .66; h.ly = -.52; h.lz = .04; h.gul = 1; h.cene = .14; h.kas = -.1; bitir(h, k, 1, 0); });
 })();

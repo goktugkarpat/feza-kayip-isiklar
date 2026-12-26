@@ -13,7 +13,7 @@
   const EMEK = { s: 0, b: 9, k: 0, e: 0 };
   function emekAdim(d, dt) {
     if (!/^(gez|uyari|saldiri|acik|zayif)$/.test(d.durum)) return; if (EMEK.e !== d.evre) { EMEK.s = EMEK.e && EMEK.s > 42 ? 14 : 0; EMEK.e = d.evre; }
-    const g = window.GIRDI && GIRDI.yurume; EMEK.b = g && g.guc > .25 || OYUNCU.vurus ? 0 : EMEK.b + dt; if (EMEK.b < 2.5) EMEK.s += dt; EMEK.k = kis((EMEK.s - 24) / 18, 0, 1);
+    const g = window.GIRDI && GIRDI.yurume; EMEK.b = g && g.guc > .25 || OYUNCU.vurus ? 0 : EMEK.b + dt; if (EMEK.b < 2.5) EMEK.s += dt; if (window.ZORLUK && ZORLUK.yardim && !ZORLUK.yardim()) EMEK.s = 0; EMEK.k = kis((EMEK.s - 24) / 18, 0, 1);
   }
   const emekSil = () => { EMEK.s = EMEK.k = EMEK.e = 0; EMEK.b = 9; };
 
@@ -33,9 +33,10 @@
   function yerDegis(p, aci) { if (p.e) { p.e.kaldir(); p.e = null; } p.aci = aci; p.x = D.alan.x + sin(aci) * p.c; p.z = D.alan.z + cos(aci) * p.c; p.g.position.set(p.x, SAVAS.yerY(p.x, p.z), p.z); }
   const diri = p => p.hk === 1 && p.k > .8;
   function engelle(p, var_) { if (!window.DUNYA || !DUNYA.engel) return; if (var_ && !p.e) p.e = DUNYA.engel({ x: p.x, z: p.z, r: p.r }); else if (!var_ && p.e) { p.e.kaldir(); p.e = null; } }
+  let ISI = null;
   function buzYap(r) { // yeri kaplayan parlak buz: ortadan dışa yayılır
-    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, uniforms: { uT, k: { value: 0 } }, vertexShader: 'varying vec2 q; void main(){ q=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `varying vec2 q; uniform float uT,k; ${MV.GLSL} void main(){ float l=length(q)/${r.toFixed(2)}, e=k*1.12-l-(gr(q*1.3)-.5)*.14; if(e<0.) discard; float n=gr(q*.55+4.), s=gr(vec2(q.x*.35+q.y*.5,q.y*.12-uT*.10)*2.2);
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, uniforms: { uT, k: { value: 0 }, uR: { value: r } }, vertexShader: 'varying vec2 q; void main(){ q=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: `varying vec2 q; uniform float uT,k,uR; ${MV.GLSL} void main(){ float l=length(q)/uR, e=k*1.12-l-(gr(q*1.3)-.5)*.14; if(e<0.) discard; float n=gr(q*.55+4.), s=gr(vec2(q.x*.35+q.y*.5,q.y*.12-uT*.10)*2.2);
         vec3 c=mix(R(112.,190.,238.),R(168.,226.,250.),n); c=mix(c,R(150.,255.,214.),smoothstep(.55,.85,s)*.40); c=mix(c,R(206.,168.,255.),smoothstep(.40,.12,s)*.30);
         float ca=1.-smoothstep(.0,.028,abs(gr(q*.9+9.)-.5)); c=mix(c,vec3(1.),ca*.45); float sr=smoothstep(.90,.94,fract((q.x+q.y*.6)*.23+n*.2)); c=mix(c,vec3(1.),sr*.28); c=mix(c,vec3(1.),smoothstep(.10,.0,e)*.9);
         gl_FragColor=vec4(c,.86*smoothstep(1.,.94,l));
@@ -201,12 +202,21 @@
   /* Hala'nın sıcak çorbası: kokuyu alan Karhan mutlulukla oturuverir (vurmak yine Feza'nın işi) */
   function corba(d) { const yap = () => { if (D !== d || !/^(gez|uyari|acik)$/.test(d.durum)) return; S.zy = 0; S.don = 1; if (h) h.poz('otur'); nok(d.x, d.y + 3, d.z + 1); E('puf', { boy: 1, renk: '#ffe2b0' }); E('kalp', { n: 3 }); d.zayif(4.6 + 2 * EMEK.k); d.boy = 8.6; }; if (window.YOLDAS && YOLDAS.simdi && YOLDAS.emir && !YOLDAS.simdi.gizli) try { YOLDAS.emir('dev', { x: d.x, z: d.z, r: d.r, yap }); return; } catch (e) { } yap(); }
 
+  /* ZOR: koşular arasında tavandaki kar öbekleri Feza'nın durduğu yere düşer (yerleri önceden işaretli); koşu sırasında düşmez, altın halka hep güvenlidir */
+  let KAR = null, karI = 0;
+  function karAt(x, z, sn) {
+    if (!KAR) KAR = [0, 1, 2, 3, 4, 5].map(() => { const a = new THREE.Mesh(new THREE.IcosahedronGeometry(.55, 2), MV.boya({ isl: .6, renk: '#f2f9ff' })); try { MV.konturEkle(a, 3); } catch (e) { } return a; });
+    const a = D.alan, u = hyp(x - a.x, z - a.z), m = a.r - 1, k = u > m ? m / u : 1, X = a.x + (x - a.x) * k, Z = a.z + (z - a.z) * k;
+    SAVAS.mermi({ x: X + .5, y: D.y + 9, z: Z - 1, hedef: { x: X, z: Z }, yay: .01, sure: sn, r: 1.3, guc: 1, kaynak: null, gorunus: KAR[karI = (karI + 1) % 6], izli: false, renk: '#e8fbff', itme: 1, bitince(q, w) { ses('puf', .7, 1.2); sac(D.topak, q, D.y + .3, w, 8, { hiz: 3, yuk: 4, boy: .3 }); } });
+  }
+
   /* ================= her kare ================= */
   function canlan(d, dt) {
     if (!S || D !== d) return; emekAdim(d, dt); uT.value += dt; const o = d.durum;
     if (o !== S.dOnce) { // hâl değişti
       if (S.dOnce === 'zayif' && o === 'gez') { if (h) h.poz('kalk'); if (S.kucuk) { ses('hop', .9, .8); nok(d.x, d.y + 1.5, d.z); E('puf', { boy: 1.6, renk: '#ffffff' }); } buyut(); d.araT = 1.5; sac(D.topak, d.x, d.y + d.boy * .8, d.z, 10, { hiz: 3, yuk: 3, boy: .35 }); }
       S.dOnce = o;
+      if (ZORLUK.zorMu && (o === 'gez' && d.t < 1 || o === 'acik' && !(d.s && d.s.sonra)) && d.toplamSure > 1) { karAt(OYUNCU.x, OYUNCU.z, 1.1); karAt(OYUNCU.x + OYUNCU.vx * .6, OYUNCU.z + OYUNCU.vz * .6, 1.6); if (d.evre > 1) karAt(OYUNCU.x + (Math.random() < .5 ? 2.6 : -2.6), OYUNCU.z + .6, 1.35); }
     }
     if (o === 'zayif' || S.ger > 0) { if (S.ger > 0) { S.ger -= dt; d.x += S.gerX * dt / .5; d.z += S.gerZ * dt / .5; iceri(2.4); } if (S.don && o === 'zayif') { const f = sar(S.zy - d.yon); d.yon = sar(d.yon + f * min(1, dt * 5)); } if (h && d.t > .8 && o === 'zayif' && h.pozAd !== 'otur' && h.pozAd !== 'carp') h.poz('otur'); }
     d.r = (S.kucuk ? 1.75 : 2.4) + (o === 'zayif' ? 1.8 * EMEK.k : 0); if (o === 'zayif' && d._halka) d._halka.r = d.r + .7;   // uzun uğraşana altın halka büyür, uzaktan da yetişir
@@ -242,6 +252,7 @@
 
   DEV.tanim('karhan', { ad: 'Karhan', can: 1500, r: 2.4, boy: 5.4, hiz: 3.6, renk: '#a4caf5', muzik: 'dev_buz', serbest: true,
     sozler: { gelis: 'karhan_gel', ders: 'karhan_ders', zayif: 'karhan_zayif', evre2: 'karhan_2', evre3: 'karhan_3' },
+    isit: () => ISI || (ISI = [sutunYap(false), sutunYap(true), buzYap(7)]),   // buz sütunları ve buz yeri: boyaları perde altında hazırlansın (ilk görünüşte 160 ms takılıyordu)
     kur, sahne, canlan, gez, gelis: GELIS, bitiris: BIT, dostluk: { sure: .05, f() { } },
     evreler: [
       { bit: .66, basla(d) { S.once = ''; if (h) h.sis(1); }, guncelle: evreOrtak, gecis: GEC12, saldirilar: [kosuYap(0, 1.75), TEPIN, FIRTINA] },

@@ -168,6 +168,7 @@
     if (kok) return; kok = document.createElement('div'); kok.id = 'giris'; document.body.appendChild(kok); const b = el.baslik = document.createElement('div'); b.className = 'gbaslik'; b.setAttribute('role', 'heading'); b.setAttribute('aria-label', 'Kayıp Işıklar: Şafak Yolculuğu'); b.appendChild(satir(UST, 'altin', 'gana', .20, 11));
     const a = document.createElement('div'); a.className = 'galtk'; a.innerHTML = `<div class="gdal gsol">${svg('-116 -34 124 46', DAL)}</div><div class="gdal gsag">${svg('-116 -34 124 46', DAL)}</div>`; a.appendChild(satir(ALT_, 'sedef', 'galt', -.0, 14)); b.appendChild(a); kok.appendChild(b);
     el.oyna = dugme(kok, 'goyna', '', 'Oyna', basla);
+    if (window.AYAR_EKRAN) el.ayar = dugme(kok, 'gayar', AYAR_EKRAN.disliSvg(), 'Ayarlar', () => { if (acik) AYAR_EKRAN.ac(); });
     kok.addEventListener('pointerdown', e => { if (!acik) return; try { bas(e.clientX, e.clientY); } catch (x) { hata('bas', x); } tut = { x: e.clientX }; }); kok.addEventListener('pointermove', e => { if (!acik || !tut) return; pxH = kis(pxH - (e.clientX - tut.x) / MV.en * 1.6, -1, 1); tut.x = e.clientX; try { ucur(e.clientX, e.clientY); } catch (x) { hata('ucur', x); } }); ['pointerup', 'pointercancel'].forEach(a => kok.addEventListener(a, () => { tut = null; }));
     addEventListener('resize', olc); addEventListener('keydown', e => { if (acik && !e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); basla(); } }); olc();
   }

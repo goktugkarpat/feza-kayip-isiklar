@@ -13,7 +13,7 @@
   const EMEK = { s: 0, b: 9, k: 0, e: 0 };
   function emekAdim(d, dt) {
     if (!/^(gez|uyari|saldiri|acik|zayif)$/.test(d.durum)) return; if (EMEK.e !== d.evre) { EMEK.s = EMEK.e && EMEK.s > 42 ? 14 : 0; EMEK.e = d.evre; }
-    const g = window.GIRDI && GIRDI.yurume; EMEK.b = g && g.guc > .25 || OYUNCU.vurus ? 0 : EMEK.b + dt; if (EMEK.b < 2.5) EMEK.s += dt; EMEK.k = kis((EMEK.s - 24) / 18, 0, 1);
+    const g = window.GIRDI && GIRDI.yurume; EMEK.b = g && g.guc > .25 || OYUNCU.vurus ? 0 : EMEK.b + dt; if (EMEK.b < 2.5) EMEK.s += dt; if (window.ZORLUK && ZORLUK.yardim && !ZORLUK.yardim()) EMEK.s = 0; EMEK.k = kis((EMEK.s - 24) / 18, 0, 1);
   }
   const emekSil = () => { EMEK.s = EMEK.k = EMEK.e = 0; EMEK.b = 9; };
   const E = (ad, o) => { if (window.EFEKT && EFEKT[ad]) EFEKT[ad](P, o); }, koy = (x, y, z) => { P.x = x; P.y = y; P.z = z; }, koyV = v => koy(v.x, v.y, v.z), ses = (ad, guc, hiz) => SAVAS.ses(ad, { guc: guc || 1, hiz: hiz || 1, ara: .05 }), rnd = () => d.rnd();
@@ -165,6 +165,15 @@
     yap: (d, p) => { if (d.ilk) { elKoy('L', V.ax + .75, 2, d.alan.z + 1); elKoy('R', V.ax - .75, 2, d.alan.z + 1); V.indi = false; } if (!V.indi && p > .45) { V.indi = true; ses('alkis', 1); ses('vurAgir', 1, .8); koy(V.ax, yerde() + 1.6, d.alan.z + 1.4); E('patla', { boy: 1.6, renk: '#fff3c4', n: 14 }); E('halka', { boy: 4, renk: '#d8f4ff' }); d.sarsinti(5); BI.tur = 'cizgi'; BI.x = V.ax; BI.z = d.alan.z - 2.6; BI.yon = 0; BI.boy = 11; BI.en = 3.2; if (!d.vurKutu({ bicim: BI, itme: 2 })) { const u = OYUNCU.x - V.ax; if (abs(u) < 4 && OYUNCU.geri) OYUNCU.geri(u > 0 ? PI / 2 : -PI / 2, 5); } } },
     bitir: d => { h.hal(null); isKapat(); elBirak(); poz('dur', .6); V.son = 'alkis'; } };
 
+  /* ZOR: yumruk inerken tavandan taşlar da düşer, kaçılacak yer daralır; boşa inen yumruktan sonra Feza'nın durduğu yere de düşer. Hepsinin yeri önceden işaretlidir */
+  let TAS = null, tasI = 0, tasD = '';
+  function tasAt(x, z, sn) { if (!TAS) TAS = [0, 1, 2, 3, 4, 5].map(() => { const a = new THREE.Mesh(new THREE.IcosahedronGeometry(.5, 1), MV.boya({ isl: .3, renk: '#a99ac4' })); try { MV.konturEkle(a, 3); } catch (e) { } return a; }); BI.x = x; BI.z = z; sinirla(BI); SAVAS.mermi({ x: BI.x + .6, y: d.y0 + 9, z: BI.z - 1, hedef: { x: BI.x, z: BI.z }, yay: .01, sure: sn, r: 1.15, guc: 1, kaynak: null, gorunus: TAS[tasI = (tasI + 1) % 6], izli: false, renk: '#d8ccf0', itme: 1, bitince(a, b) { koy(a, yerde() + .15, b); E('toz', { n: 6, boy: .6 }); E('patla', { tur: 'kaya', boy: .5, n: 5 }); ses('vurTas', .6, 1.2); } }); }
+  function zorTas() {
+    const du = d.durum + (d.s ? d.s.ad : ''); if (du === tasD) return; tasD = du; if (!ZORLUK.zorMu || V.hal) return; const n = d.evre;
+    if (/^uyari(yumruk|ikili|cift)$/.test(du)) { const f = rnd() * 6.28, m = min(3, n + 1); for (let i = 0; i < m; i++) tasAt(OYUNCU.x + sin(f + i * 2.1) * 3.1, OYUNCU.z + cos(f + i * 2.1) * 3.1, d.uyariSn + .1 + i * .16); }
+    else if (/^acik/.test(du)) { tasAt(OYUNCU.x, OYUNCU.z, 1.05); if (n > 1) tasAt(OYUNCU.x + OYUNCU.vx * .5, OYUNCU.z + OYUNCU.vz * .5, 1.5); }
+  }
+
   /* ---------- kurulum ---------- */
   function kur(x) {
     d = x; V = d.veri; h = d.h = GUMGUM.olustur({}); d.kk = h.kk; h.grup.scale.setScalar(OLC); d.sahneGrup.add(h.grup); d.grup.add(new THREE.Object3D()); d.sisOto = false;
@@ -186,7 +195,7 @@
   }
   function canlan(dt) {
     if (!h || d.durum === 'bekle') return; emekAdim(d, dt); V.T += dt; const u = V.catM.material.uniforms, T = V.T; u.t.value = T; u.r.value += (catR() - u.r.value) * min(1, dt * 4); const ist = /^(gez|uyari|saldiri|acik)$/.test(d.durum) ? 1 : .25; for (let i = 0; i < 3; i++) { const e = 'xyz'[i]; u.k.value[e] += (ist - u.k.value[e]) * min(1, dt * 5); const kr = V.kir[i] && (V.hal || d.durum === 'zayif') && i === V.cat ? 1 : 0; if (!kr) V.kir[i] = 0; u.y.value[e] += (kr - u.y.value[e]) * min(1, dt * 7); }
-    if (d.durum !== 'bitti') { if (V.hal) tirman(dt); kamera(dt); }
+    if (d.durum !== 'bitti') { if (V.hal) tirman(dt); kamera(dt); zorTas(); }
     if (V.cek && d.durum !== 'bitiris') { V.cek = 0; elBirak(); h.hal(null); poz('cek', .5, { yan: V.yan }); ses('boing', .9, .8); }
     /* bakış ve yüz: Feza'yı merakla izler; tırmanırken gıdıklanır, burnundayken şaşı */
     const burun = V.hal === 'vur' && V.i === 3; V.sasi.value += ((burun ? .30 : 0) - V.sasi.value) * min(1, dt * 7); if (d.durum !== 'gelis' && d.durum !== 'bitiris' && d.durum !== 'bitti') { if (burun) { h.hal('saskin'); h.kk.yuz.bak(0, .1); } else if (V.hal === 'vur' || V.hal === 'hop' || V.hal === 'kol') h.hal(sin(T * 2.4) > .1 ? 'mutlu' : 'saskin'); else if (V.hal === 'kay') h.hal('mutlu'); else if (d.durum === 'zayif') h.hal(null); if (!burun) h.bak(OYUNCU.x, OYUNCU.y + .8, OYUNCU.z); else h.bak(null); }

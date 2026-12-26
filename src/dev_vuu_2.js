@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   if (!window.DEV) return;
+  const ZR = () => !!(window.ZORLUK && ZORLUK.zorMu);   // zor (yetişkin) kipi: sayılar anında okunur, oyun ortasında değişebilir
   const PI = Math.PI, sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, hyp = Math.hypot, exp = Math.exp, kis = MV.kis, yum = MV.yum, kar = MV.kar;
   const O = () => window.OYUNCU, P = { x: 0, y: 0, z: 0 }, nk = (x, y, z) => { P.x = x; P.y = y; P.z = z; return P; };
   const ef = (ad, v, o) => { const E = window.EFEKT; if (E && E[ad]) try { E[ad](v, o); } catch (e) { KAYIP.hata('vuu efekt ' + ad, e); } };
@@ -17,7 +18,7 @@
   const EMEK = { s: 0, b: 9, k: 0, e: 0 };
   function emekAdim(d, dt) {
     if (!/^(gez|uyari|saldiri|acik|zayif)$/.test(d.durum)) return; if (EMEK.e !== d.evre) { EMEK.s = EMEK.e && EMEK.s > 42 ? 14 : 0; EMEK.e = d.evre; }
-    const g = window.GIRDI && GIRDI.yurume; EMEK.b = g && g.guc > .25 || OYUNCU.vurus ? 0 : EMEK.b + dt; if (EMEK.b < 2.5) EMEK.s += dt; EMEK.k = kis((EMEK.s - 24) / 18, 0, 1);
+    const g = window.GIRDI && GIRDI.yurume; EMEK.b = g && g.guc > .25 || OYUNCU.vurus ? 0 : EMEK.b + dt; if (EMEK.b < 2.5) EMEK.s += dt; if (ZR()) EMEK.s = 0; EMEK.k = kis((EMEK.s - 24) / 18, 0, 1);
   }
   const emekSil = () => { EMEK.s = EMEK.k = EMEK.e = 0; EMEK.b = 9; };
 
@@ -104,6 +105,7 @@
   function siraKur() {
     const d = X.d, n = X.tur++, s = O().x > X.cx ? 1 : -1; if (EMEK.k >= .6 && d.evre !== 2) X.sira = [['yanas']]; else if (d.evre === 1) X.sira = [[['sapir', { s }], ['fis'], ['sarki', { n: 1 }], ['yanas']], [['fis'], ['yanas']], [['sarki', { n: 1 }], ['sapir', { s: -s }], ['yanas']]][n < 2 ? n : 1 + n % 2].slice();
     else if (d.evre === 2) X.sira = [['balon']]; else X.sira = [[['sapir', { s }], ['sarki', { n: 2 }], ['yanas']], [['sapir', { s }], ['sapir', { s: -s, cabuk: 1 }], ['yanas']], [['fis'], ['yanas']]][n % 3].slice();
+    if (ZR() && d.evre !== 2 && X.sira.length > 1) X.sira.splice(-1, 0, ['sapir', { s: MV.rnd() < .5 ? s : -s, cabuk: 1 }]);   // zorda her turda bir hamle fazla
   }
   const DAL = 9;
   /* dalıp adanın altından yeni yerine geçer; gölgesi adanın üstünden süzülür. true: vardı */
@@ -120,15 +122,15 @@
     /* Fıskiye: çenesini kaldırır, hapşırır gibi üfler; yerde dört daire sırayla */
     fis: { bas(v) { v.f = 0; v.n = 0; v.c = []; }, f(dt, t, v) {
       const d = X.d, o = O(), kz = ceneZ() - .6; if (v.f === 0) { if (altindan(X.cx, kz, 0, dt)) { v.f = 1; v.t = 0; poz('saldiri3_haz'); ses('emme', { guc: .7 }); } return false; } v.t += dt; git(X.cx, X.y0 + 2.6, kz, 0, 3); X.h.bak(o.x, o.y + 1, o.z); if (v.t > .9 && !v.uf) { v.uf = 1; X.h.poz('saldiri3'); ses('hapsu', { guc: .9 }); ses('su', { guc: .8 }); }
-      const T = v.n < 4 && v.t > .5 + v.n * .62; if (T) { const q = v.n % 2 ? 1.5 : 0, a = MV.rnd() * 6.28, c = { x: o.x + sin(a) * q, z: o.z + cos(a) * q, t: 0, sn: 1.05 * ZORLUK.uyari() + X.pay }; const u = hyp(c.x - X.cx, c.z - X.cz), m = d.alan.r - 1; if (u > m) { c.x = X.cx + (c.x - X.cx) / u * m; c.z = X.cz + (c.z - X.cz) / u * m; } c.i = isr({ tur: 'daire', x: c.x, z: c.z, r: 1.3, anlam: 'kac', sure: c.sn, dolar: true, y: X.y0 }); v.n++; v.c.push(c); }
-      daireler(v.c, dt, X.y0); return v.n >= 4 && !v.c.length && v.t > 3.6; }, son(v) { v.c.forEach(c => bit(c.i)); X.h.bak(); } },
+      const N = ZR() ? 6 : 4, T = v.n < N && v.t > .5 + v.n * (ZR() ? .42 : .62); if (T) { const q = v.n % 2 ? 1.5 : 0, a = MV.rnd() * 6.28, c = { x: o.x + sin(a) * q, z: o.z + cos(a) * q, t: 0, sn: 1.05 * ZORLUK.uyari() + X.pay }; const u = hyp(c.x - X.cx, c.z - X.cz), m = d.alan.r - 1; if (u > m) { c.x = X.cx + (c.x - X.cx) / u * m; c.z = X.cz + (c.z - X.cz) / u * m; } c.i = isr({ tur: 'daire', x: c.x, z: c.z, r: 1.3, anlam: 'kac', sure: c.sn, dolar: true, y: X.y0 }); v.n++; v.c.push(c); }
+      daireler(v.c, dt, X.y0); return v.n >= N && !v.c.length && v.t > 3.6; }, son(v) { v.c.forEach(c => bit(c.i)); X.h.bak(); } },
     /* Şarkı: ağzından genişleyen halka; altın aralıktan geç */
     sarki: { bas(v) { v.f = 0; v.k = 0; }, f(dt, t, v) {
       const o = O(), kz = ceneZ() - .4, U = X.halka.material.uniforms; if (v.f === 0) { if (altindan(X.cx, kz, 0, dt)) { v.f = 1; v.t = 0; poz('saldiri1_haz'); ses('uyari', { guc: .6, hiz: .7 }); } return false; } v.t += dt; git(X.cx, X.y0 + 2.6, kz, 0, 3); X.h.bak(o.x, o.y + 1, o.z); const zc = kz + BURUN - 1.6;
       if (v.f === 1) { if (v.t > 1.1 + (v.k ? -.7 : 0)) { v.f = 2; v.t = 0; v.r = 1.4; v.vur = 0; const y = Math.atan2(o.x - X.cx, o.z - zc), yan = v.k ? -v.yan : y > 0 ? -1 : 1; v.yan = yan; v.y = kis(y + yan * .55, -.95, .95); poz('sevin'); ses('balina', { guc: 1, hiz: v.k ? 1.15 : 1 }); for (let i = 0; i < 4; i++) ses('nota', { nota: i * 2, gecik: i * .16, guc: .6 }); } return false; }
-      v.r += (3.7 + .5 * (X.d.evre > 1)) * (X.pay ? .82 : 1) * dt; const mx = X.d.alan.r * 2 + 1, a = min(1, v.t * 4) * kis((mx + 2 - v.r) / 2, 0, 1), g = .46 + X.pay * .6; X.halka.visible = a > .01; X.halka.position.set(X.cx, X.y0 + .14, zc); U.r.value = v.r; U.y.value = v.y; U.g.value = g; U.a.value = a; U.t.value = X.t;
+      v.r += (3.7 + .5 * (X.d.evre > 1) + (ZR() ? 1.1 : 0)) * (X.pay ? .82 : 1) * dt; const mx = X.d.alan.r * 2 + 1, a = min(1, v.t * 4) * kis((mx + 2 - v.r) / 2, 0, 1), g = (ZR() ? .36 : .46) + X.pay * .6; X.halka.visible = a > .01; X.halka.position.set(X.cx, X.y0 + .14, zc); U.r.value = v.r; U.y.value = v.y; U.g.value = g; U.a.value = a; U.t.value = X.t;
       const dx = o.x - X.cx, dz = o.z - zc, l = hyp(dx, dz); X.gec = { x: X.cx + sin(v.y) * max(l, 4), z: zc + cos(v.y) * max(l, 4) }; if (!v.vur && abs(l - v.r) < .5 && v.r < mx) { if (abs(SAVAS.sar(Math.atan2(dx, dz) - v.y)) > g - .02) { v.vur = 1; o.vurul({ guc: 1, itme: 1.6, yon: Math.atan2(dx, dz), kaynak: X.d }); } else if (!v.gecti && l < v.r) { v.gecti = 1; ses('kalp', { guc: .6 }); ef('kivilcim', nk(o.x, o.y + 1, o.z), { boy: .8, n: 8, renk: '#ffd23a' }); } }
-      if (v.r > mx + 2) { X.halka.visible = false; X.gec = null; v.gecti = 0; if (++v.k < (v.n || 1)) { v.f = 1; v.t = 0; poz('saldiri1_haz'); return false; } return true; } return false; }, son() { X.halka.visible = false; X.gec = null; X.h.bak(); } },
+      if (v.r > mx + 2) { X.halka.visible = false; X.gec = null; v.gecti = 0; if (++v.k < (v.n || 1) + (ZR() ? 1 : 0)) { v.f = 1; v.t = 0; poz('saldiri1_haz'); return false; } return true; } return false; }, son() { X.halka.visible = false; X.gec = null; X.h.bak(); } },
     /* Yanaşma: gölge büyür, Vuu çenesini adanın kenarına koyar; altın halkaya giren sırtına zıplar */
     yanas: { bas(v) { v.f = 0; }, f(dt, t, v) {
       const o = O(), d = X.d, kz = ceneZ(), hz = X.cz - d.alan.r + 4.7; X.golgeB = 1 + .25 * min(1, t); if (v.f === 0) { if (altindan(X.cx, kz, 0, dt)) { v.f = 1; v.t = 0; poz('alcal'); ses('balina', { guc: .8, hiz: 1.1 }); } return false; }
@@ -144,14 +146,14 @@
       /* sıçrayış: yürüme yönü sıradaki halkaya bakıyorsa */
       const Y = window.GIRDI && GIRDI.yurume; if (Y && Y.guc > .3 && /^(serbest|vurus)$/.test(o.durum) && X.mod === 'balon') { const b = X.B[X.bi]; for (let k = 1; k >= -1; k -= 2) { let tx, tz; if (k > 0 && son) { if (!hz) continue; tx = hx; tz = hzz; } else { const q = X.B[X.bi + k]; if (!q || q.ac < .8) continue; tx = q.x; tz = q.z; } const ux = tx - b.x, uz = tz - b.z, ul = hyp(ux, uz), yl = hyp(Y.x, Y.z) || 1; if ((Y.x * ux + Y.z * uz) / ul / yl > (k > 0 ? .55 - .85 * EMEK.k : .55 + .4 * EMEK.k) && ((o.x - b.x) * ux + (o.z - b.z) * uz) / ul > (k > 0 ? .45 - .7 * EMEK.k : .45)) { if (k > 0 && son) { bin(); return false; } sicra(X.bi + k); break; } } }
       /* oyalananın baloncuğuna alttan fıskiye */
-      v.bek -= dt; if (v.bek <= 0 && X.mod === 'balon' && !v.c.length && o.durum !== 'dusuk') { v.bek = 3.4; const b = X.B[X.bi], c = { x: b.x, z: b.z, t: 0, sn: 1.5 * ZORLUK.uyari() + X.pay, b }; c.i = isr({ tur: 'daire', x: b.x, z: b.z, r: 1.45, anlam: 'kac', sure: c.sn, dolar: true, y: b.ust + .05 }); v.c.push(c); } v.c.forEach(c => { if (c.i) c.i.y = c.b.ust + .05; }); daireler(v.c, dt, X.y0 + .5); return false; }, son(v) { v.i = bit(v.i); v.c.forEach(c => bit(c.i)); v.c.length = 0; X.h.bak(); X.gecB = null; } },
+      v.bek -= dt; if (v.bek <= 0 && X.mod === 'balon' && !v.c.length && o.durum !== 'dusuk') { v.bek = ZR() ? 2.1 : 3.4; const b = X.B[X.bi], c = { x: b.x, z: b.z, t: 0, sn: 1.5 * ZORLUK.uyari() + X.pay, b }; c.i = isr({ tur: 'daire', x: b.x, z: b.z, r: 1.45, anlam: 'kac', sure: c.sn, dolar: true, y: b.ust + .05 }); v.c.push(c); } v.c.forEach(c => { if (c.i) c.i.y = c.b.ust + .05; }); daireler(v.c, dt, X.y0 + .5); return false; }, son(v) { v.i = bit(v.i); v.c.forEach(c => bit(c.i)); v.c.length = 0; X.h.bak(); X.gecB = null; } },
     /* burnuna, oradan iki gözünün arasından sırtına */
     bin: { f(dt, t, v) { git(X.cx, X.y0 + 2.6, X.H.z, 0, 3); return false; } },
     /* SIRTTA: Vuu havalanır, bulutların arasından süzülür */
     sirt: { bas(v) { X.binis++; v.c = []; v.sn = (X.d.evre === 3 ? 17 : X.d.evre === 2 ? 11 : 9) + X.pay * 8 + 6 * EMEK.k; v.bek = 2.4; v.yt = .8; v.yon = 0; olay('zayif'); SAVAS.cosku(v.sn); ses('dev_zayif', { guc: .8 }); if (window.ARAYUZ && ARAYUZ.parlat) ARAYUZ.parlat('kilic'); if (X.binis < 3) X.d.soyle('vuu_zayif', { oncelik: 1 }); X.d.zayifSay++; X.d.basardi(); }, f(dt, t, v) {
       const d = X.d, o = O(), k = min(1, t / 2.5), a = t * .55; ucus(dt); X.H.yat = .05 * sin(t * 1.3); git(X.cx + 5 * sin(a) * k, X.y0 + 2.6 + 3.4 * yum(0, 1, k) + .3 * sin(t * 1.1), ceneZ() - 3.2 * k, .16 * cos(a) * k, 1.5); if (t > .4 && X.h.pozAdi !== 'gez' && !X.gid) poz('gez'); if (X.gid > 0 && (X.gid -= dt) <= 0) { X.gid = 0; poz('gez'); }
-      if (d.evre === 2) { v.bek -= dt; if (v.bek <= 0) { v.bek = 2.7; X.h.puskur(.5); ses('su', { guc: .6 }); const l = yerel(o.x, o.z), c = { lx: l.x, lz: l.z, x: o.x, z: o.z, t: 0, sn: 1.2 * ZORLUK.uyari() + X.pay }; c.i = isr({ tur: 'daire', x: o.x, z: o.z, r: 1.25, anlam: 'kac', sure: c.sn, dolar: true, y: o.y }); v.c.push(c); } v.c.forEach(c => { sirtaYer(c.lx, c.lz); c.x = L.x; c.z = L.z; c.y = X.S.y; if (c.i) { c.i.x = c.x; c.i.z = c.z; c.i.y = X.S.y; } }); daireler(v.c, dt, X.S.y); }
-      if (d.evre === 3) { if (!yanKalan(X.yan) && yanKalan(-X.yan)) { yanAc(-X.yan); v.yon = 0; v.yt = .7; v.i = bit(v.i); } yatis(dt, v, X.yan); if (!kucukKalan()) { gec('takla'); return false; } } else if (!kucukKalan()) return false;
+      if (d.evre === 2 || ZR() || v.c.length) { v.bek -= dt; if (v.bek <= 0 && (d.evre === 2 || ZR())) { v.bek = !ZR() ? 2.7 : d.evre === 2 ? 1.6 : 2.2; X.h.puskur(.5); ses('su', { guc: .6 }); const l = yerel(o.x, o.z), c = { lx: l.x, lz: l.z, x: o.x, z: o.z, t: 0, sn: 1.2 * ZORLUK.uyari() + X.pay }; c.i = isr({ tur: 'daire', x: o.x, z: o.z, r: 1.25, anlam: 'kac', sure: c.sn, dolar: true, y: o.y }); v.c.push(c); } v.c.forEach(c => { sirtaYer(c.lx, c.lz); c.x = L.x; c.z = L.z; c.y = X.S.y; if (c.i) { c.i.x = c.x; c.i.z = c.z; c.i.y = X.S.y; } }); daireler(v.c, dt, X.S.y); }
+      if (d.evre === 3) { if (!yanKalan(X.yan) && yanKalan(-X.yan)) { yanAc(-X.yan); v.yon = 0; v.yt = .7; v.i = bit(v.i); } yatis(dt, v, X.yan); if (!kucukKalan()) { v.c.forEach(c => bit(c.i)); v.c.length = 0; v.i = bit(v.i); gec('takla'); return false; } } else if (!kucukKalan()) return false;
       /* süre bitti: gıdıklanıp fıskiyeyle geri yollar; kırılan kristal kırık kalır */
       if (t > v.sn && /^(serbest|vurus|saskin)$/.test(o.durum)) { firlat(d.evre === 2 ? 1 : -1); return true; } return false; }, son(v) { v.c.forEach(c => bit(c.i)); v.i = bit(v.i); X.H.yat = 0; } },
     /* fıskiyeyle göğe, altında koca balina tam bir takla atar, aynı yere yumuşacık iniş */
