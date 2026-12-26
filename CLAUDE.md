@@ -40,6 +40,7 @@ Uyanan her koruyucu tahta kılıca bir **işaret** kazır (10 işaret, sonunda *
 - **Ayarlar** (girişteki ve moladaki dişli): grafik, kare hızını göster, en yüksek kare hızı (60/120/Limitsiz), dört ses, zorluk, klavye-fare tuşları (tablette ÇIKMAZ), oyun kolu düğmeleri. Bu ekran ebeveyn içindir, yazı serbest.
 - **Dövüş kesintisiz akar:** ağır çekim ve vuruşta donma YOK.
 - **Vurdukça yerden bir şey ÇIKMAZ** (sarmaşık, kristal, taş diken…). Dağ Atlayışında yer çatlar (ebeveyn isteği) ama hiçbir şey kopup çıkmaz; altın ışık kullanma.
+- **Hiçbir şey kare sayısına bağlı olmasın** (60/120/180 Hz aynı güç): sayaçlar `t` ya da `ZAMAN.dt` ile; kare başına şans yerine `rnd() < 18 * ZAMAN.dt`.
 - **Yer işaretleri yumuşak ve ince:** düz boya gibi dolu parlak alan, kalın kenar YASAK.
 - **Mini harita** sağ üstte, küçük ve net, tek ince altın çizgiyle. **Koruyucu çubuğu** yüzüyle birlikte tam ortada. **Sabit açılı kamera**, hiç dönmez; yüksekten bakar.
 - İşaretler: altın halka = buraya · yumuşak turuncu-kırmızı yer ışığı = kaç · pembe kalp = can/dost · altın parıltı = değerli.

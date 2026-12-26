@@ -102,8 +102,8 @@
     const canli = t => ayakta(o) && t < S; let bt = -1;
     K1('y_kas', (n, t) => { if (bt < 0 && !canli(t)) bt = t; const c = bt < 0 ? 0 : (t - bt) / .35, g = cik((t - .08) / .3) * (1 + c * .5), a = n.userData.a, m = 12 + C.lv * 3; if (t < .08) { bitir(n, 0); return false; } n.userData.u.p.value = min(1, c);
       for (let i = 0; i < m; i++) { const kat = i % 4, f = (i * .618) % 1, r = RR * [1, .86, .72, .60][kat] * g * (.94 + .12 * f + .04 * sin(t * 9 + i)); yer(n, i, o.x, o.y + .12 + kat * .26 + .14 * f + c * .5, o.z, .16 * sin(t * 4 + i * 2), t * (15 + 3 * kat + 4 * f) + i * 2.4, .16 * cos(t * 5 + i), r, 1.3, r); } bitir(n, m);
-      if (kendi && bt < 0) o.yon = SAVAS.sar(o.yon + 15 / 60);
-      if (bt < 0) { F.x = o.x; F.z = o.z; F.r = RR * g; if ((vt -= 1 / 60 * ZAMAN.olcek) <= 0) { vt = .35; vn++; vur(C, F, .40, { itme: vn >= 6 ? 1.6 : .18, agir: vn >= 6, sersem: .3 }); it(2, .08); }
+      if (kendi && bt < 0) o.yon = SAVAS.sar(o.yon + 15 * ZAMAN.dt);
+      if (bt < 0) { F.x = o.x; F.z = o.z; F.r = RR * g; if (t >= vt) { vt = Math.max(vt, t - .1) + .367;/* süreye bağlı: her ekran hızında 6 vuruş */ vn++; vur(C, F, .40, { itme: vn >= 6 ? 1.6 : .18, agir: vn >= 6, sersem: .3 }); it(2, .08); }
         for (const w of SAVAS.mermiler) if (!w.bitti && w.takim === 'dusman' && !w.yay && Math.hypot(w.x - o.x, w.z - o.z) < F.r + .3) { SAVAS.geriVur(w, { bicim: { yon: atan2(w.x - o.x, w.z - o.z) }, guc: guc(.6) }); }
         if (t > yt) { yt = t + .09; const b = rnd() * TAU; E().toz(N(o.x + sin(b) * RR * .9, o.y + .08, o.z + cos(b) * RR * .9), eo(.26, undefined, 1)); if (rnd() < .4) E().kivilcim(N(o.x + sin(b + 2) * RR, o.y + .5, o.z + cos(b + 2) * RR), eo(.4, R.c, 2)); } }
       else if (!st) { st = 1; dalga(o.x, o.z, RR * 1.35, .4); E().yaprak(N(o.x, o.y + .7, o.z), eo(1.6, undefined, 12)); } return c >= 1; });
