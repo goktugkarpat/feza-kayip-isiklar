@@ -127,7 +127,7 @@
       guncelle(dt) {
         if (!(dt > 0)) return; z += dt; if (par > 0) { par = max(0, par - dt * 2.6); m.userData.u.uPar.value = par; }
         if (hale) { hale.material.opacity = .46 + .14 * sin(z * 3.1) + par * .4; hale.scale.setScalar(K.hale.r * 2 * (1 + .06 * sin(z * 2.3) + par * .5)); }
-        grup.getWorldPosition(p); if (ilk) { on.copy(p); ilk = false; } h.copy(p).sub(on).divideScalar(dt); on.copy(p); if (h.lengthSq() > 900) h.set(0, 0, 0); ic.getWorldQuaternion(q); h.applyQuaternion(q.invert());
+        grup.getWorldPosition(p); if (ilk) { on.copy(p); ilk = false; } h.copy(p).sub(on).divideScalar(dt); on.copy(p); if (h.lengthSq() > 900) h.setLength(30); ic.getWorldQuaternion(q); h.applyQuaternion(q.invert());
         const hedX = kis(h.z * .13, -.9, .9), hedZ = kis(-h.x * .13, -.9, .9); hx += ((hedX - sx) * 90 - hx * 9) * dt; sx += hx * dt; hz += ((hedZ - sz) * 90 - hz * 9) * dt; sz += hz * dt;
         acH += ((par > .02 ? 1 : 0) - ac) * 260 * dt - acH * 17 * dt; ac += acH * dt;
         for (let i = 1; i < B.length; i++) { const k = K.kem[i], b = B[i]; if (k.sal) { b.rotation.x = k.sal * (sx * .6 + .10 * sin(z * 2.1 + k.faz)); b.rotation.z = k.sal * (sz * .6 + .13 * sin(z * 1.7 + k.faz)); } else if (k.don) { b.rotation.y = z * k.don; b.position.y = K.kem[i].mil[1] - K.kem[max(0, k.ust)].mil[1] + .018 * sin(z * 2.4 + (k.faz || 0)); } else if (k.ac) { const g = ac + (k.nefes || 0) * sin(z * 2.2 + (k.faz || 0)); b.rotation.set(k.ac[0] * g, k.ac[1] * g, k.ac[2] * g); if (k.buyu) b.scale.setScalar(1 + k.buyu * ac); } else if (k.salin) { b.rotation.y = k.salin * sin(z * 1.8); b.rotation.z = .16 * sin(z * 1.3); b.scale.setScalar(1 + .05 * sin(z * 3.1)); } else if (k.donZ) b.rotation.z = z * k.donZ; }

@@ -25,4 +25,6 @@
   }
   function ayarla() { var ac = !!(window.AYAR && AYAR.oku('fps')); if (ac === !!MV.kareSay) return; if (ac) { bas = adet = yaz = 0; if (!e) kur(); MV.kareSay = say; } else { MV.kareSay = null; if (e) e.remove(); e = sF = sO = sE = null; MV.fpsBilgi = null; } }
   OLAY.on('ayar', function (v) { if (v && v.ad === 'fps') ayarla(); }); ayarla();
+  /* klavyede F: göstergeyi aç/kapat (tuşu ayarlardan değişir) */
+  addEventListener('keydown', function (o) { if (o.repeat || o.ctrlKey || o.metaKey || o.altKey || !window.AYAR || o.code !== AYAR.oku('tus.fps') || document.documentElement.classList.contains('ayar-acik')) return; AYAR.yaz('fps', !AYAR.oku('fps')); });
 })();

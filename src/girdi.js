@@ -36,7 +36,7 @@
   /* ---------- klavye ve fare: kod → eylem(ler) ---------- */
   var EYLEM = ['ust', 'alt', 'sol', 'sag', 'kilic', 'yuru', 'y1', 'y2', 'y3', 'iksir', 'canta', 'mola'], TUS = {},
     ILK = { ust: 'KeyW', alt: 'KeyS', sol: 'KeyA', sag: 'KeyD', kilic: 'Mouse0', yuru: 'Mouse2', y1: 'Digit1', y2: 'Digit2', y3: 'Digit3', iksir: 'KeyQ', canta: 'KeyI', mola: 'Escape' },
-    YEDEK = { ArrowUp: 'ust', ArrowDown: 'alt', ArrowLeft: 'sol', ArrowRight: 'sag', Space: 'kilic', KeyE: 'y1', KeyR: 'y2', KeyF: 'y3', Escape: 'mola' };
+    YEDEK = { ArrowUp: 'ust', ArrowDown: 'alt', ArrowLeft: 'sol', ArrowRight: 'sag', Space: 'kilic', KeyE: 'y1', KeyR: 'y2', Escape: 'mola' };
   EYLEM.forEach(function (a) { TUT[a] = new Set(); });
   function tuslariOku() { TUS = {}; EYLEM.forEach(function (a) { var k = window.AYAR && AYAR.oku('tus.' + a) || ILK[a]; (TUS[k] || (TUS[k] = [])).push(a); }); for (var y in YEDEK) if (!TUS[y]) TUS[y] = [YEDEK[y]]; }
   tuslariOku(); OLAY.on('ayar', function (o) { if (o && String(o.ad).indexOf('tus.') === 0) { tuslariBirak(); tuslariOku(); } });

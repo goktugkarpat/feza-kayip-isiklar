@@ -137,7 +137,7 @@
     k._elde = function (u, y, dt, gg) {
       const Y = this.elYuva && this.elYuva[y]; if (y !== 'R' || !Y || !Y.children.length) return el0.call(this, u, y, dt, gg);
       const c = this.cik, I = KARAKTER.KI, B = this.B || 1; Y.scale.setScalar(1 / this.olcek);
-      th.set(-c[I.wx], c[I.wy], c[I.wz]); if (th.lengthSq() < 1e-4) th.set(0, 1, .2); th.normalize().applyQuaternion(gg.D); tf.copy(u.kd).applyQuaternion(u.b.D).normalize();
+      th.set(-c[I.wx], c[I.wy], c[I.wz]); if (th.lengthSq() < 1e-4) th.set(0, 1, .2); th.normalize().applyQuaternion(gg.D); if (D.hd && dt > 0 && !this._kayitli) { const a = D.hd.angleTo(th); if (a > 1e-4) { tb.crossVectors(D.hd, th); if (tb.lengthSq() < 1e-6) tb.copy(D.yz || YE); th.copy(D.hd).applyAxisAngle(tb.normalize(), min(a * (1 - Math.exp(-70 * dt)), 72 * dt)); } } (D.hd = D.hd || V()).copy(th); /* bıçak savruluşta eşit adımlarla döner, tek karede sıçramaz */ tf.copy(u.kd).applyQuaternion(u.b.D).normalize();
       if (this.silahBoy && this.uzW < .5) { const en = (.03 * B - u.e.P.y - tf.y * .05) / (this.silahBoy / this.olcek); if (th.y < en && en < .9) { const yt = Math.hypot(th.x, th.z) || 1e-3, m = Math.sqrt(1 - en * en) / yt; th.set(th.x * m, en, th.z * m); } }   // uç yere girmez
       /* önkol ile bıçağın düzlemi */
       let ac = Math.acos(kis(tf.dot(th), -1, 1)); tn.crossVectors(tf, th); const sn = tn.length(); if (sn > .12) tn.multiplyScalar(1 / sn); else { tn.multiplyScalar(1 / .12).addScaledVector(D.n, 1 - sn / .12).addScaledVector(tf, -tn.dot(tf)); if (tn.lengthSq() < 1e-6) tn.crossVectors(tf, YE); tn.normalize(); }
@@ -155,7 +155,7 @@
       tb.crossVectors(tz, tk); tp.copy(u.e.P).addScaledVector(tk, TUT.ileri).addScaledVector(tb, TUT.avuc).addScaledVector(th, TUT.kabza / this.olcek); Y.position.copy(tp);
       /* geniş yüz: savrulurken yukarı (kameraya), dururken göğsün önüne bakar */
       const E = D.E; ta.copy(th).multiplyScalar(.5).add(tp); if (dt > 0) { tb.copy(ta).sub(D.son); const h = tb.length() / dt; D.son.copy(ta); if (h > 1.6) { tb.set(0, 1, 0).addScaledVector(th, -th.y); if (tb.lengthSq() > .06) { tb.normalize(); if (tb.dot(E) < 0) tb.negate(); E.lerp(tb, 1 - Math.exp(-h * 9 * dt)); } } else { tb.copy(ZE).applyQuaternion(gg.D); if (tb.dot(E) < 0) tb.negate(); E.lerp(tb, 1 - Math.exp(-5 * dt)); } }
-      tb.copy(E).addScaledVector(th, -E.dot(th)); if (tb.lengthSq() < 1e-4) tb.copy(XE).addScaledVector(th, -th.x); tb.normalize(); ta.crossVectors(th, tb); Y.quaternion.setFromRotationMatrix(tM.makeBasis(ta, th, tb));
+      tb.copy(E).addScaledVector(th, -E.dot(th)); if (tb.lengthSq() < 1e-4) tb.copy(XE).addScaledVector(th, -th.x); tb.normalize(); if (D.yz && dt > 0 && !this._kayitli) { tk.copy(D.yz).addScaledVector(th, -D.yz.dot(th)); if (tk.lengthSq() > 1e-3) { tk.normalize(); ta.crossVectors(tk, tb); const f = Math.atan2(ta.dot(th), tk.dot(tb)); tb.copy(tk).applyAxisAngle(th, f * (1 - Math.exp(-30 * dt))); } } (D.yz = D.yz || V()).copy(tb); ta.crossVectors(th, tb); Y.quaternion.setFromRotationMatrix(tM.makeBasis(ta, th, tb));
     };
   }
 

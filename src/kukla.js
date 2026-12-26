@@ -39,10 +39,10 @@
     constructor() { super(); this.ekQ = new THREE.Quaternion(); this.ekS = V(1, 1, 1); this.ekP = V(); this.iQ = new THREE.Quaternion(); this.iP = V(); this.sQ = new THREE.Quaternion(); this.sP = V(); this.sS = 1; this.hA = this.hP = 0; this.iv = false; }
     updateMatrix() { qa.copy(this.quaternion); qa.multiply(this.ekQ); if (this.iv) qa.multiply(this.iQ); va.copy(this.scale).multiply(this.ekS); vb.copy(this.position).add(this.ekP); if (this.iv) vb.add(this.iP); this.matrix.compose(vb, qa, va); this.matrixWorldNeedsUpdate = true; }
   }
-  /* SIÇRAMA YUMUŞATICI (her ekran karesi, çizimden hemen önce): bir kemik tek karede birden başka duruşa geçerse (sersemleme, dirsek dönmesi, evre değişimi) aradaki fark ~0.1 sn'de erir. Süregelen hızlı harekete karışmaz; duruş kodları olduğu gibi kalır. */
+  /* SIÇRAMA YUMUŞATICI (her ekran karesi, çizimden hemen önce): bir kemik tek karede birden başka duruşa geçerse (sersemleme, dirsek dönmesi, evre değişimi) aradaki fark ~0.07 sn'de erir. Süregelen hızlı harekete karışmaz; duruş kodları olduğu gibi kalır. */
   const BIR = new THREE.Quaternion(), aci = (a, b) => 2 * Math.acos(Math.min(1, Math.abs(a.dot(b))));
   function yumusat(kk, dt, R) {
-    const K = kk.ag.skeleton.bones, e = Math.exp(-24 * dt), o = dt * 120, taze = kk.taze; kk.taze = false;
+    const K = kk.ag.skeleton.bones, e = Math.exp(-36 * dt), o = dt * 120, taze = kk.taze; kk.taze = false;
     for (let i = 0; i < K.length; i++) { const b = K[i], sc = Math.min(b.scale.x, b.scale.y, b.scale.z);
       if (taze || sc < .06 || b.sS < .06) { b.iv = false; b.iQ.identity(); b.iP.set(0, 0, 0); b.hA = b.hP = 0; }
       else { const a = aci(b.sQ, qa.copy(b.quaternion).multiply(b.ekQ)), u = vc.copy(b.position).add(b.ekP).sub(b.sP).length();
@@ -92,6 +92,7 @@
         bak(x, y) { H.bx = kis(x, -1, 1); H.by = kis(y, -1, 1); return yuz; }, kirp(k) { H.kirp = k; return yuz; }, kas(k) { H.kas = k; return yuz; }, agiz(k) { H.agiz = k; return yuz; }, gulus(k) { H.gul = k; return yuz; }, saskin(k) { H.sas = k; return yuz; }, kapak(k) { H.kap = k; return yuz; }, mutlu(k) { H.mut = +k; return yuz; }, sersem(k) { H.ser = +k; return yuz; }, don(b) { don = !!b; return yuz; },
         hal(ad) { const h = HAL[ad] || HAL.dur; if (h === HAL.dur) { H.kas = H.agiz = H.sas = H.kap = H.mut = H.ser = 0; H.gul = gul0; } else { H.kas = h[0]; H.agiz = h[1]; H.gul = h[2]; H.sas = h[3]; H.kap = h[4]; H.mut = h[5]; H.ser = ad === 'sersem' ? 1 : 0; } return yuz; }
       };
+      let kasK = 0;
       const kk = { grup, p, yuz, ag, cizgi: ck, u, get don() { return don; },
         renk(hex, k) { if (hex) u.uPar.value.set(hex); u.uPk.value = k || 0; return kk; },
         saydam(k) { const s = k < .995; mat.opacity = k; cz.opacity = k; if (mat.transparent !== s) { mat.transparent = cz.transparent = s; mat.needsUpdate = cz.needsUpdate = true; } grup.visible = k > .01; return kk; },
@@ -104,7 +105,7 @@
           if (nef && gov && gov.ekS) { const s = Math.sin(t * 2.3) * .022 * nef; gov.ekS.set(1 - s * .55, 1 + s, 1 - s * .55); }
           if (y) { kt -= h; if (kt < 0) { kf = .001; kt = 1.6 + Math.random() * 3.2; if (Math.random() < .2) kt = .22; } if (kf) { kf += h / .17; if (kf >= 1) kf = 0; } const oto = kf ? Math.sin(Math.PI * kf) : 0;
             const Y = (a, h, z) => { u[a].value = yak(u[a].value, h, z, h || dt ? dt : 0); }; if (!don) { u.uBak.value.x = yak(u.uBak.value.x, H.ser ? Math.sin(t * 3.2) * .42 : H.bx, 14, dt); u.uBak.value.y = yak(u.uBak.value.y, H.ser ? .34 + Math.cos(t * 3.2) * .3 : H.by, 14, dt); /* sersem: sarmal göz YOK, gerçek göz tatlı tatlı döner */ Y('uKas', kis(YT.kas + H.kas, 0, 1) /* kaş hiç çatılmaz (ebeveyn) */, 16); Y('uAgz', H.agiz, 20); Y('uGul', H.gul, 14); Y('uSas', H.sas, 18); Y('uKap', kis(YT.kap * (1 - H.sas) + H.kap, 0, .9), 12); u.uKirp.value = Math.max(oto > .5 && !H.sas ? 1 : 0, H.kirp) /* yarı kapalı bakış yok */; u.uMut.value = H.mut; u.uSer.value = 0; u.uSt.value = t; }
-            const ks = u.uKas.value, ss = u.uSas.value; for (let i = 0; i < G.length; i++) { const z = G[i], k = p['kas' + i], g = p['goz' + i], a = 1 + .16 * ss; g.ekS.set(a, a, a); k.ekP.copy(z.u).multiplyScalar(z.r * (ks > 0 ? ks * .26 : ks * .24) + z.r * .22 * ss - z.r * .16 * u.uKirp.value).addScaledVector(z.x, (z.s || 0) * z.r * (ks < 0 ? ks * .10 : 0)); k.ekQ.setFromAxisAngle(z.z, (z.s || 0) * (ks < 0 ? -ks * .48 : -ks * .30)); } }
+            kasK = yak(kasK, u.uKirp.value, 28, dt); /* kaş göz kırparken kayarak iner */ const ks = u.uKas.value, ss = u.uSas.value; for (let i = 0; i < G.length; i++) { const z = G[i], k = p['kas' + i], g = p['goz' + i], a = 1 + .16 * ss; g.ekS.set(a, a, a); k.ekP.copy(z.u).multiplyScalar(z.r * (ks > 0 ? ks * .26 : ks * .24) + z.r * .22 * ss - z.r * .16 * kasK).addScaledVector(z.x, (z.s || 0) * z.r * (ks < 0 ? ks * .10 : 0)); k.ekQ.setFromAxisAngle(z.z, (z.s || 0) * (ks < 0 ? -ks * .48 : -ks * .30)); } }
           for (const a of YL) a.f(h);
         } };
       S.forEach(s => { if (s.yay) kk.yay(s.ad, s.yay); }); kk.guncelle(0); kk.taze = true; kk.R = b.g.boundingSphere.radius / 1.6; CANLI.add(kk); return kk;
@@ -112,7 +113,7 @@
     /* gecikmeli yay: kulak, kuyruk, sarkık parça gövdenin arkasından gelir. a: {sert:90, sonum:9, guc:1, uc:[x,y,z] parçanın ucu (milden, birim), sallan:0 kendi kendine salınım (radyan), hiz:2} */
     yay(k, a = {}, L) {
       const yon = V(...(a.uc || [0, .5, 0])), boy = yon.length() || .5, d = yon.clone().normalize(), x = V(), v = V(), w = V(), iq = new THREE.Quaternion(), sert = a.sert ?? 90, son = a.sonum ?? 9, guc = a.guc ?? 1, f = { ilk: true, k, t: Math.random() * 6, itme: v };
-      f.f = dt => { if (!k.parent) return; f.t += dt; k.parent.getWorldQuaternion(iq); w.copy(d).applyQuaternion(k.quaternion).multiplyScalar(boy).add(k.position).applyMatrix4(k.parent.matrixWorld); if (f.ilk || w.distanceToSquared(x) > 4) { x.copy(w); v.set(0, 0, 0); f.ilk = false; }
+      f.f = dt => { if (!k.parent) return; f.t += dt; k.parent.getWorldQuaternion(iq); w.copy(d).applyQuaternion(k.quaternion).multiplyScalar(boy).add(k.position).applyMatrix4(k.parent.matrixWorld); { const u2 = w.distanceToSquared(x); if (f.ilk || u2 > 36) { x.copy(w); v.set(0, 0, 0); f.ilk = false; } else if (u2 > 4) x.sub(w).setLength(2).add(w); /* çok geride kalınca sıfırlanıp atlamaz, ipi gerilmiş gibi peşinden gelir */ }
         if (dt > 0) { v.addScaledVector(vc.copy(w).sub(x), sert * dt); v.multiplyScalar(Math.exp(-son * dt)); x.addScaledVector(v, dt); }
         vc.copy(x).sub(w).multiplyScalar(guc / boy); if (vc.length() > .9) vc.setLength(.9); vc.applyQuaternion(iq.invert()); qb.copy(k.quaternion).invert(); vc.applyQuaternion(qb); if (a.sallan) { const s = Math.sin(f.t * (a.hiz || 2)) * a.sallan; Math.abs(d.x) > .7 ? vc.y += s : vc.x += s; } k.ekQ.setFromUnitVectors(d, vc.add(d).normalize()); };
       if (L) L.push(f); return f;

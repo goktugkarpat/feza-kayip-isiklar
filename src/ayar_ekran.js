@@ -7,10 +7,10 @@
   const SECIM = {
     grafik: [['oto', 'Otomatik', 'Oyun, cihaza göre kendisi ayarlar.'], ['dusuk', 'Düşük', 'En akıcısı. Eski ya da yavaş bilgisayar için.'], ['orta', 'Orta', 'Güzellik ve akıcılık dengeli.'], ['yuksek', 'Yüksek', 'En güzel görüntü. Güçlü ekran kartı ister.']],
     kareSinir: [['60', '60'], ['120', '120'], ['limitsiz', 'Limitsiz']],
-    zorluk: [['normal', 'Normal', 'Feza için'], ['zor', 'Zor', 'Büyükler için']]
+    zorluk: [['normal', 'Normal', 'Feza için'], ['zor', 'Zor', 'Büyükler için'], ['cokzor', 'Çok Zor', 'Pro büyükler için']]
   };
   const SES_ = [['ses.ana', 'Genel'], ['ses.muzik', 'Müzik'], ['ses.efekt', 'Efektler'], ['ses.anlatici', 'Anlatıcı']];
-  const TUS = [['Yürüme', [['ust', 'Yukarı'], ['alt', 'Aşağı'], ['sol', 'Sola'], ['sag', 'Sağa']]], ['Kılıç ve yetenekler', [['kilic', 'Kılıç'], ['y1', 'Ejder Hamlesi'], ['y2', 'Kılıç Kasırgası'], ['y3', 'Dağ Atlayışı']]], ['Öteki', [['yuru', 'İmlece yürü'], ['iksir', 'İksir'], ['canta', 'Çanta'], ['mola', 'Mola']]]];
+  const TUS = [['Yürüme', [['ust', 'Yukarı'], ['alt', 'Aşağı'], ['sol', 'Sola'], ['sag', 'Sağa']]], ['Kılıç ve yetenekler', [['kilic', 'Kılıç'], ['y1', 'Ejder Hamlesi'], ['y2', 'Kılıç Kasırgası'], ['y3', 'Dağ Atlayışı']]], ['Öteki', [['yuru', 'İmlece yürü'], ['iksir', 'İksir'], ['canta', 'Çanta'], ['mola', 'Mola'], ['fps', 'Kare hızını göster']]]];
   const ADI = {}; TUS.forEach(g => g[1].forEach(t => { ADI['tus.' + t[0]] = t[1]; }));
 
   /* ---------- tuş adları ---------- */
@@ -28,6 +28,7 @@
     zorluk: sar('<path d="M24 5L40 11V23Q40 36 24 43Q8 36 8 23V11Z"/><path d="M24 15L26.6 20.6L32.6 21.3L28.2 25.5L29.3 31.5L24 28.5L18.7 31.5L19.8 25.5L15.4 21.3L21.4 20.6Z" fill="currentColor" stroke-width="1.4"/>'),
     klavye: sar('<rect x="4" y="13" width="40" height="23" rx="4"/><path d="M11 21H12M18 21H19M25 21H26M32 21H33M37 21H37.5M15 29H33"/>'),
     normal: sar('<path d="M24 4Q27 21 44 24Q27 27 24 44Q21 27 4 24Q21 21 24 4Z" fill="currentColor" stroke-width="2"/>'),
+    cokzor: sar('<path d="M8 37L5 14L15.500 23L24 8L32.500 23L43 14L40 37Z" fill="currentColor" stroke-width="2"/><path d="M9 42H39" stroke-width="3.500"/>'),
     zor: sar('<path d="M24 4C27 13 37 17 37 29A13 13 0 0 1 11 29C11 23 14 20 16 16C18 20 20 21 21 21C23 16 22 9 24 4Z" fill="currentColor" stroke-width="2"/>'),
     kapat: '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff8e6" stroke="#e2ac4a" stroke-width="4"/><circle cx="50" cy="50" r="38" fill="#ff6a7c"/><path d="M50 12A38 38 0 0 1 88 50A50 50 0 0 0 12 50A38 38 0 0 1 50 12Z" fill="#fff" opacity=".18"/><path d="M36 36L64 64M64 36L36 64" stroke="#fffdf4" stroke-width="12" stroke-linecap="round"/></svg>',
     kose: '<svg viewBox="0 0 60 60" fill="none" stroke="#f0c469" stroke-linecap="round" aria-hidden="true"><path d="M4 56V26C4 12 12 4 26 4H56" stroke-width="2"/><path d="M4 40C15 39 20 31 17 25C15 20 9 23 11 27M40 4C39 15 31 20 25 17C20 15 23 9 27 11" stroke-width="1.6"/></svg>'
