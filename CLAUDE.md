@@ -71,7 +71,7 @@ Bunlar hedeftir; değişiklikten sonra ölçüp doğrula.
 - `index.html` perde ve ilk dosyalar · `src/yukle.js` yükleme sırası (yeni çekirdek dosya buraya) · `src/cekirdek.js` döngü, bayraklar, açılış.
 - **`src/diyar.js`: on diyarın tek ortak tablosu** (sıra, koruyucu, yoldaş, yaramazlar, renk, işaret). Başka dosyaya diyar listesi yazma.
 - Ayar ve giriş: `ayar.js`, `ayar_ekran.js` (+ kökteki `ayar.css`), `girdi.js` (parmak, fare, klavye), `kol.js` (oyun kolu), `fps.js` (kare hızı göstergesi). Kare sınırı ve grafik düzeyi `cekirdek.js` + `goruntu.js`.
-- Akış: `oyun.js`, `bolum.js`, `giris.js`, `harita.js` + `harita_maket_1/2.js` (diyarlar) + `harita_cevre.js` (çevre), `kayit.js` (kayıt anahtarı `fezaKayip6`).
+- Akış: `oyun.js`, `bolum.js`, `giris.js`, `harita.js` + `harita_maket_1/2.js` (diyarlar) + `harita_cevre.js` (çevre), `kayit.js` (kayıt anahtarı `fezaKayip7`).
 - Hikâye: `masal.js` (ışıklı kitap), `masal_1.js` `masal_2.js` (girişler), `masal_ucus.js`, `kanat.js`, `masal_son.js`, `cizim.js` (yolda beliren altın çizimler), `uyanis.js` (uyanış ve kılıca işaret).
 - Diyar gelince inen dosyalar (adları kodda kurulur, aramada görünmez): `bolum_<diyar>.js` `dekor_<diyar>.js` `dus_<yaramaz>.js` `dev_<koruyucu>.js` (beden) `dev_<koruyucu>_2.js` (karşılaşma), tepede ayrıca `dev_ulu_dost.js`.
 - Ortak: `dunya.js` `zemin.js` `dekor.js` `sekil.js` `kukla.js` · `dusman.js` `dev.js` `savas.js` `zorluk.js` `oyuncu.js` `yoldas.js` `sinif.js` `yetenek.js`.
