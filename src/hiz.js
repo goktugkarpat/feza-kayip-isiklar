@@ -25,7 +25,7 @@
   /* isinTopla: her şeyi kurar ve gölgelendiricileri ekran kartına yollar, beklemez; isin: bekler, bir kez çizer. İkisi ayrı: dünyanın derlemesiyle koşut yürür */
   async function isinTopla(b, arka) { // arka: yoldan açılışta koruyucunun ve uyanışın boyaları oyun başlayınca arkada hazırlanır (MV.arkaIsit)
     const t = b.tanim, L = [], K0 = {}, al = (ad, f) => { try { for (const o of f() || []) if (o && o.isObject3D && !L.includes(o)) L.push(o); } catch (e) { MV.hata(e, 'ısıtma ' + ad); } };
-    let n0 = 0, n1 = 0; for (const ad of ['DUSMAN', 'SAVAS', 'SILAH', 'YETENEK', 'DEKOR', 'DUNYA', 'YOLDAS', 'ESYA', 'GANIMET', 'UYANIS']) { const m = window[ad]; if (ad === 'UYANIS') n0 = L.length; if (m && m.isit) { al(ad, () => m.isit(t)); await MV.nefes(); } }
+    let n0 = 0, n1 = 0; for (const ad of ['DUSMAN', 'SAVAS', 'SILAH', 'YETENEK', 'DEKOR', 'DUNYA', 'YOLDAS', 'ESYA', 'GANIMET', 'OYUNCU', 'UYANIS']) { const m = window[ad]; if (ad === 'UYANIS') n0 = L.length; if (m && m.isit) { al(ad, () => m.isit(t)); await MV.nefes(); } }
     if (t.dev && window.DEV && DEV.hazirla) { const d = await DEV.hazirla(t.dev); if (d) { L.push(d.grup, d.sahneGrup); tara(d, 0, L, new Set([d.b, d.tanim, d.alan, d.hedef])); if (d.tanim.isit) al(t.dev, () => d.tanim.isit(d)); K0.dev = d; await MV.nefes(); } } n1 = L.length; if (t.isit) al(t.ad, () => t.isit(b)); al('çizim', cizimSakla);
     const A = arka && MV.arkaIsit ? L.slice(n0, n1).filter(Boolean) : [], K = L.filter(o => o && !A.includes(o)); K.arka = A; for (const o of K) await MV.derle(o); K.dev = K0.dev; return K;
   }

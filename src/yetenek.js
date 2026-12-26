@@ -70,7 +70,7 @@
     float ay=smoothstep(-.004,.004,k2)*.75; c=mix(c,vec3(1.,.94,.82),ay); a=max(a,ay); float ka=smoothstep(-.004,.003,k); c=mix(c,mix(vec3(.20,.10,.13),vec3(.07,.03,.08),smoothstep(0.,.022,k)),ka); a=max(a,ka*.96); a*=so;`)(); a.material.fragmentShader = a.material.fragmentShader.replace('void main()', CATLAK + '\nvoid main()'); return a; };
   const yapI = () => { const n = inst(yapG, 40, 1.8)(), c = new THREE.Color('#ffffff'); for (let i = 0; i < 40; i++) n.userData.a.setColorAt(i, c); return n; };
   const HV = { y_yaprak: yapI, y_ejder: ejYap, y_kas: kasYap, y_iz: izYap, y_golge: golgeYap, y_dalga: dalgaYap, y_yer: yerYap, y_bos: () => new THREE.Group() };
-  for (const k in HV) SILAH.ornek(k, HV[k]); const K1 = (ad, f) => koy(ad, HV[ad], f);
+  for (const k in HV) SILAH.ornek(k, HV[k], k === 'y_ejder' ? 4 : k === 'y_dalga' ? 3 : 1); const K1 = (ad, f) => koy(ad, HV[ad], f);
 
   /* ═════════ VURUŞ ═════════ */
   function vur(C, bicim, kat, q) { return SAVAS.vur(Object.assign({ kaynak: C.o, takim: 'dost', bicim, guc: guc(kat), itme: .5, sersem: 0, zincir: 1, buyu: true, ozellik: null }, q)); }

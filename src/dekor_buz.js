@@ -100,7 +100,7 @@
         c+=dKuzey(w,uT)*(.34+.10*sin(uT*.5+w.x*.1));
         vec2 i=floor(w/7.5),f=fract(w/7.5)-.5; float h=dh(i+2.7); f+=(vec2(h,dh(i+8.1))-.5)*.44; if(h<.62){ vec3 k=h<.2?${g('#ffc46a')}:h<.42?${g('#ff9ac8')}:${g('#8ff0c0')}; vec2 q=f*vec2(1.,.92); float R=.13+.05*fract(h*9.),l=length(q); float pa=.82+.18*sin(uT*.9+h*40.); c+=k*.34*pa*smoothstep(R*2.9,R*.6,l); float A=smoothstep(R,R-.012,l); vec3 z=mix(k*1.05,vec3(1.,.98,.88),smoothstep(R*.9,.0,length(q+vec2(.02,.025)))); z=mix(z,k*.62,smoothstep(.012,.0,abs(abs(q.x)-R*.45*sqrt(max(0.,1.-q.y*q.y/R/R))))*.5); c=mix(c,z*pa,A*.86); c=mix(c,vec3(.86,.96,1.),smoothstep(.014,.0,abs(l-R-.012))*.7); }
         c=mix(c,mix(${g('#ffb86a')},${g('#ffe9b0')},a.r)*(.55+.6*dot(c,vec3(.4))),uAl*.5); gl_FragColor=vec4(c,1.); ${Z.SON} }` });
-    var e = new THREE.Mesh(new THREE.PlaneGeometry(120, 120).rotateX(-PI / 2), m); e.position.y = o.y; e.renderOrder = -3; e.frustumCulled = false; e.name = 'buz-gol'; (o.grup || SAHNE.sahne).add(e);
+    var e = new THREE.Mesh(new THREE.PlaneGeometry(120, 120).rotateX(-PI / 2), m); e.position.y = o.y; e.renderOrder = 4; e.frustumCulled = false; e.name = 'buz-gol'; (o.grup || SAHNE.sahne).add(e);
     return { ag: e, malz: m, izle: function (x, z) { e.position.x = x; e.position.z = z; } };
   }
   /* ---------- alçak sis tülü: mor pırıltılı; altına döner ---------- */

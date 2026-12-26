@@ -39,6 +39,7 @@
 
   var Y = window.OYUNCU = {
     id: 'oyuncu', tur: 'oyuncu', takim: 'dost', x: 0, y: 0, z: 0, yon: 0, hiz: 0, r: .38, boy: 1.7, can: 5, canMax: 5, iksir: 3, iksirMax: 3, k: null, silah: null, durum: 'serbest', dokunulmaz: false, vx: 0, vz: 0, hizTaban: 4.6, dusme: 0, vurulma: 0, seviye: 1, isilti: 0, YEDEK: YEDEK,
+    isit: function () { return [kozaKur()]; },
     get silahKod() { return silahKod; }, get vurus() { return vur; },
     hazirla: function () { return hazir || (hazir = (async function () {
       var kk = window.KAYIT && KAYIT.oku && KAYIT.oku(); Y.seviye = +KAYIP.bayrak.seviye || kk && kk.seviye || 1; Y.isilti = kk && kk.isilti || 0; Y.canMax = Y.can = tavan();
@@ -93,11 +94,15 @@
   /* ışık kozası: Feza'yı saran altın küre */
   function yum(p) { return 1 - Math.pow(1 - p, 2.2); }
   var koza = null;
-  function kozaYaz() {
-    var a = Y.durum === 'dusuk' ? MV.yum(.45, .95, dusT) * (1 - MV.yum(2.2, 2.45, dusT)) : 0; if (a < .01) { if (koza) koza.visible = false; return; }
+  /* perde altında hazırlanır (isit): ilk düşüşte boya derlemek kare kaçırtıyordu */
+  function kozaKur() {
     if (!koza) { koza = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { a: { value: 0 }, t: { value: 0 } }, vertexShader: 'varying vec3 n,q; void main(){ q=position; n=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 n,q; uniform float a,t; void main(){ float k=1.-abs(n.z), s=.5+.5*sin(atan(q.x,q.z)*4.+q.y*9.-t*5.); vec3 c=mix(vec3(1.,.72,.18),vec3(1.,.97,.8),smoothstep(.3,.75,k)*.6+s*.3); float m=smoothstep(.86,.93,k); c=mix(c,vec3(.45,.2,.1),m); gl_FragColor=vec4(c,a*mix(.16+.14*s,.95,smoothstep(.25,.9,k)));
 #include <colorspace_fragment>
-}` })); koza.renderOrder = 8; SAHNE.sahne.add(koza); }
+}` })); koza.renderOrder = 8; koza.visible = false; SAHNE.sahne.add(koza); } return koza;
+  }
+  function kozaYaz() {
+    var a = Y.durum === 'dusuk' ? MV.yum(.45, .95, dusT) * (1 - MV.yum(2.2, 2.45, dusT)) : 0; if (a < .01) { if (koza) koza.visible = false; return; }
+    kozaKur();
     koza.visible = true; koza.position.set(Y.x, Y.y + .85 + (Y.havada || 0), Y.z); koza.scale.setScalar((1.12 + .04 * sin(ZAMAN.t * 9)) * (.6 + .4 * a) * (dusT > 2.2 ? 1 + (dusT - 2.2) * 2 : 1)); koza.material.uniforms.a.value = a; koza.material.uniforms.t.value = ZAMAN.t;
   }
   function dusukAdim(dt) {

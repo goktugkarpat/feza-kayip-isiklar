@@ -132,9 +132,9 @@
 
   function yaz(d, dt) {
     var g = d.grup, e, h = 0; /* yaylı ezilme: vurulunca basılır, esneyip geri gelir */
-    d.ezikV = (d.ezikV || 0) + (-d.ezik * 420 - (d.ezikV || 0) * 17) * dt; d.ezik += d.ezikV * dt; if (abs(d.ezik) < .003 && abs(d.ezikV) < .05) d.ezik = d.ezikV = 0; e = d._ezg = (d._ezg || 0) + (kis(d.ezik, -.8, 1) * .336 - (d._ezg || 0)) * (1 - Math.exp(-150 * dt)); /* vuruş hissi zayıflamasın: tepe aynı kalır */
+    d.ezikV = (d.ezikV || 0) + (-d.ezik * 420 - (d.ezikV || 0) * 17) * dt; d.ezik += d.ezikV * dt; if (abs(d.ezik) < .003 && abs(d.ezikV) < .05) d.ezik = d.ezikV = 0; e = d._ezg = (d._ezg || 0) + (kis(d.ezik, -.8, 1) * .40 - (d._ezg || 0)) * (1 - Math.exp(-150 * dt)); /* vuruş hissi zayıflamasın: tepe aynı kalır */
     var dog = d.durum === 'dogus' ? min(1, d.t / .42) : 1, s = d.olcek * (dog < 1 ? 1 + 2.2 * Math.pow(dog - 1, 3) + 1.2 * Math.pow(dog - 1, 2) : 1), k = d.durum === 'uyari' ? .06 * d.p : 0;
-    g.position.set(d.x + h, d.y + (d.ucusY || 0) + (d.zip > 0 ? sin(PI * d.zip / .3) * .4 : 0), d.z); g.rotation.y = d.yon; if (d.durum !== 'yenildi') { g.rotation.x = d.durum === 'sersem' || d.ezik > .1 ? -.35 * kis(d.ezik, 0, 1) * cos(sar((d.ezikYon || 0) - d.yon + PI)) : 0; g.rotation.z = d.durum === 'sersem' && d.sersemSn > .4 ? sin(d.t * 9) * .13 : 0; } g.scale.set(s * (1 + e + k), s * max(.3, 1 - e - k), s * (1 + e + k));
+    g.position.set(d.x + h, d.y + (d.ucusY || 0) + (d.zip > 0 ? sin(PI * d.zip / .3) * .4 : 0), d.z); g.rotation.y = d.yon; if (d.durum !== 'yenildi') { g.rotation.x = d.durum === 'sersem' || d.ezik > .02 ? -.50 * kis((d._ezg || 0) / .34, 0, 1) * cos(sar((d.ezikYon || 0) - d.yon + PI)) : 0; g.rotation.z = d.durum === 'sersem' && d.sersemSn > .4 ? sin(d.t * 9) * .13 : 0; } g.scale.set(s * (1 + e + k), s * max(.3, 1 - e - k), s * (1 + e + k));
     if (d.kutu) { var ic = d.kutu; d.nefes += dt * (d.hizO > .1 ? 11 : 4); ic.position.y = abs(sin(d.nefes)) * .14 * d.hizO; ic.scale.y = 1 + sin(d.nefes * 2) * (.02 + .05 * d.hizO); ic.rotation.x = d.durum === 'uyari' ? -.3 * d.p : d.durum === 'saldiri' ? .3 : d.durum === 'acik' ? .22 + .05 * sin(d.t * 12) : 0; }
     if (dt > 0) dene(d.tanim, 'canlan', d, dt); if (window.EFEKT && EFEKT.golge) EFEKT.golge('d' + d.id, d.x, d.z, d.r * d.olcek * 1.05);
   }

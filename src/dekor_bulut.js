@@ -180,7 +180,7 @@
         vec3 c=mix(yer,${g('#a4ccf4')},.40); float alt=yk(w*1.35+vec2(31.,7.)+uT*.10); c=mix(c,${g('#c4dcfa')},smoothstep(.43,.52,alt)*.8);
         float ka=smoothstep(.455,.475,h); vec3 bl=mix(${g('#b9a8e8')},${g('#f8cfe0')},smoothstep(-.35,.10,k)); bl=mix(bl,${g('#ffeef0')},smoothstep(.08,.55,k+(h-.5)*.9)*.85); bl=mix(bl,${g('#ffe2b4')},smoothstep(.0,.012,h-.455)*(1.-smoothstep(.012,.04,h-.455))*.6); bl=mix(bl,bl*vec3(1.08,.98,.78),uAlt);
         c=mix(c*mix(1.,.88,smoothstep(.40,.455,h)),bl,ka); vec3 q=vW+(cameraPosition-vW)*((-5.2-vW.y)/(cameraPosition.y-vW.y)); float dd=(texture2D(uHar,(q.xz-uKut.xy)*uKut.zw).b-.5)*8.; vec3 nb=texture2D(uFir,q.xz*.05+uT*.002).rgb; c=mix(c,uSis,smoothstep(3.98,3.45,dd+min(0.,(nb.r-.5)*3.+(nb.g-.5)*1.2))); gl_FragColor=vec4(c,1.); ${Z.SON} }` });
-    const a = new THREE.Mesh(new THREE.PlaneGeometry(130, 130).rotateX(-PI / 2), m); a.position.y = -11; a.renderOrder = -3; a.frustumCulled = false; a.name = 'bulut-deniz'; return a;
+    const a = new THREE.Mesh(new THREE.PlaneGeometry(130, 130).rotateX(-PI / 2), m); a.position.y = -11; a.renderOrder = 4; a.frustumCulled = false; a.name = 'bulut-deniz'; return a;
   }
 
   /* ---------- Vuu'nun silueti: aşağıda ağır ağır süzülen dev balina (tek düzlem, boyayla çizilir). Başı +z'ye bakar ---------- */

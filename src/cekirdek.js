@@ -251,7 +251,7 @@
        requestAnimationFrame ekran kartı geride kalsa da tam hızda gelir: oyun 120 kare hazırlar, göze 30-40'ı ulaşır (MacBook'ta görülen kayma). Bu yüzden her çizimden sonra bir işaret (fence) konur, kartın gerçekten bitirdiği kareler sayılır.
        Kuyrukta 3 kare (işareti geç bildiren tarayıcıda, denenerek 6-9) birikirse o kare hiç hazırlanmaz (gecikme büyümez). Bilgisayarda kart yetişmiyorsa netlik yarım saniyede bir basamak iner; en altta da yetişmezse her ikinci kare çizilir (düzenli yarım hız).
        Netliğin işe yaramadığı görülürse geri gelir. Geri çıkma yalnız yeni bölüm açılırken denenir (oyunun ortasında takılma olmasın); iki kez tutmayan basamak bir daha denenmez. Bulunan basamak bu ekran için saklanır. */
-    var gl = r && r.getContext(), Kq = [], Kt = [], olu = 0, KART = MV.kart = { acik: !!(gl && gl.fenceSync), i: 0, kuyruk: 0, atla: 0, biten: 0, enHizli: 0, yari: false }, KB = [1, .86, .74, .63, .54, .46], kn = 0, ka = 0, kt = 0, kq = 0, kEsik = 3, kSus = MV.sessiz && !Q.has('kayitli'), kBek = .6, kIlk = 0, kKotu = 0, kSon = 0, kOnce = 0, kTut = [0, 0, 0, 0, 0, 0], kAd = 'fezaKayipNetlik3', kYeniBolum = null, kBolum = null;
+    var gl = r && r.getContext(), Kq = [], Kt = [], olu = 0, KART = MV.kart = { acik: !!(gl && gl.fenceSync), i: 0, kuyruk: 0, atla: 0, biten: 0, enHizli: 0, yari: false }, KB = [1, .86, .74, .63, .54, .46], kn = 0, ka = 0, kt = 0, kq = 0, kEsik = 3, kSus = MV.sessiz && !Q.has('kayitli'), kBek = .6, kIlk = 0, kKotu = 0, kSon = 0, kOnce = 0, kTut = [0, 0, 0, 0, 0, 0], kAd = 'fezaKayipNetlik3', kYeniBolum = null, kBolum = null, kYT = 0, kYB = 6, kNT = 0, kNB = 10, kDen = -1;
     function kAnahtar() { return [MV.en, MV.boy, devicePixelRatio, MV.graf.ad].join('x'); }
     function kSakla() { if (!kSus) try { localStorage.setItem(kAd, JSON.stringify({ e: kAnahtar(), i: KART.i })); } catch (h) { } }
     function kBas(i, bekle) { KART.i = i; MV.kalite = KB[i]; kBek = bekle; kn = ka = kt = kq = 0; netlik(); }
@@ -259,7 +259,7 @@
     if (MV.pc) {
       if (!kSus) try { var ks = JSON.parse(localStorage.getItem(kAd) || 'null'); if (ks && ks.e === kAnahtar() && KB[ks.i]) { if (ks.i) kTut[ks.i - 1] = 2; kBas(ks.i, 1.2); } } catch (h) { }
       OLAY.on('grafik', function () { kTut.fill(0); kIlk = kKotu = 0; kYari(false); kBas(0, .8); kSakla(); });
-      kYeniBolum = function () { kIlk = kKotu = 0; if (KART.yari) kYari(false); else if (KART.i && kTut[KART.i - 1] < 2) { kBas(KART.i - 1, 1); kSakla(); } else kBek = Math.max(kBek, .8); };
+      kYeniBolum = function () { kIlk = kKotu = 0; kYT = 0; kYB = 6; if (KART.yari) kYari(false); else if (KART.i && kTut[KART.i - 1] < 2) { kBas(KART.i - 1, 1); kSakla(); } else kBek = Math.max(kBek, .8); };
     }
     function kartBak(t) {   // kare başında: biten kareler
       if (kOnce && EK && t - kOnce > EK * 3.5) { if (t - kSon > 1500) { kBek = Math.max(kBek, .3); kn = ka = kt = kq = 0; } kSon = t; } kOnce = t;   // tek seferlik duraklama (başka program, bölüm yükü) netliği düşürmesin; sık sık oluyorsa sayılır
@@ -273,7 +273,7 @@
       if (!MV.pc || MV.kapali || bek.length || !EK || /^(mola|canta)$/.test(KAYIP.durumu)) { kn = ka = kt = kq = 0; return; } var kb = window.BOLUM && BOLUM.simdi; if (kb && kb !== kBolum) { kBolum = kb; kYeniBolum(); } if (!atl && ham > .1) { kn = ka = kt = kq = 0; return; }
       if (!atl && kBek > 0) { kBek -= ham; kn = ka = kt = kq = 0; return; } if (atl) { if (kBek <= 0) { ka++; KART.atla++; } return; } kn++; kt += ham; kq += KART.kuyruk; if (kt < .5) return;
       var ka0 = ka, hd = Math.max(KART.enHizli || EK, sinir) * (yari ? 2 : 1) / 1000, hiz = kn / kt, pay = kt / kn / hd, kotu = ka > kn * .06 || pay > 1.12, cok = ka > kn * .4 || pay > 1.6; KART.son = { kare: +hiz.toFixed(1), atla: ka, pay: +pay.toFixed(2), kuyruk: +(kq / kn).toFixed(2) }; kn = ka = kt = kq = 0;
-      if (!kotu) { kKotu = 0; return; } if (++kKotu < 2 && !cok && ka0 < 3) return; kKotu = 0;
+      if (!kotu) { kKotu = 0; if (yari && (kYT += .5) >= kYB) { kYT = 0; kYB = Math.min(90, kYB * 2); kIlk = .01; kYari(false); kBek = .6; } else if (!yari && KART.i && (kNT += .5) >= kNB) { kNT = 0; kDen = KART.i - 1; kIlk = .01; kBas(kDen, .6); kSakla(); } return; } kNT = 0; if (KART.i === kDen) { kDen = -1; kNB = Math.min(600, kNB * 3); }   // yarım hız geçici yoğunluktan kalmasın: 6 sn düzgün akınca tam hız yeniden denenir; tutmazsa sonraki deneme iki kat geç. Netlik de 10 sn düzgün akınca bir basamak geri çıkar (tutmazsa üç kat geç) if (++kKotu < 2 && !cok && ka0 < 3) return; kKotu = 0;
       if (!kIlk) kIlk = hiz; var en = KB.length - 1;
       if (KART.i < en && !yari) { kTut[KART.i]++; kBas(Math.min(en, KART.i + (cok ? 2 : 1)), .35); kSakla(); return; }
       if (hiz < kIlk * 1.08) { kIlk = 0; KART.enHizli = EK; kEsik = Math.min(9, kEsik + 3); kTut.fill(0); kBas(0, kEsik < 9 ? 1 : 60); kSakla(); return; }   // netlik işe yaramıyor: darboğaz ekran kartı değil ya da ekran yavaşladı

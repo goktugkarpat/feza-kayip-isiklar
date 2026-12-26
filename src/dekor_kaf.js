@@ -187,7 +187,7 @@
       float bl(vec2 w){ vec3 a=texture2D(uFir,w*vec2(.0052,.0078)+uT*vec2(.0010,.0002)).rgb, b=texture2D(uFir,w*vec2(.016,.022)+uT*vec2(.0016,.0004)+.3).rgb; return a.r*.74+b.r*.22+b.g*.04; }
       void main(){ vec2 w=vW.xz; float h=bl(w), h2=bl(w+vec2(-2.4,-3.)), k=(h-h2)*7.; vec3 c=mix(vec3(.02,.24,.36),vec3(.07,.44,.52),texture2D(uFir,w*.005).r); float alt=bl(w*1.5+vec2(31.,7.)); c=mix(c,vec3(.16,.62,.66),smoothstep(.44,.58,alt)*.7);
       vec3 q=mix(vec3(.42,.66,.88),vec3(.78,.86,.98),smoothstep(-.35,.10,k)); q=mix(q,vec3(1.,.93,.84),smoothstep(.06,.50,k+(h-.5)*1.2)); q=mix(q,q*(.80+.40*yk(w.x*.012+w.y*.009)),.45); float g=smoothstep(.485,.56,h); c=mix(c*mix(1.,.84,smoothstep(.42,.485,h)),q,g); { float uf=length(vW.xz-cameraPosition.xz); c=mix(c,vec3(1.,.90,.76),smoothstep(58.,98.,uf)*.85); c=mix(c,uGok,smoothstep(86.,150.,uf)); } /* ufuk: derinlik göğe yumuşakça karışır */ gl_FragColor=vec4(c,1.); ${Z.SON} }` });
-    const a = new THREE.Mesh(new THREE.PlaneGeometry(420, 380).rotateX(-PI / 2), m); a.position.y = -27; a.renderOrder = -3; a.frustumCulled = false; a.name = 'kaf-derin'; return a;
+    const a = new THREE.Mesh(new THREE.PlaneGeometry(420, 380).rotateX(-PI / 2), m); a.position.y = -27; a.renderOrder = 4; a.frustumCulled = false; a.name = 'kaf-derin'; return a;
   }
 
   /* ---------- sis tülleri: L=[x,y,z,en,boy]; u.uAl 0 mor ışıltılı → 1 altın ışık. Hepsi tek çizim ---------- */

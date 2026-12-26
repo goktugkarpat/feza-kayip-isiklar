@@ -233,15 +233,17 @@
     if (S.d && S.d.yer) S.d.yer.binek = S.atla || e && e.bindi && S.faz === 'is' || S.ayak != null ? O.y : null; const hz = 1 - Math.exp(-6 * dt), b = e && e.bindi && S.faz === 'is'; S.izl.x += ((b ? kar(S.x, O.x, .8) : kar(S.x, O.x, .5)) - S.izl.x) * hz; S.izl.z += (O.z - 2.3 - S.izl.z) * hz; sadeYaz(dt); S.gorunen = S.E.reduce((n, q) => n + (q.B && q.B.h.grup.visible ? 1 : 0), 0); S.enCok = max(S.enCok, S.gorunen);
   }
 
+  function tamamla() { if (S && S.is) while (S.is.length) S.is.shift()(); }
   D = window.ULU_DOST = {
     get bitti() { return !!(S && S.bittiMi); }, get kurulu() { return !!S; }, get hazir() { return !!(S && S.E[0].B); }, TARIF,
     kur(d, o) {
       if (S) birakS(); o = Object.assign({ x: 0, z0: -112.5, z1: -145.5, kamera: true }, o); const g = new THREE.Group(); g.name = 'ulu_dost'; (d && d.sahneGrup || SAHNE.sahne).add(g); S = { d, o, g, x: o.x, z0: o.z0, z1: o.z1, i: 0, faz: 'bekle', t: 0, sure: 0, uT: { value: 0 }, E: [], izl: { x: 0, z: 0 }, kuzey: -1e9, guney: 1e9, en: 3.2, enCok: 0 };
       const k = (o.z0 - o.z1) / 33, L = DIYAR.sira.slice(0, 9); L.forEach((ad, i) => { const q = DIYAR[ad], T = TARIF[q.dev]; S.E.push({ i, dev: q.dev, diyar: ad, renk: q.renk, isaret: q.isaret, a: o.z0 - T.pay[0] * k, b: o.z0 - T.pay[1] * k, olcek: T.olcek, kare: T.kare, golge: T.golge, secenek: T.secenek, og: 1 }); });
-      S.E.forEach(e => { e.ortu = ortu(TARIF[e.dev].tur, e.a, e.b, e.renk); if (e.dev === 'mese') kopruKur(e); if (e.dev === 'gumgum') kayaKur(e); if (e.dev === 'yele') kapiKur(e); if (e.dev === 'alaz') topKur(e); if (e.dev === 'vuu') yildizKur(e); }); isaretler(); sadeKur(); g.visible = !!o.gorun; try { const r = SAHNE.cizici; if (r.compileAsync) r.compileAsync(g, SAHNE.kamera, SAHNE.sahne).catch(() => { }); } catch (x) { }   /* kaya, kapı, yıldız boyaları arkada hazırlansın: ilk göründükleri an takılma olmasın */
+      S.is = S.E.map(e => () => { e.ortu = ortu(TARIF[e.dev].tur, e.a, e.b, e.renk); if (e.dev === 'mese') kopruKur(e); if (e.dev === 'gumgum') kayaKur(e); if (e.dev === 'yele') kapiKur(e); if (e.dev === 'alaz') topKur(e); if (e.dev === 'vuu') yildizKur(e); }).concat([isaretler, sadeKur, () => { try { const r = SAHNE.cizici; if (r.compileAsync) r.compileAsync(g, SAHNE.kamera, SAHNE.sahne).catch(() => { }); } catch (x) { } }]); g.visible = !!o.gorun;
+      if (o.bos || o.hemen) tamamla(); else { const su = S; (async () => { while (S === su && su.is.length) { await MV.nefes(0); if (S === su && su.is.length) su.is.shift()(); } })().catch(x => KAYIP.hata('ULU_DOST.kur', x)); }   /* dövüş sürerken her karede bir parça: tek seferde 14 ms takılıyordu. Boyalar arkada hazırlanır */
       if (o.bos) return null; hazirla(0); hazirla(1); return hazirla(2);
     },
-    basla(i) { if (!S || S.basladi) return; S.basladi = true; S.g.visible = true; if (S.d) S.d.serbestAlan = true; S.i = i || 0; S.guney = S.E[S.i].a + 9; for (let j = 0; j < S.i; j++) S.E[j].tamam = true, S.E[j].sonT = 9; S.izl.x = OYUNCU.x; S.izl.z = OYUNCU.z - 2; hazirla(S.i); hazirla(S.i + 1); hazirla(S.i + 2); kameraVer(true); soyle('ulu_2'); },
+    basla(i) { if (!S || S.basladi) return; tamamla(); S.basladi = true; S.g.visible = true; if (S.d) S.d.serbestAlan = true; S.i = i || 0; S.guney = S.E[S.i].a + 9; for (let j = 0; j < S.i; j++) S.E[j].tamam = true, S.E[j].sonT = 9; S.izl.x = OYUNCU.x; S.izl.z = OYUNCU.z - 2; hazirla(S.i); hazirla(S.i + 1); hazirla(S.i + 2); kameraVer(true); soyle('ulu_2'); },
     _a: i => S.E[i].a, _s: () => S,
     adim, get pay() { return S ? min(1, (S.i + (S.faz === 'is' ? .6 : 0)) / 9) : 0; },
     /* oto oyuncu: gidilecek yer + basma */
@@ -255,5 +257,5 @@
     bilgi() { return S ? { i: S.i, dost: S.E[S.i] && S.E[S.i].dev, faz: S.faz, t: +S.t.toFixed(1), sure: +S.sure.toFixed(1), beden: S.E.filter(e => e.B).length, gorunen: S.gorunen, enCok: S.enCok, bitti: !!S.bittiMi } : null; },
     hazirHep, birakHep, yukBirak, bosalt() { birakS(); }
   };
-  function birakS() { if (!S) return; const s = S; if (s.basladi && !s.bittiMi) { kameraVer(false); OYUNCU.kilitle(false); } s.E.forEach(e => { if (e.B) birak(e); if (e.ty && e.ty.birak && !e.tyb) e.ty.birak(); if (e.ism && e.ism.bitir) e.ism.bitir(); }); s.g.removeFromParent(); const M = s.E[0].muhur; if (M.material.map) M.material.map.dispose(); MV.birak(s.g); s.hedef.dispose(); S = null; }
+  function birakS() { if (!S) return; tamamla(); const s = S; if (s.basladi && !s.bittiMi) { kameraVer(false); OYUNCU.kilitle(false); } s.E.forEach(e => { if (e.B) birak(e); if (e.ty && e.ty.birak && !e.tyb) e.ty.birak(); if (e.ism && e.ism.bitir) e.ism.bitir(); }); s.g.removeFromParent(); const M = s.E[0].muhur; if (M.material.map) M.material.map.dispose(); MV.birak(s.g); s.hedef.dispose(); S = null; }
 })();

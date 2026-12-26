@@ -114,19 +114,19 @@
     }
     if (cosku > 0 && benim) o.guc *= 1.15; var once = v.can; if (v.vurul(o) === false) return false; var bitti = v.can <= 0 && once > 0, agir = o.agir || bitti, zayif = o.zayif;
     /* savrulma */
-    var ag = v.seckin ? 0 : 1 - (v.agir || 0), h = o.itme * 7.5 * ag * (bitti ? 1.5 : agir ? 1 : .6);   // itme: kaç u savrulsun (sönme 7.5/sn)
-    v.ix = sin(yon) * h; v.iz = cos(yon) * h; v.ezik = bitti ? 1 : agir ? .85 : .55; v.ezikYon = yon; if (h > 8) v.savruk = .35;
+    var ag = v.seckin ? 0 : 1 - (v.agir || 0), h = o.itme * 8.6 * ag * (bitti ? 1.5 : agir ? 1 : .6);   // itme: kaç u savrulsun (sönme 7.5/sn)
+    v.ix = sin(yon) * h; v.iz = cos(yon) * h; v.ezik = bitti ? 1 : agir ? 1 : .7; v.ezikYon = yon; if (h > 8) v.savruk = .35;
     if (o.ozellik === 'ates' && !bitti && v.takim === 'dusman' && !v.devMi) { v.yanik = 3; v.yanikG = o.guc * .4 / 6; v.yanikV = .5; } if (o.ozellik === 'buz') v.buzlu = max(o.sersem, .5);
     parlat(v, 1); v.titre = agir ? .16 : .09;
     var E = window.EFEKT, renk = zayif ? '#ffd23a' : v.renkVur || '#ffe58a';
     if (E) {
-      if (E.vurus) { EO.renk = renk; EO.agir = agir; EO.yon = yon; EO.boy = v.devMi ? (agir ? 1.05 : .7) : agir ? .82 : .56; EO.n = undefined; EO.tur = undefined; EO.parca = v.parca; EO.parcaRenk = v.parcaRenk; E.vurus(P, EO); EO.parca = undefined; }
+      if (E.vurus) { EO.renk = renk; EO.agir = agir; EO.yon = yon; EO.boy = v.devMi ? (agir ? 1.25 : .86) : agir ? .98 : .68; EO.n = undefined; EO.tur = undefined; EO.parca = v.parca; EO.parcaRenk = v.parcaRenk; E.vurus(P, EO); EO.parca = undefined; }
       else if (agir) { E.patla(P, op(.62, renk, 9)); if (o.agir) E.halka(P, op(1.1, '#ffffff', 1)); } else E.patla(P, op(.42, renk, 6));
       if (zayif && benim) E.kivilcim(P, op(.5, '#ffd23a', 7));
     }
-    ses(v.ses || (v.takim === 'nesne' ? 'vurAhsap' : 'vurYumusak'), { guc: benim ? .95 : .5, hiz: 1 + (o.zincir - 1) * .07 + (zayif ? min(seri, 8) * .035 : 0) + (MV.rnd() - .5) * .08, ara: .03 }); if (agir && benim) ses('vurAgir', { guc: .9, ara: .05 });
+    ses(v.ses || (v.takim === 'nesne' ? 'vurAhsap' : 'vurYumusak'), { guc: benim ? .95 : .5, hiz: 1 + (o.zincir - 1) * .07 + (zayif ? min(seri, 8) * .035 : 0) + (MV.rnd() - .5) * .08, ara: .03 }); if (benim) ses('vurAgir', agir ? { guc: 1, ara: .05 } : { guc: .42, hiz: 1.18, ara: .05 });   /* her vuruşta altta tok bir ses */
     if (benim) {
-      seri = ZAMAN.t - seriT < 1.4 ? seri + 1 : 1; seriT = ZAMAN.t; if (KAMERA.it) KAMERA.it(o.agir || bitti ? 4 : 2, o.agir ? .18 : .1);
+      seri = ZAMAN.t - seriT < 1.4 ? seri + 1 : 1; seriT = ZAMAN.t; if (KAMERA.it) KAMERA.it(o.agir ? 6 : bitti ? 5 : 3, o.agir ? .18 : .13);
      
     }
     EV.v = v; EV.o = o; OLAY.emit('vurus', EV); return true;
@@ -187,7 +187,7 @@
         if (!v.sabit) { v.x += v.ix * dt; v.z += v.iz * dt; if (v !== window.OYUNCU && it(v, v.r) && abs(v.ix) + abs(v.iz) > 6) { v.ezik = max(v.ezik, .6); if (v.duvaraCarpti) v.duvaraCarpti(); v.ix *= -.35; v.iz *= -.35; } } var s = Math.exp(-7.5 * dt); v.ix *= s; v.iz *= s; if (abs(v.ix) + abs(v.iz) < .15) v.ix = v.iz = 0; }
       if (v.savruk > 0 && v.takim === 'dusman') { v.savruk -= dt; for (var j = 0; j < V.length; j++) { var w = V[j]; if (w === v || w.takim !== 'dusman' || w.can <= 0 || w.devMi || w.savruk > 0) continue; var dx = w.x - v.x, dz = w.z - v.z, r = w.r + v.r; if (dx * dx + dz * dz < r * r) { var a = Math.atan2(dx, dz); w.ix = sin(a) * 4.5 * (1 - (w.agir || 0)); w.iz = cos(a) * 4.5 * (1 - (w.agir || 0)); w.ezik = .5; w.savruk = .01; if (w.sersemlet && w.durum === 'gez') w.sersemlet(.12); ses('vurYumusak', { guc: .5, hiz: .85, ara: .05 }); } } } }
   }, herKare: function (dt) {
-    for (var i = PAR.length - 1; i >= 0; i--) { var v = PAR[i]; parYaz(v, v._par * .62 * (v.devMi ? .5 : 1)); if (v._par <= 0) { PAR.splice(i, 1); continue; } v._par = max(0, v._par - dt * 13); }
+    for (var i = PAR.length - 1; i >= 0; i--) { var v = PAR[i]; parYaz(v, v._par * .62 * (v.devMi ? .5 : 1)); if (v._par <= 0) { PAR.splice(i, 1); continue; } v._par = max(0, v._par - dt * 11); }
     for (i = 0; i < HIL.length; i++) { var h = HIL[i]; if (!h.visible) continue; h.t += dt; if (h.bagli) { h.position.x = h.bagli.x; h.position.z = h.bagli.z; } h.material.uniforms.p.value = min(1, h.t / h.sure); if (h.t >= h.sure) h.visible = false; }
     cubYaz(dt);
   }, sifirla: function () { S.temizle(); } });

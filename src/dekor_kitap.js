@@ -117,7 +117,7 @@
         float n2=floor(n/11.),u2=(a/6.2832+.5)*n2,j=floor(u2); vec2 p=vec2((fract(u2)-.5)*6.2832*R/n2,(t-.66)*S); float pn=max(abs(p.x)-.62,max(-p.y-1.35,length(vec2(p.x,max(p.y-.55,0.)))-.62)); float ya=step(.38,dh(vec2(j,k+3.)))*step(abs(p.y),2.); float gz=.86+.14*sin(uT*1.3+j*3.+k); c=mix(c,${Z.g3('#3a2348')},smoothstep(.20,.12,pn)*ya); c=mix(c,mix(${Z.g3('#ffb45a')},${Z.g3('#fff0b0')},smoothstep(.3,-.6,pn+p.y*.2))*gz,smoothstep(.04,-.02,pn)*ya); c+=${Z.g3('#ff9a4a')}*ya*gz*.42*pow(smoothstep(3.4,0.,length(p)),2.);
         float al=max(smoothstep(.022,.010,abs(t-.40)),smoothstep(.022,.010,abs(t-.93))); c=mix(c,${Z.g3('#c98f4a')},al*.85); c=mix(c,c*.55,smoothstep(.40,.30,t)*smoothstep(.0,.34,t)*.7);
         float sis=smoothstep(.40,.66,f2.r*.6+f.b*.15+f2.g*.25); vec3 sc=mix(${Z.g3('#8a5a9c')},${Z.g3('#ffcf80')},uAl); c=mix(c,sc*.8,.30+sis*.34); c*=vec3(.62,.56,.74)*mix(1.,1.35,uAl)*(1.-.25*smoothstep(20.,60.,l)); gl_FragColor=vec4(c,1.); ${Z.SON} }` });
-    var o = new THREE.Mesh(new THREE.PlaneGeometry(150, 170).rotateX(-PI / 2), m); o.position.set(cx, y, cz); o.renderOrder = -3; o.name = 'kitap-dip'; grup.add(o); return o; };
+    var o = new THREE.Mesh(new THREE.PlaneGeometry(150, 170).rotateX(-PI / 2), m); o.position.set(cx, y, cz); o.renderOrder = 4; o.name = 'kitap-dip'; grup.add(o); return o; };
 
   /* ---------- dış duvar: alan ve yolların altındaki kitap dolu yüksek raflar + altın kornişli kenar (tek çizim). K: [{P:[[x,z]…], kapali}] sıra: dışarısı solda ---------- */
   A.duvar = function (K, y1, grup) {

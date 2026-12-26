@@ -152,8 +152,8 @@
   function geriKoy(c) { SAHNE.sahne.remove(c.n); c.n.visible = false; HAV[c.ad].push(c.n); }
   const IS = []; /* gecikmeli iş */ function sonra(sn, f) { IS.push({ t: sn, f }); }
   /* perde altında ısıtma: havuza birer örnek koyar */
-  const ORNEK = {}; SILAH.ornek = (ad, yap) => { ORNEK[ad] = yap; }; let haleO = null;
-  SILAH.isit = () => { const R = []; for (const ad in ORNEK) { const L = HAV[ad] || (HAV[ad] = []); if (!L.length) L.push(ORNEK[ad]()); R.push(L[0]); } if (!haleO) { haleO = new THREE.Sprite(new THREE.SpriteMaterial({ map: haleDoku(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: .6 })); } R.push(haleO); return R; };
+  const ORNEK = {}, KAC = {}; SILAH.ornek = (ad, yap, n) => { ORNEK[ad] = yap; KAC[ad] = n || 1; }; /* n: aynı anda kaçı görünür; hepsi perde altında kurulur, oyunun ortasında kurmak kare kaçırtır */ let haleO = null;
+  SILAH.isit = () => { const R = []; for (const ad in ORNEK) { const L = HAV[ad] || (HAV[ad] = []); while (L.length < KAC[ad]) L.push(ORNEK[ad]()); R.push(...L.slice(0, KAC[ad])); } if (!haleO) { haleO = new THREE.Sprite(new THREE.SpriteMaterial({ map: haleDoku(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: .6 })); } R.push(haleO); return R; };
   SILAH.koy = koy; SILAH.sonra = sonra; SILAH.temizle = () => { while (CAN.length) geriKoy(CAN.pop()); IS.length = 0; };
   /* bölüm kapandı: uçuştakiler geri konur, her türden bir örnek kalır (derlemesi dursun), fazlası bellekten çıkar */
   SILAH.bosalt = () => { SILAH.temizle(); for (const ad in HAV) if (ad !== 'bumerang' && ad !== '_' && HAV[ad].length > 1) { const L = HAV[ad].splice(1); if (MV.hiz && MV.hiz.birakHep) MV.hiz.birakHep(L); } };
